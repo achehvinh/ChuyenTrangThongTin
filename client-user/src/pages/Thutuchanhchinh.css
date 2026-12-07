@@ -19,6 +19,8 @@
 }
 
 .tthc-app-root {
+  position: relative;
+  isolation: isolate;
   background-color: #f4f7fc;
   background-image: radial-gradient(#d8e2f3 0.85px, transparent 0.85px);
   background-size: 24px 24px;
@@ -26,6 +28,11 @@
   font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
   line-height: 1.5;
+}
+
+.tthc-app-root > :not(.hpg-root) {
+  position: relative;
+  z-index: 2;
 }
 
 /* ── 9. THÔNG TIN NHANH THANH TOP ── */

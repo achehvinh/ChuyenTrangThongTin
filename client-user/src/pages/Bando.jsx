@@ -26,6 +26,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import HomePowerGridBg from '../components/HomePowerGridBg';
 import './Bando.css';
 
 // 12 địa điểm thật của xã Đăk Pxi — giữ nguyên 100% dữ liệu tọa độ & thông tin gốc
@@ -238,7 +239,8 @@ export default function BanDo() {
 
   return (
     <div className="bdx-page">
-      {/* ── NỀN ĐƯỜNG DÂY ĐIỆN NEON & HẠT NĂNG LƯỢNG ── */}
+      {/* ── MẠNG LƯỚI ĐIỆN NEON & CHẤM NHỎ NHẤP NHÁY ── */}
+      <HomePowerGridBg variant="dark" />
       <div className="bdx-ambient-grid" aria-hidden="true">
         <span className="bdx-beam bdx-beam--1" />
         <span className="bdx-beam bdx-beam--2" />

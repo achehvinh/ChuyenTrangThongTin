@@ -4,11 +4,8 @@ const dotenv = require("dotenv");
 const path = require("path");
 const http = require("http");
 
-const result = dotenv.config({ path: path.resolve(__dirname, ".env") });
-if (result.error) {
-  console.error("Failed to load .env file:", result.error);
-  process.exit(1);
-}
+// Nạp file .env khi chạy local (trên Vercel/Cloud biến môi trường được cấp trực tiếp qua process.env)
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const connectDB = require("./config/db");
 connectDB();
@@ -60,6 +57,7 @@ app.use("/api/v1/auth",           authRouter);
 app.use("/api/v1/bai-viet",       baiVietRoutes);
 app.use("/api/v1/ai", aiRoutes);
 app.use('/api/v1/knowledge', knowledgeRoutes);
+app.use("/api/chat", chatRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/visitor", visitorRoutes);
 app.use("/api/v1/subscribe", subscriberRoutes);
@@ -92,6 +90,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`🚀 Realtime Express & Socket.IO Server running on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    console.log(`🚀 Realtime Express & Socket.IO Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

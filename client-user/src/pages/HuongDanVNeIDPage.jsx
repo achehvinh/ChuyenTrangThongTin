@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import './HuongDanVNeIDPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 import FAQChatBot from '../components/Faqchatbot';
 
 const TINH_NANG = [
@@ -167,6 +168,7 @@ export default function HuongDanVNeIDPage() {
   };
 
   return (
+    <CyberTopicShell topicLabel="Hướng dẫn VNeID" accent="#a78bfa">
     <div className="vneid-page">
       <div className="vneid-inner">
 
@@ -365,5 +367,6 @@ export default function HuongDanVNeIDPage() {
 
       </div>
     </div>
+    </CyberTopicShell>
   );
 }

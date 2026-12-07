@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { getBackendServerUrl } from '../../utils/apiConfig';
 import { motion } from 'framer-motion';
 import {
   Settings,
@@ -504,20 +505,39 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
       return;
     }
 
-    // 2. NẾU KHÔNG CÓ TRONG KNOWLEDGE BASE, GỌI API SERVER HOẶC TRẢ VỀ CÂU TRẢ LỜI QUY ĐỊNH
+    // 2. GỌI BACKEND API GOOGLE GEMINI (POST /api/chat) HỖ TRỢ NGỮ CẢNH NHIỀU LƯỢT
     try {
-      const contextPrompt = `[Trợ lý AI Phòng Văn hóa - Xã hội | Đang xem: ${activeContext.title}] ${msg}`;
+      const history = messages
+        .slice(1)
+        .filter((m) => m && typeof m.text === 'string' && m.text.trim())
+        .slice(-12)
+        .map((m) => ({
+          role: m.sender === 'ai' ? 'model' : 'user',
+          text: m.text.trim().slice(0, 1500),
+        }));
+
       const res = await axios.post(
-        'https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1/chat',
-        { message: contextPrompt }
+        `${getBackendServerUrl()}/api/chat`,
+        {
+          message: msg,
+          context: activeContext.title,
+          history,
+        },
+        { timeout: 25000 }
       );
-      const reply = res.data.reply || "Xin lỗi, hiện tại tôi chưa có dữ liệu về nội dung này trong cơ sở tri thức của Phòng Văn hóa - Xã hội.";
+
+      const reply =
+        res.data?.reply ||
+        'Xin lỗi, hiện tại tôi chưa thể phản hồi câu hỏi này. Bà con vui lòng thử lại sau!';
       const suggestions = findSuggestions(msg + ' ' + reply);
       setLoading(false);
       streamAiReply(reply, suggestions);
-    } catch {
+    } catch (err) {
       const suggestions = findSuggestions(msg);
-      const fallbackMsg = "Xin lỗi, hiện tại tôi chưa có dữ liệu về nội dung này trong cơ sở tri thức của Phòng Văn hóa - Xã hội.";
+      const serverReply = err?.response?.data?.reply;
+      const fallbackMsg =
+        serverReply ||
+        'Hiện không thể kết nối đến máy chủ Trợ lý AI. Bà con vui lòng kiểm tra lại kết nối hoặc thử lại sau giây lát!';
       setLoading(false);
       streamAiReply(fallbackMsg, suggestions);
     }

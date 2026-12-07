@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './AnToanGiaoThongPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 // ── BỘ ICON VECTOR CHUẨN ĐỒNG BỘ ──
 const SvgIcons = {
@@ -382,6 +383,7 @@ export default function AnToanGiaoThongPage() {
   }
 
   return (
+    <CyberTopicShell topicLabel="Tuyên truyền An toàn Giao thông" accent="#34d399">
     <div className="atgt-page-poster">
 
       {/* Audio ngầm phát file giao-thong.mp3 */}
@@ -705,5 +707,6 @@ export default function AnToanGiaoThongPage() {
       )}
 
     </div>
+    </CyberTopicShell>
   );
 }

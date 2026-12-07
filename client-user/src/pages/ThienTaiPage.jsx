@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './ThienTaiPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 // ── BỘ ICON SVG CHUẨN HTML5 ──
 const SvgIcons = {
@@ -246,6 +247,7 @@ export default function ThienTaiPage() {
   }
 
   return (
+    <CyberTopicShell topicLabel="Phòng chống Thiên tai" accent="#38bdf8">
     <div className="tt-page">
       <div className="tt-container">
 
@@ -449,5 +451,6 @@ export default function ThienTaiPage() {
       )}
 
     </div>
+    </CyberTopicShell>
   );
 }

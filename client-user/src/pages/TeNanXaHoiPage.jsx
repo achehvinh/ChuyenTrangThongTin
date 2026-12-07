@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import './TeNanXaHoiPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 const DS_TINH_HUONG = [
   {
@@ -129,6 +130,7 @@ export default function TeNanXaHoiPage() {
   };
 
   return (
+    <CyberTopicShell topicLabel="Phòng chống Tệ nạn xã hội" accent="#fb7185">
     <div className="te-nan-page">
       <div className="te-nan-inner">
 
@@ -280,5 +282,6 @@ export default function TeNanXaHoiPage() {
 
       </div>
     </div>
+    </CyberTopicShell>
   );
 }

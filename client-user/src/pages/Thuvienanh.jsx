@@ -20,6 +20,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import HomePowerGridBg from '../components/HomePowerGridBg';
 import './Thuvienanh.css';
 
 const API =
@@ -317,6 +318,8 @@ export default function ThuVienAnh() {
 
   return (
     <div className="tvs-page">
+      {/* Mạng lưới điện & chấm nhỏ nhấp nháy khắp giao diện */}
+      <HomePowerGridBg variant="dark" />
       {/* Hiệu ứng ánh sáng nền Ambient Glow */}
       <div className="tvs-ambient" aria-hidden="true">
         <span className="tvs-glow tvs-glow--purple" />

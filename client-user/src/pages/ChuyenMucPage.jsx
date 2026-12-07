@@ -1,196 +1,226 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { FEATURES } from '../data';
 import './ChuyenMucPage.css';
 
-const CategorySvgIcons = {
-  'ALL': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-    </svg>
-  ),
-  'bau-cu': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m9 12 2 2 4-4"/>
-      <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/>
-      <path d="M3 19h18"/>
-    </svg>
-  ),
-  'su-kien': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-      <line x1="16" y1="2" x2="16" y2="6"/>
-      <line x1="8" y1="2" x2="8" y2="6"/>
-      <line x1="3" y1="10" x2="21" y2="10"/>
-    </svg>
-  ),
-  'the-thao': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/>
-      <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/>
-    </svg>
-  ),
-  'le-hoi': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5.8 11.3 2 22l10.7-3.8M4 3l.7 2.6M15 4l-1.7 2.1M21 9l-2.6.7M19 15l-2.1-1.7"/>
-      <path d="M12.5 7.5a4 4 0 1 0 5.7 5.7L7.5 2.5a4 4 0 1 0 5 5Z"/>
-    </svg>
-  ),
-  'tin-tuc': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-      <path d="M18 14h-8M18 18h-8M18 10h-8"/>
-    </svg>
-  )
-};
-
-const CATEGORY_TABS = [
-  { id: 'ALL', label: 'Tất cả' },
-  { id: 'bau-cu', label: 'Bầu cử', count: 12 },
-  { id: 'su-kien', label: 'Sự kiện', count: 18 },
-  { id: 'the-thao', label: 'Thể thao', count: 10 },
-  { id: 'le-hoi', label: 'Lễ hội', count: 7 },
-  { id: 'tin-tuc', label: 'Tin tức', count: 25 },
-];
-
-const ARTICLES_LIST = [
-  {
-    id: 1,
-    category: 'THỂ THAO',
-    categoryKey: 'the-thao',
-    badgeColor: '#16a34a',
-    title: 'UBND xã Đăk Pxi hướng dẫn thực hiện chỉ tiêu "Gia đình thể thao" giai đoạn 2026 - 2030',
-    desc: 'UBND xã Đăk Pxi thông báo và hướng dẫn đến toàn thể bà con Nhân dân trên địa bàn xã các tiêu chí...',
-    image: '/huong-dan/atgt-1.png',
-    date: '20/07/2026',
-    views: 18,
-    path: '/chuyen-muc/gia-dinh-the-thao'
-  },
-  {
-    id: 2,
-    category: 'BẦU CỬ',
-    categoryKey: 'bau-cu',
-    badgeColor: '#2563eb',
-    title: 'Xã Đăk Pxi tổ chức thành công bầu cử Trưởng thôn nhiệm kỳ 2025 - 2030',
-    desc: 'Ngày 19/7/2026, các thôn trên địa bàn xã Đăk Pxi đã đồng loạt tổ chức bầu cử Trưởng thôn nhiệm kỳ...',
-    image: '/huong-dan/baucu-2.png',
-    date: '20/07/2026',
-    views: 7,
-    path: '/bau-cu'
-  },
-  {
-    id: 3,
-    category: 'TIN TỨC',
-    categoryKey: 'tin-tuc',
-    badgeColor: '#7c3aed',
-    title: 'Đăk Pxi: Đoàn ĐBQH tỉnh giám sát công tác bảo tồn và phát huy bản sắc văn hóa...',
-    desc: 'Thay mặt lãnh đạo địa phương, bà Phạm Thị Thương - Bí thư Đảng ủy xã đã phát biểu cảm ơn sự quan tâm...',
-    image: '/huong-dan/hinh-nen05.jpg',
-    date: '17/07/2026',
-    views: 11,
-    path: '/tin-tuc'
-  },
-  {
-    id: 4,
-    category: 'BẦU CỬ',
-    categoryKey: 'bau-cu',
-    badgeColor: '#d97706',
-    title: 'Cẩm nang bầu cử Trưởng thôn Đăk Pxi (2025 - 2030)',
-    desc: 'Hướng dẫn chi tiết quy trình, quyền và nghĩa vụ của cử tri trong bầu cử Trưởng thôn nhiệm kỳ 2025 - 2030.',
-    image: '/huong-dan/baucu-1.jpg',
-    date: '15/07/2026',
-    views: 23,
-    path: '/bau-cu'
-  },
-  {
-    id: 5,
-    category: 'SỰ KIỆN',
-    categoryKey: 'su-kien',
-    badgeColor: '#e11d48',
-    title: 'Hội nghị tư vấn hướng nghiệp, tuyển sinh và bố trí việc làm năm 2026',
-    desc: 'Địa điểm: Trường TH-THCS Nguyễn Tất Thành, xã Đăk Pxi. Hội nghị dành cho ai? Các em học sinh,...',
-    image: '/huong-dan/thien-tai-1.png',
-    date: '12/07/2026',
-    views: 31,
-    path: '/su-kien'
-  },
-  {
-    id: 6,
-    category: 'TIN TỨC',
-    categoryKey: 'tin-tuc',
-    badgeColor: '#0d9488',
-    title: 'Chào mừng kỷ niệm 80 năm ngày truyền thống lực lượng An ninh nhân dân',
-    desc: 'Thiết thực lập thành tích chào mừng kỷ niệm 80 năm Ngày truyền thống lực lượng An ninh nhân dân...',
-    image: '/huong-dan/hinh-thuc-1.png',
-    date: '10/07/2026',
-    views: 42,
-    path: '/tin-tuc'
-  }
+const CARD_ACCENTS = [
+  { main: '#3b82f6', soft: 'rgba(59, 130, 246, 0.16)', grad: 'linear-gradient(135deg, #2563eb, #06b6d4)' },
+  { main: '#0891b2', soft: 'rgba(8, 145, 178, 0.16)', grad: 'linear-gradient(135deg, #0891b2, #38bdf8)' },
+  { main: '#0284c7', soft: 'rgba(2, 132, 199, 0.16)', grad: 'linear-gradient(135deg, #0284c7, #22d3ee)' },
+  { main: '#ea580c', soft: 'rgba(234, 88, 12, 0.16)', grad: 'linear-gradient(135deg, #ea580c, #f59e0b)' },
+  { main: '#e11d48', soft: 'rgba(225, 29, 72, 0.16)', grad: 'linear-gradient(135deg, #e11d48, #f43f5e)' },
+  { main: '#7c3aed', soft: 'rgba(124, 58, 237, 0.16)', grad: 'linear-gradient(135deg, #7c3aed, #3b82f6)' },
+  { main: '#059669', soft: 'rgba(5, 150, 105, 0.16)', grad: 'linear-gradient(135deg, #059669, #10b981)' },
+  { main: '#4f46e5', soft: 'rgba(79, 70, 229, 0.16)', grad: 'linear-gradient(135deg, #4f46e5, #06b6d4)' },
 ];
 
 export default function ChuyenMucPage() {
   const navigate = useNavigate();
-  const [activeCat, setActiveCat] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <div className="news-portal-page">
+    <div className="cmz-page">
+      {/* Mạng lưới điện & xung năng lượng chuyển động liên tục khắp giao diện */}
+      <div className="cmz-ambient" aria-hidden="true">
+        <span className="cmz-orb cmz-orb--1" />
+        <span className="cmz-orb cmz-orb--2" />
 
-      {/* ── 2. PAGE CONTAINER & MAIN HEADER ── */}
-      <div className="news-main-container">
+        <svg
+          className="cmz-power-svg"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="cmzBoltCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0" />
+              <stop offset="45%" stopColor="#06b6d4" stopOpacity="0.95" />
+              <stop offset="70%" stopColor="#6366f1" stopOpacity="1" />
+              <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="cmzBoltViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0" />
+              <stop offset="50%" stopColor="#2563eb" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
+            </linearGradient>
+            <filter id="cmzNetGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
 
-        {/* ── KHU VỰC CHUYÊN MỤC DÀNH CHO BÀ CON (LƯỚI 8 THẺ TRỌNG TÂM) ── */}
-        <section className="cm-features-hero-section" style={{ marginBottom: '36px' }}>
-          <header className="cm-section-header" style={{ textAlign: 'center', marginBottom: '28px' }}>
-            <span className="cm-eyebrow-pill">CỔNG THÔNG TIN XÃ ĐĂK PXI</span>
-            <h1 className="news-main-title cm-modern-title">
-              CHUYÊN MỤC DÀNH CHO BÀ CON
-            </h1>
-            <p className="news-main-subtitle cm-modern-subtitle">
-              Cập nhật thông tin tuyên truyền, hướng dẫn pháp luật, kỹ năng và chính sách
-            </p>
-          </header>
+          {/* Đường dây nền tĩnh mạng lưới điện thông minh */}
+          <g className="cmz-net-base">
+            <path d="M-40 140 H260 L330 210 H690 L760 140 H1120 L1190 210 H1480" />
+            <path d="M-40 380 H190 L260 310 H540 L620 390 H980 L1050 320 H1480" />
+            <path d="M-40 620 H310 L390 540 H760 L840 620 H1160 L1240 550 H1480" />
+            <path d="M-40 810 H240 L310 740 H680 L760 810 H1120 L1200 740 H1480" />
+            <path d="M260 -20 V140 L330 210 V470 L260 540 V920" />
+            <path d="M760 -20 V140 L690 210 V540 L760 620 V920" />
+            <path d="M1190 -20 V210 L1120 280 V550 L1190 620 V920" />
+          </g>
 
-          <div className="cm-features-grid">
-            {FEATURES.map((feature, idx) => (
-              <div
-                key={idx}
-                className="cm-feature-card"
+          {/* Dòng xung điện chạy liên tục dọc các tuyến dây */}
+          <g filter="url(#cmzNetGlow)">
+            <path
+              className="cmz-pulse-line cmz-pulse-line--1"
+              d="M-40 140 H260 L330 210 H690 L760 140 H1120 L1190 210 H1480"
+              stroke="url(#cmzBoltCyan)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--2"
+              d="M1480 320 H1050 L980 390 H620 L540 310 H260 L190 380 H-40"
+              stroke="url(#cmzBoltViolet)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--3"
+              d="M-40 620 H310 L390 540 H760 L840 620 H1160 L1240 550 H1480"
+              stroke="url(#cmzBoltCyan)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--4"
+              d="M1480 740 H1200 L1120 810 H760 L680 740 H310 L240 810 H-40"
+              stroke="url(#cmzBoltViolet)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--v1"
+              d="M260 -20 V140 L330 210 V470 L260 540 V920"
+              stroke="url(#cmzBoltCyan)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--v2"
+              d="M760 920 V620 L690 540 V210 L760 140 V-20"
+              stroke="url(#cmzBoltViolet)"
+            />
+            <path
+              className="cmz-pulse-line cmz-pulse-line--v3"
+              d="M1190 -20 V210 L1120 280 V550 L1190 620 V920"
+              stroke="url(#cmzBoltCyan)"
+            />
+          </g>
+
+          {/* Các điểm nút mạng lưới điện phát sáng & tỏa sóng */}
+          <g className="cmz-net-nodes" filter="url(#cmzNetGlow)">
+            {[
+              [260, 140], [330, 210], [760, 140], [1190, 210],
+              [260, 310], [620, 390], [1050, 320],
+              [310, 620], [760, 540], [1160, 620],
+              [310, 740], [760, 810], [1200, 740],
+            ].map(([cx, cy], i) => (
+              <g key={`${cx}-${cy}`} className={`cmz-node-group cmz-node-group--${(i % 4) + 1}`}>
+                <circle cx={cx} cy={cy} r="10" className="cmz-node-ring" />
+                <circle cx={cx} cy={cy} r="4.2" className="cmz-node-core" />
+              </g>
+            ))}
+          </g>
+        </svg>
+
+        {/* Các hạt năng lượng nhỏ bay chậm khắp màn hình */}
+        <span className="cmz-spark cmz-spark--1" />
+        <span className="cmz-spark cmz-spark--2" />
+        <span className="cmz-spark cmz-spark--3" />
+        <span className="cmz-spark cmz-spark--4" />
+        <span className="cmz-spark cmz-spark--5" />
+        <span className="cmz-spark cmz-spark--6" />
+      </div>
+
+      <div className="cmz-container">
+        {/* ── HEADER TIÊU ĐỀ ── */}
+        <motion.header
+          className="cmz-header"
+          initial={{ opacity: 0, y: -18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <h1 className="cmz-title">CHUYÊN MỤC DÀNH CHO BÀ CON</h1>
+          <p className="cmz-subtitle">
+            Cập nhật thông tin tuyên truyền, hướng dẫn pháp luật, kỹ năng và chính sách
+          </p>
+          <div className="cmz-divider" aria-hidden="true">
+            <span />
+          </div>
+        </motion.header>
+
+        {/* ── LƯỚI 1 HÀNG 2 DANH MỤC SO LE (TRÁI-TRÊN / PHẢI-DƯỚI) ── */}
+        <section className="cmz-stagger-grid" aria-label="Danh sách chuyên mục">
+          {FEATURES.map((feature, idx) => {
+            const isRightCol = idx % 2 === 1;
+            const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
+            const numLabel = String(idx + 1).padStart(2, '0');
+
+            return (
+              <motion.article
+                key={feature.path || idx}
+                className={`cmz-card ${isRightCol ? 'cmz-card--right' : 'cmz-card--left'}`}
+                style={{
+                  '--cmz-accent': accent.main,
+                  '--cmz-soft': accent.soft,
+                  '--cmz-grad': accent.grad,
+                }}
+                initial={{ opacity: 0, x: isRightCol ? 56 : -56, y: 18 }}
+                whileInView={{ opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: true, amount: 0.16 }}
+                transition={{
+                  duration: 0.55,
+                  delay: isRightCol ? 0.12 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 onClick={() => navigate(feature.path)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(feature.path);
+                  }
+                }}
               >
-                <div className="cm-img-wrap">
+                {/* Vệt ánh sáng quét ngang khi hover */}
+                <span className="cmz-sheen" aria-hidden="true" />
+
+                {/* Khung ảnh tỷ lệ rộng hiện đại */}
+                <div className="cmz-media">
                   <img
                     src={feature.image}
                     alt={feature.title}
+                    className="cmz-img"
+                    loading="lazy"
                   />
-                  <span className="cm-badge">
-                    CHUYÊN MỤC
+                  <div className="cmz-img-vignette" aria-hidden="true" />
+
+                  <span className="cmz-badge">
+                    <Sparkles size={12} />
+                    <span>CHUYÊN MỤC</span>
                   </span>
+
+                  <span className="cmz-num-chip">{numLabel}</span>
+
+                  {/* Thanh năng lượng trượt ngang chân ảnh khi hover */}
+                  <span className="cmz-accent-bar" aria-hidden="true" />
                 </div>
-                <div className="cm-card-body">
-                  <div>
-                    <h3 className="cm-card-title">
-                      {feature.title}
-                    </h3>
-                    <p className="cm-card-desc">
-                      {feature.desc}
-                    </p>
+
+                {/* Nội dung chuyên mục */}
+                <div className="cmz-body">
+                  <div className="cmz-text-group">
+                    <h2 className="cmz-card-title">{feature.title}</h2>
+                    <p className="cmz-card-desc">{feature.desc}</p>
                   </div>
-                  <div className="cm-action-link">
-                    <span>Xem chi tiết chuyên mục</span>
-                    <span className="cm-action-arrow">➔</span>
+
+                  <div className="cmz-footer">
+                    <span className="cmz-cta">
+                      <span>Xem chi tiết chuyên mục</span>
+                      <ArrowRight size={16} className="cmz-cta-arrow" />
+                    </span>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              </motion.article>
+            );
+          })}
         </section>
-
       </div>
-
     </div>
   );
 }

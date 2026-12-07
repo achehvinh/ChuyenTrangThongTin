@@ -220,11 +220,21 @@ export default function Navbar() {
   const otherPaths = ['/gia-nong-san', '/lich-hop', '/bau-cu', '/video', '/chuyen-muc'];
   const isOtherActive = otherPaths.some(p => location.pathname.startsWith(p));
   const pathLower = location.pathname.toLowerCase();
+  const darkCyberPrefixes = [
+    '/ban-do',
+    '/thu-vien-anh',
+    '/huong-dan-bhxh',
+    '/bau-cu',
+    '/thien-tai',
+    '/duoi-nuoc',
+    '/chay-rung',
+    '/te-nan',
+    '/huong-dan-vneid',
+    '/an-toan-giao-thong',
+    '/phong-chong-lua-dao',
+  ];
   const isCyberDark =
-    pathLower === '/' ||
-    pathLower === '/ban-do' ||
-    pathLower.startsWith('/thu-vien-anh') ||
-    pathLower.startsWith('/huong-dan-bhxh');
+    pathLower === '/' || darkCyberPrefixes.some((prefix) => pathLower.startsWith(prefix));
 
   return (
     <header className={`nvx-header ${scrolled ? 'is-scrolled' : ''} ${isCyberDark ? 'nvx-header--cyber' : ''}`}>

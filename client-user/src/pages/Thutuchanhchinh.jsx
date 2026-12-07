@@ -20,6 +20,7 @@ import {
   Trees,
 } from "lucide-react";
 import "./Thutuchanhchinh.css";
+import HomePowerGridBg from "../components/HomePowerGridBg";
 import {
   api,
   API_BASE_URL,
@@ -976,6 +977,7 @@ export default function Thutuchanhchinh() {
 
   return (
     <div className={`tthc-app-root ${isViewingList ? "is-detail-mode" : ""}`}>
+      <HomePowerGridBg variant={isViewingList ? "dark" : "light"} />
       <main className={`tthc-main-container ${isViewingList ? "tthc-main-container--detail" : ""}`}>
         {/* CHẾ ĐỘ 1: HERO BANNER + LƯỚI 12 DANH MỤC GỌN GÀNG */}
         {!isViewingList ? (

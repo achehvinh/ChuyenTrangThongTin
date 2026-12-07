@@ -1,207 +1,208 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
   ArrowLeft,
+  ArrowRight,
   Check,
+  CheckCircle2,
   CreditCard,
   ExternalLink,
-  Globe,
   Landmark,
-  Layers,
   Monitor,
   Phone,
   Play,
+  ShieldCheck,
   Smartphone,
   Volume2,
   VolumeX,
+  Wifi,
   X,
   ZoomIn,
 } from 'lucide-react';
+import HomePowerGridBg from '../components/HomePowerGridBg';
 import './HuongDanBHXHPage.css';
 
-const HUONG_DAN_APP = [
+const METHODS = [
   {
-    id: 1,
+    id: 'vssid',
+    type: 'app',
+    badge: 'Phổ biến nhất',
     title: 'App VssID',
-    subtitle: 'BHXH Việt Nam',
-    accent: '#38bdf8',
+    subtitle: 'Tra cứu thẻ BHYT số',
+    accent: '#00e5ff',
+    grad: 'linear-gradient(135deg, #0284c7, #00e5ff)',
     Icon: Smartphone,
     hinh: '/huong-dan/vssid.jpg',
+    btnLabel: 'Tải ứng dụng VssID',
+    btnUrl: 'https://play.google.com/store/apps/details?id=com.vssid',
     steps: [
       {
         num: 1,
         title: 'Tải ứng dụng VssID',
-        desc: 'Tìm và cài đặt "VssID" trên Google Play hoặc App Store.',
+        desc: 'Mở CH Play (Android) hoặc App Store (iPhone), tìm "VssID" và bấm Cài đặt.',
         img: '/huong-dan/vssid_step1.jpg',
       },
       {
         num: 2,
         title: 'Đăng nhập tài khoản',
-        desc: 'Nhập mã số BHXH (hoặc số CCCD 12 số) và mật khẩu cá nhân.',
+        desc: 'Nhập số CCCD 12 số (hoặc mã số thẻ BHYT) cùng mật khẩu cá nhân để vào ứng dụng.',
         img: '/huong-dan/vssid_step2.jpg',
       },
       {
         num: 3,
-        title: 'Xem thẻ BHYT',
-        desc: 'Chọn mục "Thẻ BHYT" để xem hạn dùng và mã QR đi khám bệnh.',
+        title: 'Mở xem thẻ BHYT',
+        desc: 'Chọn mục "Thẻ BHYT" để xem hạn sử dụng và xuất trình mã QR khi đi khám bệnh.',
         img: '/huong-dan/vssid_step3.jpg',
       },
     ],
-    btn: {
-      label: 'Tải VssID',
-      url: 'https://play.google.com/store/apps/details?id=com.vssid',
-    },
   },
   {
-    id: 2,
-    title: 'Sức khỏe điện tử',
-    subtitle: 'Bộ Y tế',
-    accent: '#22d3ee',
-    Icon: Activity,
-    hinh: '/huong-dan/suckhoe.jpg',
-    steps: [
-      {
-        num: 1,
-        title: 'Cài đặt ứng dụng',
-        desc: 'Tải "Sức khỏe điện tử" trên CH Play hoặc App Store.',
-        img: '/huong-dan/suckhoe_step1.jpg',
-      },
-      {
-        num: 2,
-        title: 'Đăng nhập bằng CCCD',
-        desc: 'Đăng ký hoặc đăng nhập bằng số điện thoại và số CCCD.',
-        img: '/huong-dan/suckhoe_step2.jpg',
-      },
-      {
-        num: 3,
-        title: 'Mở thông tin thẻ BHYT',
-        desc: 'Vào mục "Thẻ BHYT" để kiểm tra mã thẻ và thời hạn sử dụng.',
-        img: '/huong-dan/suckhoe_step3.jpg',
-      },
-    ],
-    btn: {
-      label: 'Tải Sức khỏe điện tử',
-      url: 'https://play.google.com/store/apps/details?id=vn.gov.moh.sk',
-    },
-  },
-  {
-    id: 3,
+    id: 'vneid',
+    type: 'app',
+    badge: 'Tích hợp CCCD',
     title: 'App VNeID',
     subtitle: 'Định danh điện tử',
     accent: '#a78bfa',
+    grad: 'linear-gradient(135deg, #7c3aed, #38bdf8)',
     Icon: CreditCard,
     hinh: '/huong-dan/vneid.jpg',
+    btnLabel: 'Tải ứng dụng VNeID',
+    btnUrl: 'https://play.google.com/store/apps/details?id=com.vnpt.vneid',
     steps: [
       {
         num: 1,
         title: 'Dùng tài khoản Mức 2',
-        desc: 'Đăng nhập VNeID đã kích hoạt định danh mức độ 2.',
+        desc: 'Mở ứng dụng VNeID trên điện thoại đã được kích hoạt định danh mức độ 2.',
         img: '/huong-dan/vneid_step1.jpg',
       },
       {
         num: 2,
-        title: 'Mở Ví giấy tờ',
-        desc: 'Chọn "Ví giấy tờ" và nhập mã Passcode cá nhân.',
+        title: 'Vào mục Ví giấy tờ',
+        desc: 'Chọn "Ví giấy tờ" trên màn hình chính và nhập mã Passcode 6 số của bạn.',
         img: '/huong-dan/vneid_step2.jpg',
       },
       {
         num: 3,
         title: 'Xem thẻ BHYT tích hợp',
-        desc: 'Chọn "Bảo hiểm y tế" để xem ảnh thẻ và mã QR.',
+        desc: 'Nhấn chọn "Thẻ Bảo hiểm y tế" để xem đầy đủ thông tin và mã QR đi khám bệnh.',
         img: '/huong-dan/vneid_step3.jpg',
       },
     ],
-    btn: {
-      label: 'Tải VNeID',
-      url: 'https://play.google.com/store/apps/details?id=com.vnpt.vneid',
-    },
   },
-];
-
-const HUONG_DAN_WEB = [
   {
-    id: 101,
-    title: 'baohiemxahoi.gov.vn',
-    subtitle: 'Cổng BHXH Việt Nam',
-    accent: '#34d399',
-    Icon: Landmark,
-    hinh: '/huong-dan/tracuubhyt.jpg',
+    id: 'suckhoe',
+    type: 'app',
+    badge: 'Ứng dụng Bộ Y tế',
+    title: 'Sức khỏe điện tử',
+    subtitle: 'Bộ Y tế Việt Nam',
+    accent: '#22d3ee',
+    grad: 'linear-gradient(135deg, #0891b2, #22d3ee)',
+    Icon: Activity,
+    hinh: '/huong-dan/suckhoe.jpg',
+    btnLabel: 'Tải Sức khỏe điện tử',
+    btnUrl: 'https://play.google.com/store/apps/details?id=vn.gov.moh.sk',
     steps: [
       {
         num: 1,
-        title: 'Mở website BHXH',
-        desc: 'Truy cập baohiemxahoi.gov.vn trên điện thoại hoặc máy tính.',
+        title: 'Cài đặt ứng dụng',
+        desc: 'Tìm và tải ứng dụng "Sức khỏe điện tử" miễn phí trên CH Play hoặc App Store.',
+        img: '/huong-dan/suckhoe_step1.jpg',
+      },
+      {
+        num: 2,
+        title: 'Đăng ký bằng CCCD',
+        desc: 'Nhập số điện thoại và số Căn cước công dân để đồng bộ dữ liệu y tế cá nhân.',
+        img: '/huong-dan/suckhoe_step2.jpg',
+      },
+      {
+        num: 3,
+        title: 'Kiểm tra thẻ BHYT',
+        desc: 'Chọn mục "Thông tin thẻ BHYT" để xem mã thẻ, nơi khám ban đầu và hạn sử dụng.',
+        img: '/huong-dan/suckhoe_step3.jpg',
+      },
+    ],
+  },
+  {
+    id: 'bhxh-web',
+    type: 'web',
+    badge: 'Không cần tải App',
+    title: 'baohiemxahoi.gov.vn',
+    subtitle: 'Cổng tra cứu thẻ BHYT trực tuyến',
+    accent: '#34d399',
+    grad: 'linear-gradient(135deg, #059669, #22d3ee)',
+    Icon: Landmark,
+    hinh: '/huong-dan/tracuubhyt.jpg',
+    btnLabel: 'Mở trang tra cứu ngay',
+    btnUrl: 'https://baohiemxahoi.gov.vn/tracuu/Pages/tra-cuu-the-bao-hiem-y-te.aspx',
+    steps: [
+      {
+        num: 1,
+        title: 'Mở trang tra cứu BHYT',
+        desc: 'Truy cập baohiemxahoi.gov.vn bằng trình duyệt trên điện thoại hoặc máy tính.',
         img: '/huong-dan/bhxh_step1.jpg',
       },
       {
         num: 2,
         title: 'Chọn Tra cứu trực tuyến',
-        desc: 'Nhấn mục "Tra cứu trực tuyến" → "Tra cứu giá trị thẻ BHYT".',
+        desc: 'Nhấn vào mục "Tra cứu trực tuyến" rồi chọn "Tra cứu giá trị sử dụng thẻ BHYT".',
         img: '/huong-dan/bhxh_step2.jpg',
       },
       {
         num: 3,
-        title: 'Nhập thông tin & Tra cứu',
-        desc: 'Điền mã số BHXH/CCCD, họ tên, ngày sinh rồi bấm Tra cứu.',
+        title: 'Điền thông tin & Xem kết quả',
+        desc: 'Nhập số CCCD / mã thẻ BHYT, họ tên, ngày sinh và nhấn Tra cứu để xem hạn dùng thẻ.',
         img: '/huong-dan/bhxh_step3.jpg',
       },
     ],
-    btn: {
-      label: 'Vào trang tra cứu',
-      url: 'https://baohiemxahoi.gov.vn/tracuu/Pages/tra-cuu-the-bao-hiem-y-te.aspx',
-    },
   },
   {
-    id: 102,
+    id: 'dvc-web',
+    type: 'web',
+    badge: 'Cổng Quốc gia',
     title: 'dichvucong.gov.vn',
     subtitle: 'Dịch vụ công Quốc gia',
     accent: '#60a5fa',
+    grad: 'linear-gradient(135deg, #2563eb, #38bdf8)',
     Icon: Monitor,
     hinh: '/huong-dan/tracuubhxh.jpg',
+    btnLabel: 'Mở Cổng Dịch vụ công',
+    btnUrl: 'https://dichvucong.gov.vn',
     steps: [
       {
         num: 1,
-        title: 'Mở Cổng Dịch vụ công',
-        desc: 'Truy cập dichvucong.gov.vn bằng trình duyệt web.',
+        title: 'Vào dichvucong.gov.vn',
+        desc: 'Mở trình duyệt web và truy cập địa chỉ chính thức dichvucong.gov.vn.',
         img: '/huong-dan/dvc_step1.jpg',
       },
       {
         num: 2,
         title: 'Đăng nhập bằng VNeID',
-        desc: 'Nhấn "Đăng nhập" và chọn tài khoản định danh điện tử VNeID.',
+        desc: 'Nhấn "Đăng nhập" ở góc trên phải, chọn tài khoản định danh điện tử VNeID.',
         img: '/huong-dan/dvc_step2.jpg',
       },
       {
         num: 3,
-        title: 'Xem thông tin BHYT',
-        desc: 'Vào hồ sơ cá nhân hoặc tìm "Tra cứu thẻ BHYT" để xem kết quả.',
+        title: 'Tra cứu thông tin BHYT',
+        desc: 'Vào Hồ sơ cá nhân hoặc gõ tìm "Tra cứu thẻ BHYT" để xem thời hạn thẻ.',
         img: '/huong-dan/dvc_step3.jpg',
       },
     ],
-    btn: {
-      label: 'Vào Dịch vụ công',
-      url: 'https://dichvucong.gov.vn',
-    },
   },
 ];
 
 export default function HuongDanBHXHPage() {
-  const [tab, setTab] = useState('app'); // 'app' | 'web'
-  const [selectedId, setSelectedId] = useState(1);
-  const [activeStep, setActiveStep] = useState(1); // 1 | 2 | 3 | 0 (all)
+  const [selectedId, setSelectedId] = useState('vssid');
   const [completed, setCompleted] = useState({});
-  const [playingStep, setPlayingStep] = useState(null);
+  const [playingKey, setPlayingKey] = useState(null);
   const [zoomImg, setZoomImg] = useState(null);
   const audioRef = useRef(null);
 
-  const list = tab === 'app' ? HUONG_DAN_APP : HUONG_DAN_WEB;
-  const current = list.find((item) => item.id === selectedId) || list[0];
+  const current = METHODS.find((m) => m.id === selectedId) || METHODS[0];
+  const CurrentIcon = current.Icon;
   const doneCount = current.steps.filter((s) => completed[`${current.id}_${s.num}`]).length;
-  const visibleSteps =
-    activeStep === 0
-      ? current.steps
-      : current.steps.filter((s) => s.num === activeStep);
+  const progressPct = Math.round((doneCount / current.steps.length) * 100);
 
   const stopAudio = () => {
     if (audioRef.current) {
@@ -211,7 +212,7 @@ export default function HuongDanBHXHPage() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
-    setPlayingStep(null);
+    setPlayingKey(null);
   };
 
   useEffect(() => {
@@ -234,330 +235,307 @@ export default function HuongDanBHXHPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [zoomImg]);
 
-  const handleTabChange = (nextTab) => {
-    setTab(nextTab);
-    const nextList = nextTab === 'app' ? HUONG_DAN_APP : HUONG_DAN_WEB;
-    setSelectedId(nextList[0].id);
-    setActiveStep(1);
+  const handleSelectMethod = (id) => {
+    setSelectedId(id);
     stopAudio();
   };
 
   const handleToggleDone = (stepNum) => {
     const key = `${current.id}_${stepNum}`;
-    const nextVal = !completed[key];
-    setCompleted((prev) => ({ ...prev, [key]: nextVal }));
-    if (nextVal && activeStep > 0 && activeStep < 3) {
-      setActiveStep(activeStep + 1);
-    }
+    setCompleted((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handlePlayStep = (step) => {
-    if (playingStep === step.num) {
+  const handleSpeakStep = (step) => {
+    const key = `${current.id}_${step.num}`;
+    if (playingKey === key) {
       stopAudio();
       return;
     }
     stopAudio();
-    setPlayingStep(step.num);
+    setPlayingKey(key);
 
-    const audio = new Audio('/huong-dan/vssidweb_step1.mp3');
-    audioRef.current = audio;
-    audio
-      .play()
-      .then(() => {
-        audio.onended = () => setPlayingStep(null);
-      })
-      .catch(() => {
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(`Bước ${step.num}: ${step.title}. ${step.desc}`);
-          u.lang = 'vi-VN';
-          u.rate = 0.96;
-          u.onend = () => setPlayingStep(null);
-          u.onerror = () => setPlayingStep(null);
-          window.speechSynthesis.speak(u);
-        } else {
-          setPlayingStep(null);
-        }
-      });
+    if ('speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(
+        `Bước ${step.num}: ${step.title}. ${step.desc}`
+      );
+      utter.lang = 'vi-VN';
+      utter.rate = 0.96;
+      utter.onend = () => setPlayingKey(null);
+      utter.onerror = () => setPlayingKey(null);
+      window.speechSynthesis.speak(utter);
+    } else {
+      const audio = new Audio('/huong-dan/vssidweb_step1.mp3');
+      audioRef.current = audio;
+      audio
+        .play()
+        .then(() => {
+          audio.onended = () => setPlayingKey(null);
+        })
+        .catch(() => setPlayingKey(null));
+    }
   };
 
-  const CurrentIcon = current.Icon;
-
   return (
-    <div className="bhx-page">
-      {/* Ánh sáng nền đồng bộ với Trang chủ */}
-      <div className="bhx-ambient" aria-hidden="true">
-        <span className="bhx-glow bhx-glow--purple" />
-        <span className="bhx-glow bhx-glow--cyan" />
-      </div>
+    <div className="bhx2-page">
+      {/* Nền mạng lưới điện & chấm nhỏ nhấp nháy đồng bộ toàn hệ thống */}
+      <HomePowerGridBg variant="dark" />
 
-      <div className="bhx-container">
-        {/* ── HEADER GỌN NHẸ ── */}
-        <header className="bhx-header">
-          <Link to="/" className="bhx-back-link">
+      <div className="bhx2-container">
+        {/* ── 1. HEADER ĐƠN GIẢN, DỄ HIỂU ── */}
+        <header className="bhx2-header">
+          <Link to="/" className="bhx2-back-btn">
             <ArrowLeft size={16} />
             <span>Trang chủ</span>
           </Link>
 
-          <div className="bhx-title-row">
-            <div>
-              <h1 className="bhx-title">Tra cứu thẻ BHYT &amp; BHXH tại nhà</h1>
-              <p className="bhx-subtitle">
-                Chỉ cần số CCCD và điện thoại — xem nhanh trong 3 bước.
-              </p>
-            </div>
-
-            {/* Chuyển nhanh App / Website */}
-            <div className="bhx-mode-switch" role="tablist" aria-label="Cách tra cứu">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'app'}
-                className={`bhx-mode-btn ${tab === 'app' ? 'is-active' : ''}`}
-                onClick={() => handleTabChange('app')}
-              >
-                <Smartphone size={16} />
-                <span>Qua App</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'web'}
-                className={`bhx-mode-btn ${tab === 'web' ? 'is-active' : ''}`}
-                onClick={() => handleTabChange('web')}
-              >
-                <Globe size={16} />
-                <span>Qua Website</span>
-              </button>
-            </div>
+          <div className="bhx2-hero-text">
+            <h1 className="bhx2-title">Tra cứu thẻ BHYT tại nhà</h1>
+            <p className="bhx2-subtitle">
+              Chọn 1 cách tra cứu thẻ <strong>Bảo hiểm Y tế (BHYT)</strong> bên dưới — toàn bộ <strong>3 bước thực hiện</strong> hiển thị trực quan ngay trên 1 màn hình.
+            </p>
           </div>
         </header>
 
-        {/* ── CHỌN ỨNG DỤNG / WEBSITE (NGANG GỌN) ── */}
-        <section className="bhx-channel-strip" aria-label="Chọn kênh tra cứu">
-          {list.map((item) => {
+        {/* ── 2. THANH CHỌN 5 CÁCH TRA CỨU (1 CHẠM, KHÔNG RƯỜM RÀ) ── */}
+        <section className="bhx2-method-bar" aria-label="Chọn cách tra cứu">
+          {METHODS.map((item) => {
             const Icon = item.Icon;
-            const isSelected = item.id === current.id;
+            const isActive = item.id === current.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`bhx-channel-card ${isSelected ? 'is-active' : ''}`}
-                onClick={() => {
-                  setSelectedId(item.id);
-                  setActiveStep(1);
-                  stopAudio();
-                }}
+                className={`bhx2-method-btn ${isActive ? 'is-active' : ''}`}
+                style={{ '--m-accent': item.accent, '--m-grad': item.grad }}
+                onClick={() => handleSelectMethod(item.id)}
               >
-                <span
-                  className="bhx-channel-icon"
-                  style={{ '--accent': item.accent }}
-                >
+                <span className="bhx2-method-ico">
                   <Icon size={18} />
                 </span>
-                <span className="bhx-channel-texts">
+                <span className="bhx2-method-info">
                   <strong>{item.title}</strong>
-                  <small>{item.subtitle}</small>
+                  <small>{item.type === 'app' ? 'Qua App điện thoại' : 'Qua Website'}</small>
                 </span>
               </button>
             );
           })}
         </section>
 
-        {/* ── KHUNG HƯỚNG DẪN CHÍNH ── */}
-        <main className="bhx-guide-shell">
-          {/* Thanh tiêu đề kênh + nút mở link */}
-          <div className="bhx-guide-head">
-            <div className="bhx-guide-channel">
-              <span
-                className="bhx-guide-ico"
-                style={{ '--accent': current.accent }}
-              >
-                <CurrentIcon size={20} />
-              </span>
-              <div>
-                <h2>{current.title}</h2>
-                <span>{current.subtitle}</span>
+        {/* ── 3. LỘ TRÌNH 3 BƯỚC TRỰC QUAN (HIỂN THỊ RÕ CẢ 3 BƯỚC CÙNG LÚC) ── */}
+        <AnimatePresence mode="wait">
+          <motion.section
+            key={current.id}
+            className="bhx2-guide-card"
+            style={{ '--m-accent': current.accent, '--m-grad': current.grad }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {/* Dải thông tin kênh đang chọn + tiến độ + nút mở ngay */}
+            <div className="bhx2-guide-top">
+              <div className="bhx2-channel-summary">
+                <span className="bhx2-channel-big-ico">
+                  <CurrentIcon size={22} />
+                </span>
+                <div>
+                  <div className="bhx2-channel-name-row">
+                    <h2>{current.title}</h2>
+                    <span className="bhx2-channel-badge">{current.badge}</span>
+                  </div>
+                  <p>{current.subtitle} · Hoàn thành {doneCount}/3 bước</p>
+                </div>
               </div>
-            </div>
 
-            <a
-              href={current.btn.url}
-              target="_blank"
-              rel="noreferrer"
-              className="bhx-cta-btn"
-            >
-              <span>{current.btn.label}</span>
-              <ExternalLink size={15} />
-            </a>
-          </div>
-
-          {/* Thanh chọn bước đơn giản */}
-          <div className="bhx-step-bar">
-            <div className="bhx-step-pills">
-              {[1, 2, 3].map((num) => {
-                const isDone = Boolean(completed[`${current.id}_${num}`]);
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    className={`bhx-step-pill ${activeStep === num ? 'is-active' : ''} ${
-                      isDone ? 'is-done' : ''
-                    }`}
-                    onClick={() => {
-                      setActiveStep(num);
-                      stopAudio();
-                    }}
-                  >
-                    {isDone && <Check size={14} />}
-                    <span>Bước {num}</span>
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                className={`bhx-step-pill bhx-step-pill--all ${activeStep === 0 ? 'is-active' : ''}`}
-                onClick={() => {
-                  setActiveStep(0);
-                  stopAudio();
-                }}
+              <a
+                href={current.btnUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="bhx2-primary-cta"
               >
-                <Layers size={14} />
-                <span>Xem cả 3 bước</span>
-              </button>
+                <span>{current.btnLabel}</span>
+                <ExternalLink size={16} />
+              </a>
             </div>
 
-            <span className="bhx-progress-pill">
-              Hoàn thành: <strong>{doneCount}/3</strong>
-            </span>
-          </div>
+            {/* Thanh tiến độ trực quan */}
+            <div className="bhx2-progress-track" aria-hidden="true">
+              <div className="bhx2-progress-fill" style={{ width: `${Math.max(8, progressPct)}%` }} />
+            </div>
 
-          {/* Nội dung từng bước */}
-          <div className="bhx-steps-list">
-            {visibleSteps.map((step) => {
-              const isDone = Boolean(completed[`${current.id}_${step.num}`]);
-              const isPlaying = playingStep === step.num;
-              return (
-                <article key={step.num} className="bhx-step-card">
-                  <div className="bhx-step-info">
-                    <span className="bhx-step-badge">Bước {step.num}</span>
-                    <h3 className="bhx-step-title">{step.title}</h3>
-                    <p className="bhx-step-desc">{step.desc}</p>
+            {/* 3 CỘT BƯỚC THỰC HIỆN HIỂN THỊ SONG SONG RÕ RÀNG */}
+            <div className="bhx2-steps-grid">
+              {current.steps.map((step, idx) => {
+                const key = `${current.id}_${step.num}`;
+                const isDone = Boolean(completed[key]);
+                const isSpeaking = playingKey === key;
 
-                    <div className="bhx-step-actions">
+                return (
+                  <article
+                    key={step.num}
+                    className={`bhx2-step-card ${isDone ? 'is-done' : ''}`}
+                  >
+                    {/* Mũi tên nối bước trên desktop */}
+                    {idx < 2 && (
+                      <span className="bhx2-step-connector" aria-hidden="true">
+                        <ArrowRight size={16} />
+                      </span>
+                    )}
+
+                    {/* Đầu thẻ: Số bước lớn + Tiêu đề rõ ràng */}
+                    <div className="bhx2-step-head">
+                      <span className="bhx2-step-num">
+                        {isDone ? <Check size={18} /> : `0${step.num}`}
+                      </span>
+                      <div>
+                        <span className="bhx2-step-kicker">Bước {step.num}</span>
+                        <h3 className="bhx2-step-title">{step.title}</h3>
+                      </div>
+                    </div>
+
+                    {/* Ảnh minh họa trực quan (bấm để phóng to) */}
+                    <div
+                      className="bhx2-step-media"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setZoomImg(step.img || current.hinh)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setZoomImg(step.img || current.hinh);
+                        }
+                      }}
+                    >
+                      <img
+                        src={step.img || current.hinh}
+                        alt={step.title}
+                        loading="lazy"
+                        onError={(e) => {
+                          const fb = new URL(current.hinh, window.location.origin).href;
+                          if (e.target.src !== fb) e.target.src = current.hinh;
+                        }}
+                      />
+                      <span className="bhx2-zoom-pill">
+                        <ZoomIn size={13} />
+                        <span>Phóng to</span>
+                      </span>
+                    </div>
+
+                    {/* Mô tả ngắn gọn, chữ to rõ dễ đọc */}
+                    <p className="bhx2-step-desc">{step.desc}</p>
+
+                    {/* 2 nút hành động gọn gàng */}
+                    <div className="bhx2-step-actions">
                       <button
                         type="button"
-                        className={`bhx-btn bhx-btn--audio ${isPlaying ? 'is-playing' : ''}`}
-                        onClick={() => handlePlayStep(step)}
+                        className={`bhx2-act-btn bhx2-act-btn--audio ${isSpeaking ? 'is-playing' : ''}`}
+                        onClick={() => handleSpeakStep(step)}
                       >
-                        {isPlaying ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                        <span>{isPlaying ? 'Dừng đọc' : 'Nghe hướng dẫn'}</span>
+                        {isSpeaking ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                        <span>{isSpeaking ? 'Dừng' : 'Nghe'}</span>
                       </button>
 
                       <button
                         type="button"
-                        className={`bhx-btn bhx-btn--done ${isDone ? 'is-done' : ''}`}
+                        className={`bhx2-act-btn bhx2-act-btn--done ${isDone ? 'is-done' : ''}`}
                         onClick={() => handleToggleDone(step.num)}
                       >
-                        <Check size={16} />
-                        <span>{isDone ? 'Đã xong' : 'Đánh dấu xong'}</span>
+                        <CheckCircle2 size={15} />
+                        <span>{isDone ? 'Đã xong' : 'Xong bước này'}</span>
                       </button>
                     </div>
-                  </div>
+                  </article>
+                );
+              })}
+            </div>
+          </motion.section>
+        </AnimatePresence>
 
-                  <div
-                    className="bhx-step-media"
-                    onClick={() => setZoomImg(step.img || current.hinh)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        setZoomImg(step.img || current.hinh);
-                      }
-                    }}
-                  >
-                    <img
-                      src={step.img || current.hinh}
-                      alt={step.title}
-                      loading="lazy"
-                      onError={(e) => {
-                        const fallback = new URL(current.hinh, window.location.origin).href;
-                        if (e.target.src !== fallback) e.target.src = current.hinh;
-                      }}
-                    />
-                    <span className="bhx-zoom-chip">
-                      <ZoomIn size={14} />
-                      <span>Phóng to</span>
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </main>
-
-        {/* ── VIDEO HƯỚNG DẪN + TỔNG ĐÀI GỌN ── */}
-        <section className="bhx-bottom-grid">
-          <div className="bhx-video-card">
-            <div className="bhx-video-head">
+        {/* ── 4. VIDEO HƯỚNG DẪN + CẦN CHUẨN BỊ & HỖ TRỢ (2 CỘT CÂN ĐỐI) ── */}
+        <section className="bhx2-bottom-layout">
+          <div className="bhx2-video-box">
+            <div className="bhx2-box-head">
               <Play size={16} />
-              <span>
-                {tab === 'app'
-                  ? 'Video hướng dẫn qua App điện thoại'
-                  : 'Video hướng dẫn qua Website'}
-              </span>
+              <h3>
+                {current.type === 'app'
+                  ? 'Video hướng dẫn tra cứu qua App điện thoại'
+                  : 'Video hướng dẫn tra cứu qua Website'}
+              </h3>
             </div>
             <video
-              key={tab}
-              className="bhx-video-player"
+              key={current.type}
+              className="bhx2-video"
               controls
               playsInline
               preload="metadata"
             >
               <source
-                src={tab === 'app' ? '/video/huongdan-bhyt.mp4' : '/video/huongdan-bhytweb.mp4'}
+                src={
+                  current.type === 'app'
+                    ? '/video/huongdan-bhyt.mp4'
+                    : '/video/huongdan-bhytweb.mp4'
+                }
                 type="video/mp4"
               />
             </video>
           </div>
 
-          <div className="bhx-help-bar">
-            <div className="bhx-help-left">
-              <span className="bhx-help-ico">
-                <Phone size={18} />
-              </span>
-              <div>
-                <strong>Cần hỗ trợ thêm?</strong>
-                <p>Gọi tổng đài BHXH Việt Nam (8:00 – 17:30, Thứ 2 – Thứ 6).</p>
-              </div>
+          <aside className="bhx2-support-box">
+            <div className="bhx2-box-head">
+              <ShieldCheck size={17} />
+              <h3>Cần chuẩn bị &amp; Hỗ trợ</h3>
             </div>
-            <a href="tel:19009068" className="bhx-hotline-btn">
-              1900 9068
-            </a>
-          </div>
+
+            <ul className="bhx2-checklist">
+              <li>
+                <CreditCard size={17} />
+                <span>Thẻ Căn cước công dân (12 số) hoặc mã số thẻ BHYT</span>
+              </li>
+              <li>
+                <Wifi size={17} />
+                <span>Điện thoại hoặc máy tính có kết nối Internet</span>
+              </li>
+              <li>
+                <CheckCircle2 size={17} />
+                <span>Kiểm tra hạn dùng, nơi khám chữa bệnh BHYT hoàn toàn miễn phí</span>
+              </li>
+            </ul>
+
+            <div className="bhx2-hotline-card">
+              <div>
+                <span className="bhx2-hotline-label">Tổng đài hỗ trợ BHYT</span>
+                <strong className="bhx2-hotline-num">1900 9068</strong>
+                <small>8:00 – 17:30 (Thứ 2 – Thứ 6)</small>
+              </div>
+              <a href="tel:19009068" className="bhx2-call-btn" aria-label="Gọi tổng đài 1900 9068">
+                <Phone size={18} />
+                <span>Gọi ngay</span>
+              </a>
+            </div>
+          </aside>
         </section>
       </div>
 
       {/* ── LIGHTBOX PHÓNG TO ẢNH ── */}
       {zoomImg && (
         <div
-          className="bhx-lightbox"
+          className="bhx2-lightbox"
           role="dialog"
           aria-modal="true"
           onClick={() => setZoomImg(null)}
         >
           <button
             type="button"
-            className="bhx-lightbox-close"
+            className="bhx2-lightbox-close"
             onClick={() => setZoomImg(null)}
-            aria-label="Đóng"
+            aria-label="Đóng ảnh phóng to"
           >
             <X size={20} />
           </button>
           <img
             src={zoomImg}
-            alt="Ảnh hướng dẫn phóng to"
-            className="bhx-lightbox-img"
+            alt="Ảnh minh họa phóng to"
+            className="bhx2-lightbox-img"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

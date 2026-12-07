@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import "./Thutuchanhchinh.css";
+import HomePowerGridBg from "../components/HomePowerGridBg";
 import {
   api,
   USE_MOCK_FALLBACK,
@@ -460,6 +461,7 @@ export default function ThuTucChiTiet() {
 
   return (
     <div className="tthc-app-root">
+      <HomePowerGridBg variant="light" />
       {/* ── HEADER CHUẨN CỔNG ĐIỆN TỬ CƠ QUAN NHÀ NƯỚC ── */}
       <header className="tthc-header">
         <div className="tthc-header-inner">

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Baucu.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 // ── BỘ ICON SVG CHUẨN HTML5 ──
 const SvgIcons = {
@@ -231,6 +232,7 @@ export default function Baucu() {
   }, [introAudio, mainAudio]);
 
   return (
+    <CyberTopicShell topicLabel="Tuyên truyền Bầu cử" accent="#f43f5e">
     <div className="baucu-container">
 
       {/* Banner mời nghe tuyên truyền biểu quyết */}
@@ -571,5 +573,6 @@ export default function Baucu() {
         <p className="slogan">"TÍCH CỰC THAM GIA HỘI NGHỊ CỬ TRI – PHÁT HUY DÂN CHỦ TRONG BIỂU QUYẾT TRƯỜNG THÔN!"</p>
       </footer>
     </div>
+    </CyberTopicShell>
   );
 }

@@ -1,6 +1,71 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  CheckCircle2,
+  Gamepad2,
+  Gift,
+  HeartHandshake,
+  LifeBuoy,
+  PhoneCall,
+  Play,
+  Snowflake,
+  Sparkles,
+  Star,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import "./DuoiNuocPage.css";
+import "./DuoiNuocKids.css";
+import CyberTopicShell from "../components/CyberTopicShell";
 import QuizGame from "./QuizGame";
+
+// 34 bông tuyết rơi đa tầng (Snowfall Effect)
+const KIDS_SNOWFLAKES = Array.from({ length: 34 }, (_, i) => ({
+  id: i,
+  left: `${((i * 31 + 3) % 96) + 2}%`,
+  size: 6 + (i % 5) * 3,
+  dur: `${7.5 + (i % 6) * 2.1}s`,
+  delay: `${-((i * 1.15) % 11)}s`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 12)}px`,
+  isCrystal: i % 3 === 0,
+}));
+
+// 16 bóng đèn nhấp nháy nhiều màu sắc lễ hội
+const KIDS_FAIRY_LIGHTS = Array.from({ length: 16 }, (_, i) => ({
+  id: i,
+  color: ['#ff4d6d', '#ffd166', '#06d6a0', '#38bdf8', '#c084fc'][i % 5],
+  delay: `${-((i * 0.35) % 4)}s`,
+}));
+
+const FOUR_REMEMBER_RULES = [
+  {
+    id: 1,
+    num: '01',
+    accent: '#ff4d6d',
+    text: 'Không tắm sông, suối khi không có người lớn đi cùng',
+    iconKey: 'NoSwimCircleIcon',
+  },
+  {
+    id: 2,
+    num: '02',
+    accent: '#fb923c',
+    text: 'Luôn mặc áo phao đúng cách khi đi thuyền hoặc gần nước',
+    iconKey: 'LifeVestIcon',
+  },
+  {
+    id: 3,
+    num: '03',
+    accent: '#38bdf8',
+    text: 'Hô to, chạy gọi người lớn ngay khi thấy bạn gặp nạn',
+    iconKey: 'MegaphoneIcon',
+  },
+  {
+    id: 4,
+    num: '04',
+    accent: '#34d399',
+    text: 'Đi cùng người lớn, không chơi đùa gần ao, hồ, sông suối',
+    iconKey: 'KidsAdultWalkingIcon',
+  },
+];
 
 // ── BỘ ICON VÀ MINH HỌA SVG VECTOR CHUẨN 100% THEO THIẾT KẾ MỚI ──
 const SvgIcons = {
@@ -367,14 +432,8 @@ export default function DuoiNuocPage() {
   const [speaking, setSpeaking] = useState(false);
   const [bannerImgError, setBannerImgError] = useState(false);
   const [activeKnowledge, setActiveKnowledge] = useState(null);
-  const [showAiModal, setShowAiModal] = useState(false);
-  const [aiQuery, setAiQuery] = useState("");
-  const [aiMessages, setAiMessages] = useState([
-    {
-      sender: "bot",
-      text: "Xin chào! Tôi là Trợ lý AI Tuyên truyền Phòng chống Đuối nước. Bạn cần tư vấn về kỹ năng sơ cứu, quy tắc an toàn hay tình huống khẩn cấp nào?"
-    }
-  ]);
+  const [rememberedIds, setRememberedIds] = useState({});
+  const [snowEnabled, setSnowEnabled] = useState(true);
 
   const audioRef = useRef(null);
 
@@ -448,36 +507,88 @@ export default function DuoiNuocPage() {
     setOpenFaq(openFaq === idx ? null : idx);
   };
 
-  const handleSendAiMessage = (queryText) => {
-    const text = (queryText || aiQuery).trim();
-    if (!text) return;
-
-    const userMsg = { sender: "user", text };
-    setAiMessages((prev) => [...prev, userMsg]);
-    setAiQuery("");
-
-    setTimeout(() => {
-      let reply = "Cảm ơn câu hỏi của bạn. Để đảm bảo an toàn đuối nước, bạn hãy ghi nhớ: Luôn có người lớn đi cùng, mặc áo phao đúng quy cách, ném phao/sào khi gặp nạn và gọi 114/115 ngay khi cần thiết.";
-      const lower = text.toLowerCase();
-      if (lower.includes("sơ cứu") || lower.includes("cpr") || lower.includes("ép tim")) {
-        reply = "Kỹ thuật sơ cứu CPR khi nạn nhân ngừng thở: 1. Đặt nạn nhân nằm ngửa trên mặt phẳng cứng. 2. Làm sạch đờm dãi trong miệng. 3. Thực hiện 2 lần hà hơi thổi ngạt phối hợp 30 lần ép tim lồng ngực. Kiên trì thực hiện đến khi y tế 115 tới.";
-      } else if (lower.includes("chuột rút") || lower.includes("vọp bẻ")) {
-        reply = "Khi bị chuột rút dưới nước: Hãy giữ bình tĩnh, nín thở ngửa đầu ra sau thả nổi ngửa, gọi to người cứu hộ. Không hoảng loạn vẫy vùng sẽ làm nhanh đuối sức.";
-      } else if (lower.includes("số điện thoại") || lower.includes("114") || lower.includes("115")) {
-        reply = "Số điện thoại khẩn cấp: 114 (Cứu nạn cứu hộ đường thủy/phòng cháy), 115 (Cấp cứu Y tế). Hãy gọi ngay khi phát hiện sự cố.";
-      } else if (lower.includes("áo phao") || lower.includes("đi bơi")) {
-        reply = "Khi đi bơi/đi thuyền: Luôn chọn áo phao có kích cỡ vừa vặn với cơ thể, cài chặt tất cả các khóa an toàn trước khi xuống nước.";
-      }
-
-      setAiMessages((prev) => [...prev, { sender: "bot", text: reply }]);
-    }, 500);
+  const toggleRemember = (id) => {
+    setRememberedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  return (
-    <div className="dn-page-v2">
+  const rememberedCount = Object.values(rememberedIds).filter(Boolean).length;
 
-      {/* ════════════ 1. HERO BANNER CHUẨN THIẾT KẾ MỚI ════════════ */}
-      <section className={`new-hero-banner ${!bannerImgError ? 'has-custom-cover' : ''}`}>
+  return (
+    <CyberTopicShell topicLabel="Phòng chống Đuối nước · Thiếu nhi" accent="#38bdf8">
+    <div className="dn-page-v2 dn-kids-theme">
+
+      {/* ── HIỆU ỨNG TUYẾT RƠI (SNOWFALL EFFECT) ── */}
+      {snowEnabled && (
+        <div className="dnk-snowfall" aria-hidden="true">
+          {KIDS_SNOWFLAKES.map((f) => (
+            <span
+              key={f.id}
+              className={`dnk-flake ${f.isCrystal ? 'is-crystal' : ''}`}
+              style={{
+                left: f.left,
+                '--f-size': `${f.size}px`,
+                '--f-dur': f.dur,
+                '--f-delay': f.delay,
+                '--f-drift': f.drift,
+              }}
+            >
+              {f.isCrystal ? '❄' : ''}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* ── FLOATING CHRISTMAS ORNAMENTS (QUẢ CHÂU, NGÔI SAO, HỘP QUÀ LƠ LỬNG) ── */}
+      <div className="dnk-ornaments" aria-hidden="true">
+        <div className="dnk-orn dnk-orn--1">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-ball dnk-orn-ball--red" />
+        </div>
+        <div className="dnk-orn dnk-orn--2">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-star"><Star size={22} fill="#fde047" color="#f59e0b" /></span>
+        </div>
+        <div className="dnk-orn dnk-orn--3">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-ball dnk-orn-ball--cyan" />
+        </div>
+        <div className="dnk-orn dnk-orn--4">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-gift"><Gift size={20} color="#fde047" /></span>
+        </div>
+        <div className="dnk-orn dnk-orn--5">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-ball dnk-orn-ball--gold" />
+        </div>
+        <div className="dnk-orn dnk-orn--6">
+          <span className="dnk-orn-thread" />
+          <span className="dnk-orn-ball dnk-orn-ball--pink" />
+        </div>
+      </div>
+
+      {/* ── DẢI ĐÈN NHẤP NHÁY NHIỀU MÀU + NÚT BẬT/TẮT TUYẾT ── */}
+      <div className="dnk-festive-bar">
+        <div className="dnk-fairy-row" aria-hidden="true">
+          {KIDS_FAIRY_LIGHTS.map((b) => (
+            <span
+              key={b.id}
+              className="dnk-fairy-bulb"
+              style={{ '--bulb-col': b.color, '--bulb-delay': b.delay }}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          className={`dnk-snow-btn xmas-glow-btn ${snowEnabled ? 'is-on' : ''}`}
+          onClick={() => setSnowEnabled((v) => !v)}
+        >
+          <Snowflake size={14} />
+          <span>{snowEnabled ? 'Tuyết rơi: Bật' : 'Tuyết rơi: Tắt'}</span>
+        </button>
+      </div>
+
+      {/* ════════════ 1. HERO BANNER THIẾU NHI LUNG LINH ════════════ */}
+      <section className={`new-hero-banner dnk-hero-card ${!bannerImgError ? 'has-custom-cover' : ''}`}>
         {!bannerImgError ? (
           <img
             src="/huong-dan/anh-biaduoinuoc.jpg"
@@ -490,24 +601,46 @@ export default function DuoiNuocPage() {
         )}
 
         <div className="new-hero-inner">
+          {/* Trái: Tiêu đề + Dòng phụ + Nút Christmas Button Glow */}
+          <div className="hero-left-content dnk-hero-glass">
+            <span className="dnk-kids-pill">
+              <Sparkles size={14} />
+              <span>CẨM NANG THIẾU NHI · AN TOÀN NƯỚC</span>
+            </span>
 
-          {/* Trái: Tiêu đề + Dòng phụ + 2 Nút Action */}
-          <div className="hero-left-content">
-            <span className="hero-sub-header">CẨM NANG</span>
-            <h1 className="hero-main-title">
+            <h1 className="hero-main-title dnk-hero-title">
               PHÒNG CHỐNG<br />ĐUỐI NƯỚC
             </h1>
-            <p className="hero-tagline">An toàn cho trẻ em và cộng đồng</p>
+            <p className="hero-tagline dnk-hero-sub">
+              Bé vui học kỹ năng an toàn — Bảo vệ bản thân &amp; bạn bè!
+            </p>
 
-            <div className="hero-action-buttons">
-              <button type="button" className={`pill-btn-solid ${speaking ? 'speaking' : ''}`} onClick={toggleSpeak}>
-                <SvgIcons.SpeakerIcon />
-                <span>{speaking ? 'ĐANG PHÁT TUYÊN TRUYỀN...' : 'NGHE TUYÊN TRUYỀN'}</span>
+            <div className="hero-action-buttons dnk-hero-actions">
+              <button
+                type="button"
+                className={`dnk-glow-btn dnk-glow-btn--ruby ${speaking ? 'is-speaking' : ''}`}
+                onClick={toggleSpeak}
+              >
+                {speaking ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                <span>{speaking ? 'Dừng nghe' : 'Nghe kể chuyện'}</span>
               </button>
 
-              <button type="button" className="pill-btn-white" onClick={() => setActiveVideo(VIDEOS_DATA[0])}>
-                <SvgIcons.PlayIcon />
-                <span>XEM VIDEO</span>
+              <button
+                type="button"
+                className="dnk-glow-btn dnk-glow-btn--gold"
+                onClick={() => setActiveVideo(VIDEOS_DATA[0])}
+              >
+                <Play size={16} fill="currentColor" />
+                <span>Xem Video vui</span>
+              </button>
+
+              <button
+                type="button"
+                className="dnk-glow-btn dnk-glow-btn--cyan"
+                onClick={() => setShowQuizModal(true)}
+              >
+                <Gamepad2 size={17} />
+                <span>Chơi Trắc nghiệm</span>
               </button>
             </div>
           </div>
@@ -517,108 +650,102 @@ export default function DuoiNuocPage() {
             <div className="art-family">
               <SvgIcons.FatherAndKidsArt />
             </div>
-
             <div className="art-danger-sign">
               <SvgIcons.DangerSignPost />
             </div>
-
             <div className="art-lifebuoy-ground">
               <SvgIcons.LifebuoyGround />
             </div>
           </div>
-
         </div>
       </section>
 
-
-      {/* ════════════ 2. 4 THẺ CHỨC NĂNG NỀN NHẠT (4 CỘT) ════════════ */}
+      {/* ════════════ 2. 4 THẺ PHIÊU LƯU CHO THIẾU NHI (CHRISTMAS BUTTON GLOW) ════════════ */}
       <section className="dn-section-4cards">
-        <div className="cards-4grid">
+        <div className="cards-4grid dnk-4grid">
 
-          <article className="feature-card blue" onClick={() => setShowQuizModal(true)}>
-            <div className="card-icon-avatar">
-              <SvgIcons.BoyAvatar />
+          <article className="dnk-action-card dnk-action-card--cyan" onClick={() => setShowQuizModal(true)}>
+            <div className="dnk-action-ico">
+              <Gamepad2 size={26} />
             </div>
-            <div className="card-text-body">
+            <div className="dnk-action-text">
               <h3>DÀNH CHO TRẺ EM</h3>
-              <p>Thi trắc nghiệm tình huống vui</p>
+              <p>Chơi đố vui &amp; thi trắc nghiệm</p>
             </div>
-            <span className="card-arrow-circle"><SvgIcons.ArrowCircleRight /></span>
+            <span className="dnk-action-go">→</span>
           </article>
 
-          <article className="feature-card green" onClick={() => setActiveKnowledge(KNOWLEDGE_DETAILS[2])}>
-            <div className="card-icon-avatar">
-              <SvgIcons.AdultAvatar />
+          <article className="dnk-action-card dnk-action-card--mint" onClick={() => setActiveKnowledge(KNOWLEDGE_DETAILS[2])}>
+            <div className="dnk-action-ico">
+              <HeartHandshake size={26} />
             </div>
-            <div className="card-text-body">
+            <div className="dnk-action-text">
               <h3>DÀNH CHO NGƯỜI LỚN</h3>
-              <p>Kiến thức bảo vệ gia đình</p>
+              <p>Bí kíp bảo vệ cả gia đình</p>
             </div>
-            <span className="card-arrow-circle"><SvgIcons.ArrowCircleRight /></span>
+            <span className="dnk-action-go">→</span>
           </article>
 
-          <article className="feature-card orange" onClick={() => setActiveKnowledge(KNOWLEDGE_DETAILS[4])}>
-            <div className="card-icon-avatar">
-              <SvgIcons.LifebuoyIcon />
+          <article className="dnk-action-card dnk-action-card--gold" onClick={() => setActiveKnowledge(KNOWLEDGE_DETAILS[4])}>
+            <div className="dnk-action-ico">
+              <LifeBuoy size={26} />
             </div>
-            <div className="card-text-body">
+            <div className="dnk-action-text">
               <h3>KỸ NĂNG SƠ CỨU</h3>
               <p>Hướng dẫn sơ cứu CPR ban đầu</p>
             </div>
-            <span className="card-arrow-circle"><SvgIcons.ArrowCircleRight /></span>
+            <span className="dnk-action-go">→</span>
           </article>
 
-          <article className="feature-card red" onClick={() => window.location.href = "tel:114"}>
-            <div className="card-icon-avatar">
-              <SvgIcons.PhoneRedIcon />
+          <article className="dnk-action-card dnk-action-card--ruby" onClick={() => { window.location.href = "tel:114"; }}>
+            <div className="dnk-action-ico">
+              <PhoneCall size={26} />
             </div>
-            <div className="card-text-body">
-              <h3>SỐ ĐIỆN THOẠI KHẨN CẤP</h3>
+            <div className="dnk-action-text">
+              <h3>GỌI KHẨN CẤP</h3>
               <p>Gọi ngay 114 / 115 khi cần</p>
             </div>
-            <span className="card-arrow-circle"><SvgIcons.ArrowCircleRight /></span>
+            <span className="dnk-action-go">→</span>
           </article>
 
         </div>
       </section>
 
+      {/* ════════════ 3. 4 ĐIỀU BÉ LUÔN GHI NHỚ (BẤM ĐỂ ĐÁNH DẤU NGÔI SAO!) ════════════ */}
+      <section className="dn-section-remember dnk-remember-sec">
+        <div className="dnk-sec-head">
+          <h2 className="dnk-sec-title">
+            <Star size={22} fill="#fde047" color="#f59e0b" />
+            <span>4 ĐIỀU BÉ LUÔN GHI NHỚ</span>
+          </h2>
+          <span className="dnk-star-counter">
+            ⭐ Bé đã thuộc: <strong>{rememberedCount}/4</strong> điều
+          </span>
+        </div>
 
-      {/* ════════════ 3. 4 ĐIỀU LUÔN GHI NHỚ ════════════ */}
-      <section className="dn-section-remember">
-        <h2 className="section-head-title">
-          <span className="title-icon">👤</span> 4 ĐIỀU LUÔN GHI NHỚ
-        </h2>
-
-        <div className="remember-4grid">
-
-          <article className="remember-card">
-            <div className="remember-icon-box">
-              <SvgIcons.NoSwimCircleIcon />
-            </div>
-            <p>Không tắm sông, suối khi không có người lớn</p>
-          </article>
-
-          <article className="remember-card">
-            <div className="remember-icon-box">
-              <SvgIcons.LifeVestIcon />
-            </div>
-            <p>Luôn mặc áo phao khi đi thuyền</p>
-          </article>
-
-          <article className="remember-card">
-            <div className="remember-icon-box">
-              <SvgIcons.MegaphoneIcon />
-            </div>
-            <p>Hô to, gọi người lớn khi phát hiện người gặp nạn</p>
-          </article>
-
-          <article className="remember-card">
-            <div className="remember-icon-box">
-              <SvgIcons.KidsAdultWalkingIcon />
-            </div>
-            <p>Đi cùng người lớn, không chơi gần ao, hồ, sông suối</p>
-          </article>
-
+        <div className="remember-4grid dnk-remember-grid">
+          {FOUR_REMEMBER_RULES.map((rule) => {
+            const IconComp = SvgIcons[rule.iconKey];
+            const isChecked = Boolean(rememberedIds[rule.id]);
+            return (
+              <article
+                key={rule.id}
+                className={`dnk-remember-card ${isChecked ? 'is-checked' : ''}`}
+                style={{ '--r-accent': rule.accent }}
+                onClick={() => toggleRemember(rule.id)}
+              >
+                <span className="dnk-remember-num">⭐ {rule.num}</span>
+                <div className="dnk-remember-orb">
+                  {IconComp && <IconComp />}
+                </div>
+                <p className="dnk-remember-text">{rule.text}</p>
+                <span className="dnk-remember-stamp">
+                  <CheckCircle2 size={14} />
+                  <span>{isChecked ? 'Bé đã nhớ!' : 'Bấm khi đã nhớ'}</span>
+                </span>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -634,7 +761,7 @@ export default function DuoiNuocPage() {
             </h3>
 
             <ul className="knowledge-bullet-list">
-              {KNOWLEDGE_DETAILS.map((k, i) => (
+              {KNOWLEDGE_DETAILS.map((k) => (
                 <li key={k.id} onClick={() => setActiveKnowledge(k)}>
                   <span className="k-badge">{k.badge}</span>
                   <span className="k-txt">{k.title}</span>
@@ -716,32 +843,6 @@ export default function DuoiNuocPage() {
             </div>
           </article>
 
-          {/* Phải: TRỢ LÝ AI TUYÊN TRUYỀN */}
-          <article className="purple-box-card card-ai-new">
-            <h3 className="box-head-title purple">
-              <span>🤖</span> TRỢ LÝ AI TUYÊN TRUYỀN
-            </h3>
-
-            <div className="ai-new-body flex-row">
-              <div className="ai-left-info">
-                <p className="ai-intro-text">Tôi có thể giải đáp cho bạn về:</p>
-                <ul className="ai-check-list">
-                  <li><span className="check">✓</span> Phòng chống đuối nước</li>
-                  <li><span className="check">✓</span> Kỹ năng sơ cứu</li>
-                  <li><span className="check">✓</span> Các tình huống nguy hiểm</li>
-                </ul>
-
-                <button type="button" className="pill-purple-btn" onClick={() => setShowAiModal(true)}>
-                  💬 HỎI NGAY
-                </button>
-              </div>
-
-              <div className="ai-right-robot">
-                <SvgIcons.AiRobotCute3D />
-              </div>
-            </div>
-          </article>
-
         </div>
       </section>
 
@@ -817,50 +918,7 @@ export default function DuoiNuocPage() {
         </div>
       )}
 
-      {/* MODAL TRỢ LÝ AI TUYÊN TRUYỀN HỎI ĐÁP INTERACTIVE */}
-      {showAiModal && (
-        <div className="dn-modal-overlay" onClick={() => setShowAiModal(false)}>
-          <div className="dn-modal-ai-card" onClick={(e) => e.stopPropagation()}>
-            <div className="ai-modal-header">
-              <div className="ai-header-title">
-                <SvgIcons.AiRobotCute3D />
-                <div>
-                  <h3>TRỢ LÝ AI TUYÊN TRUYỀN</h3>
-                  <span>Tư vấn kỹ năng phòng chống đuối nước 24/7</span>
-                </div>
-              </div>
-              <button type="button" className="dn-modal-close-btn" onClick={() => setShowAiModal(false)}>✕</button>
-            </div>
-
-            <div className="ai-modal-chat-body">
-              {aiMessages.map((msg, idx) => (
-                <div key={idx} className={`ai-chat-bubble ${msg.sender}`}>
-                  {msg.sender === "bot" && <span className="bot-avatar-icon">🤖</span>}
-                  <div className="bubble-text">{msg.text}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="ai-quick-prompts">
-              <span className="quick-label">Gợi ý hỏi nhanh:</span>
-              <button type="button" onClick={() => handleSendAiMessage("Kỹ thuật sơ cứu CPR khi ngừng thở?")}>Sơ cứu CPR</button>
-              <button type="button" onClick={() => handleSendAiMessage("Làm gì khi bị chuột rút dưới nước?")}>Xử lý chuột rút</button>
-              <button type="button" onClick={() => handleSendAiMessage("Số điện thoại cứu hộ khẩn cấp?")}>Gọi cứu hộ 114</button>
-            </div>
-
-            <form className="ai-modal-input-row" onSubmit={(e) => { e.preventDefault(); handleSendAiMessage(); }}>
-              <input
-                type="text"
-                placeholder="Nhập thắc mắc của bạn về phòng chống đuối nước..."
-                value={aiQuery}
-                onChange={(e) => setAiQuery(e.target.value)}
-              />
-              <button type="submit" className="ai-send-btn">Gửi câu hỏi</button>
-            </form>
-          </div>
-        </div>
-      )}
-
     </div>
+    </CyberTopicShell>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './ChayRungPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 const SvgIcons = {
   VolumeUp: () => (
@@ -147,6 +148,7 @@ export default function ChayRungPage() {
   }
 
   return (
+    <CyberTopicShell topicLabel="Phòng chống Cháy rừng" accent="#f97316">
     <div className="cr-page">
       {/* Audio ngầm phát file /huong-dan/chay-rung.mp3 */}
       <audio
@@ -336,5 +338,6 @@ export default function ChayRungPage() {
         </div>
       </div>
     </div>
+    </CyberTopicShell>
   );
 }

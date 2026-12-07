@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import './PhongChongLuaDaoPage.css';
+import CyberTopicShell from '../components/CyberTopicShell';
 
 // Danh mục lọc chủ đề
 const CATEGORIES = [
@@ -224,6 +225,7 @@ export default function PhongChongLuaDaoPage() {
   }
 
   return (
+    <CyberTopicShell topicLabel="Phòng, chống Lừa đảo Không gian mạng" accent="#60a5fa">
     <div className="pc-ld-page">
       {/* Element Audio ẩn tự động phát file am-thanh-lua-dao.mp3 ngầm */}
       <audio
@@ -478,6 +480,7 @@ export default function PhongChongLuaDaoPage() {
 
       </div>
     </div>
+    </CyberTopicShell>
   );
 }
 

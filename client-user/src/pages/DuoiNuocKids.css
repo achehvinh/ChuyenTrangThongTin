@@ -1,0 +1,631 @@
+/* ============================================================================
+   PHÒNG CHỐNG ĐUỐI NƯỚC THIẾU NHI — MAGICAL WINTER WONDERLAND & KIDS SAFETY
+   Snowfall Effect · Floating Christmas Ornaments · Multi-color Blink · Button Glow
+   ============================================================================ */
+
+.dn-kids-theme {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 6px 18px 64px;
+}
+
+/* Mở rộng toàn chiều ngang cho phần Câu hỏi thường gặp sau khi bỏ thẻ AI thừa */
+.dn-kids-theme .split-2col-faq-ai {
+  grid-template-columns: 1fr !important;
+}
+
+/* ── 1. SNOWFALL EFFECT (TUYẾT RƠI ĐA TẦNG MƯỢT MÀ) ── */
+.dnk-snowfall {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+  overflow: hidden;
+}
+
+.dnk-flake {
+  position: absolute;
+  top: -26px;
+  width: var(--f-size, 8px);
+  height: var(--f-size, 8px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #bae6fd 65%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 0 10px rgba(186, 230, 253, 0.85);
+  opacity: 0.82;
+  will-change: transform;
+  animation: dnkSnowDrop var(--f-dur, 10s) linear infinite;
+  animation-delay: var(--f-delay, 0s);
+}
+
+.dnk-flake.is-crystal {
+  width: auto;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  color: #e0f2fe;
+  font-size: calc(var(--f-size, 10px) + 7px);
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+}
+
+/* ── 2. FLOATING CHRISTMAS ORNAMENTS (QUẢ CHÂU, SAO, HỘP QUÀ LƠ LỬNG) ── */
+.dnk-ornaments {
+  position: fixed;
+  inset: 68px 0 0 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.dnk-orn {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: dnkOrnSwing 4.6s ease-in-out infinite;
+}
+
+.dnk-orn--1 { left: 22px;  animation-duration: 4.5s; }
+.dnk-orn--2 { left: 66px;  animation-duration: 5.4s; animation-delay: -1.1s; }
+.dnk-orn--3 { left: 108px; animation-duration: 4.9s; animation-delay: -2.2s; }
+.dnk-orn--4 { right: 108px; animation-duration: 5.2s; animation-delay: -0.7s; }
+.dnk-orn--5 { right: 64px;  animation-duration: 4.4s; animation-delay: -1.8s; }
+.dnk-orn--6 { right: 20px;  animation-duration: 5.6s; animation-delay: -2.9s; }
+
+.dnk-orn-thread {
+  width: 1.6px;
+  height: 52px;
+  background: linear-gradient(180deg, rgba(253, 224, 71, 0.2), rgba(253, 224, 71, 0.9));
+}
+
+.dnk-orn--2 .dnk-orn-thread,
+.dnk-orn--5 .dnk-orn-thread { height: 84px; }
+.dnk-orn--3 .dnk-orn-thread,
+.dnk-orn--4 .dnk-orn-thread { height: 112px; }
+
+.dnk-orn-ball {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.dnk-orn-ball::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 5px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #f59e0b, #fef08a, #d97706);
+}
+
+.dnk-orn-ball::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 8px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(-25deg);
+}
+
+.dnk-orn-ball--red {
+  background: radial-gradient(circle at 30% 28%, #fda4af, #f43f5e 52%, #881337 100%);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.7);
+}
+.dnk-orn-ball--cyan {
+  background: radial-gradient(circle at 30% 28%, #e0f2fe, #06b6d4 52%, #155e75 100%);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.7);
+}
+.dnk-orn-ball--gold {
+  background: radial-gradient(circle at 30% 28%, #fef9c3, #f59e0b 52%, #92400e 100%);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.7);
+}
+.dnk-orn-ball--pink {
+  background: radial-gradient(circle at 30% 28%, #fbcfe8, #ec4899 52%, #831843 100%);
+  box-shadow: 0 0 22px rgba(236, 72, 153, 0.7);
+}
+
+.dnk-orn-star,
+.dnk-orn-gift {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+}
+
+/* ── 3. DẢI ĐÈN NHẤP NHÁY NHIỀU MÀU + NÚT TUYẾT ── */
+.dnk-festive-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.dnk-fairy-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+.dnk-fairy-bulb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bulb-col, #38bdf8);
+  box-shadow: 0 0 12px var(--bulb-col, #38bdf8), 0 0 22px var(--bulb-col, #38bdf8);
+  animation: dnkBulbParty 1.9s ease-in-out infinite;
+  animation-delay: var(--bulb-delay, 0s);
+}
+
+.dnk-snow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, box-shadow 0.22s ease;
+}
+
+.dnk-snow-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+}
+
+/* ── 4. HERO BANNER THIẾU NHI + CHRISTMAS BUTTON GLOW ── */
+.dnk-hero-card {
+  border-radius: 26px !important;
+  overflow: hidden;
+  border: 2px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow:
+    0 24px 56px rgba(2, 6, 23, 0.65),
+    0 0 36px rgba(56, 189, 248, 0.22),
+    0 0 24px rgba(251, 191, 36, 0.14) !important;
+}
+
+.dnk-hero-glass {
+  background: linear-gradient(155deg, rgba(11, 22, 54, 0.88) 0%, rgba(18, 34, 76, 0.84) 100%) !important;
+  border: 1.5px solid rgba(253, 224, 71, 0.4) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 18px 40px rgba(2, 6, 23, 0.55),
+    0 0 28px rgba(56, 189, 248, 0.25) !important;
+}
+
+.dnk-kids-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(95deg, rgba(244, 63, 94, 0.28), rgba(251, 191, 36, 0.28), rgba(34, 211, 238, 0.28));
+  border: 1px solid rgba(253, 224, 71, 0.65);
+  color: #fef08a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.32);
+}
+
+.dnk-hero-title {
+  background: linear-gradient(95deg, #ffffff 0%, #fef08a 45%, #38bdf8 82%, #f472b6 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.45));
+}
+
+.dnk-hero-sub {
+  color: #e0f2fe !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+}
+
+.dnk-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* CHRISTMAS BUTTON GLOW — KHUNG VIỀN CHỮ PHÁT SÁNG LỄ HỘI */
+.dnk-glow-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.dnk-glow-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.4) 50%, transparent 80%);
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+
+.dnk-glow-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.dnk-glow-btn:hover::before {
+  transform: translateX(130%);
+}
+
+.dnk-glow-btn:active {
+  transform: scale(0.94);
+}
+
+.dnk-glow-btn--ruby {
+  background: linear-gradient(135deg, #f43f5e, #fb7185, #f59e0b);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.6), 0 0 12px rgba(251, 191, 36, 0.4);
+  animation: dnkGlowPulse 2.8s ease-in-out infinite;
+}
+
+.dnk-glow-btn--gold {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1e1b4b;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
+}
+
+.dnk-glow-btn--cyan {
+  background: linear-gradient(135deg, #0284c7, #22d3ee, #34d399);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.62);
+}
+
+/* ── 5. 4 THẺ PHIÊU LƯU THIẾU NHI (CHRISTMAS BUTTON GLOW) ── */
+.dnk-4grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.dnk-action-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 15px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1.8px solid rgba(148, 163, 184, 0.25);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.dnk-action-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.dnk-action-card:active {
+  transform: scale(0.96);
+}
+
+.dnk-action-card--cyan {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48), 0 0 18px rgba(34, 211, 238, 0.2);
+}
+.dnk-action-card--cyan:hover {
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6), 0 0 30px rgba(34, 211, 238, 0.52);
+}
+.dnk-action-card--cyan .dnk-action-ico { background: linear-gradient(135deg, #0284c7, #22d3ee); }
+
+.dnk-action-card--mint {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48), 0 0 18px rgba(52, 211, 153, 0.2);
+}
+.dnk-action-card--mint:hover {
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6), 0 0 30px rgba(52, 211, 153, 0.52);
+}
+.dnk-action-card--mint .dnk-action-ico { background: linear-gradient(135deg, #059669, #34d399); }
+
+.dnk-action-card--gold {
+  border-color: rgba(251, 191, 36, 0.58);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48), 0 0 18px rgba(251, 191, 36, 0.22);
+}
+.dnk-action-card--gold:hover {
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6), 0 0 30px rgba(251, 191, 36, 0.55);
+}
+.dnk-action-card--gold .dnk-action-ico { background: linear-gradient(135deg, #d97706, #fbbf24); }
+
+.dnk-action-card--ruby {
+  border-color: rgba(244, 63, 94, 0.62);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48), 0 0 18px rgba(244, 63, 94, 0.24);
+}
+.dnk-action-card--ruby:hover {
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.6), 0 0 30px rgba(244, 63, 94, 0.58);
+}
+.dnk-action-card--ruby .dnk-action-ico { background: linear-gradient(135deg, #dc2626, #f43f5e); }
+
+.dnk-action-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(2, 6, 23, 0.35);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dnk-action-card:hover .dnk-action-ico {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+.dnk-action-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dnk-action-text h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff !important;
+}
+
+.dnk-action-text p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1 !important;
+  line-height: 1.35;
+}
+
+.dnk-action-go {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.dnk-action-card:hover .dnk-action-go {
+  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ── 6. 4 ĐIỀU BÉ LUÔN GHI NHỚ (TƯƠNG TÁC ĐÓNG DẤU NGÔI SAO) ── */
+.dnk-remember-sec {
+  margin-top: 28px;
+}
+
+.dnk-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dnk-sec-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.32rem;
+  font-weight: 900;
+  color: #ffffff !important;
+  text-shadow: 0 0 18px rgba(253, 224, 71, 0.45);
+}
+
+.dnk-star-counter {
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  color: #fef9c3;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.25);
+}
+
+.dnk-star-counter strong {
+  color: #fde047 !important;
+  font-size: 0.96rem;
+}
+
+.dnk-remember-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dnk-remember-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px 16px 18px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1.8px solid rgba(148, 163, 184, 0.24);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.dnk-remember-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: var(--r-accent, #38bdf8);
+  box-shadow:
+    0 20px 42px rgba(2, 6, 23, 0.6),
+    0 0 28px color-mix(in srgb, var(--r-accent, #38bdf8) 45%, transparent);
+}
+
+.dnk-remember-card.is-checked {
+  border-color: #fde047;
+  background: linear-gradient(160deg, rgba(16, 40, 68, 0.9), rgba(15, 23, 42, 0.9));
+  box-shadow: 0 0 28px rgba(253, 224, 71, 0.34);
+}
+
+.dnk-remember-num {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 11, 25, 0.78);
+  border: 1px solid var(--r-accent, #38bdf8);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.dnk-remember-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), rgba(6, 11, 25, 0.72));
+  border: 1.5px solid color-mix(in srgb, var(--r-accent, #38bdf8) 55%, transparent);
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45);
+  margin-top: 8px;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dnk-remember-card:hover .dnk-remember-orb {
+  transform: scale(1.12) rotate(5deg);
+}
+
+.dnk-remember-text {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.52;
+  color: #f8fafc !important;
+  flex: 1;
+}
+
+.dnk-remember-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dnk-remember-card.is-checked .dnk-remember-stamp {
+  background: linear-gradient(95deg, #f59e0b, #fde047);
+  border-color: transparent;
+  color: #1e1b4b;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.6);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes dnkSnowDrop {
+  0%   { transform: translate3d(0, -10px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--f-drift, 20px), 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
+}
+
+@keyframes dnkOrnSwing {
+  0%, 100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+@keyframes dnkBulbParty {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50%      { opacity: 1; transform: scale(1.38); }
+}
+
+@keyframes dnkGlowPulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.55), 0 0 10px rgba(251, 191, 36, 0.35); }
+  50%      { box-shadow: 0 0 30px rgba(244, 63, 94, 0.85), 0 0 22px rgba(251, 191, 36, 0.68); }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1120px) {
+  .dnk-ornaments {
+    display: none;
+  }
+
+  .dnk-4grid,
+  .dnk-remember-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dnk-4grid,
+  .dnk-remember-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dnk-festive-bar {
+    border-radius: 16px;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dnk-flake,
+  .dnk-orn,
+  .dnk-fairy-bulb,
+  .dnk-glow-btn--ruby {
+    animation: none !important;
+  }
+}

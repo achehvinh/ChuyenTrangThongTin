@@ -3,6 +3,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 .homepage-redesign {
+  position: relative;
   width: 100%;
   background:
     radial-gradient(920px 460px at 12% 24%, rgb(0 242 254 / 0.08), transparent 65%),
@@ -13,9 +14,12 @@
   box-sizing: border-box;
   padding-top: 16px;
   padding-bottom: 0;
+  isolation: isolate;
 }
 
 .homepage-container {
+  position: relative;
+  z-index: 2;
   max-width: 1540px;
   margin: 0 auto;
   padding: 0 20px;
