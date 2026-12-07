@@ -4,14 +4,15 @@
 
 .homepage-redesign {
   width: 100%;
-  background-color: #f7ede2;
-  background-image: radial-gradient(#e5d5c3 0.8px, transparent 0.8px);
-  background-size: 24px 24px;
-  color: #2b1d14;
+  background:
+    radial-gradient(920px 460px at 12% 24%, rgb(0 242 254 / 0.08), transparent 65%),
+    radial-gradient(880px 460px at 88% 42%, rgb(168 85 247 / 0.11), transparent 65%),
+    linear-gradient(180deg, #050b18 0%, #071024 45%, #0a1229 100%);
+  color: #e2e8f0;
   font-family: 'Be Vietnam Pro', Arial, sans-serif;
   box-sizing: border-box;
   padding-top: 16px;
-  padding-bottom: 40px;
+  padding-bottom: 0;
 }
 
 .homepage-container {
@@ -31,6 +32,16 @@
   grid-template-columns: 4.8fr 2.5fr 3.5fr;
   gap: 20px;
   align-items: stretch;
+}
+
+.top-grid-section--compact {
+  grid-template-columns: 1.35fr 1fr;
+}
+
+@media (max-width: 900px) {
+  .top-grid-section--compact {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── CỘT 1: HERO FEATURED SLIDER ── */

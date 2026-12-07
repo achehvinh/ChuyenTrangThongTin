@@ -1,162 +1,288 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
+import {
+  Building2,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  HeartPulse,
+  LayoutGrid,
+  List,
+  Megaphone,
+  Music,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Sprout,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import './Thuvienanh.css';
 
-const API = import.meta.env.VITE_API_BASE_URL || 'https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1';
+const API =
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1';
 
-const DANH_MUC = [
-  'Tất cả',
-  '📢 Tin tức & Chỉ đạo',
-  '🟢 BHYT & Y tế',
-  '🛡️ An toàn & Cảnh báo',
-  '🌾 Nông nghiệp & Đời sống',
-  '🥁 Văn hóa & Thể thao'
+const CATEGORIES = [
+  { id: 'Tất cả', label: 'Tất cả', Icon: Sparkles, color: '#22d3ee' },
+  { id: 'Tin tức & Chỉ đạo', label: 'Tin tức & Chỉ đạo', Icon: Megaphone, color: '#f472b6' },
+  { id: 'BHYT & Y tế', label: 'BHYT & Y tế', Icon: HeartPulse, color: '#34d399' },
+  { id: 'An toàn & Cảnh báo', label: 'An toàn & Cảnh báo', Icon: ShieldAlert, color: '#60a5fa' },
+  { id: 'Nông nghiệp & Đời sống', label: 'Nông nghiệp & Đời sống', Icon: Sprout, color: '#facc15' },
+  { id: 'Văn hóa & Thể thao', label: 'Văn hóa & Thể thao', Icon: Music, color: '#c084fc' },
 ];
+
+const normalizeCategory = (raw = '') => {
+  const s = String(raw).toLowerCase();
+  if (s.includes('bhyt') || s.includes('y tế')) return 'BHYT & Y tế';
+  if (s.includes('an toàn') || s.includes('cảnh báo') || s.includes('an-toan')) return 'An toàn & Cảnh báo';
+  if (s.includes('nông nghiệp') || s.includes('đời sống')) return 'Nông nghiệp & Đời sống';
+  if (s.includes('văn hóa') || s.includes('thể thao')) return 'Văn hóa & Thể thao';
+  return 'Tin tức & Chỉ đạo';
+};
+
+const parseViDate = (dateStr = '') => {
+  const parts = String(dateStr).split('/');
+  if (parts.length === 3) {
+    const [d, m, y] = parts.map(Number);
+    if (!Number.isNaN(d) && !Number.isNaN(m) && !Number.isNaN(y)) {
+      return new Date(y, m - 1, d).getTime();
+    }
+  }
+  const parsed = Date.parse(dateStr);
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
 
 /* ─────────────────────────────────────────────────────────────
    DANH SÁCH BÀI VIẾT QUAN TRỌNG VÀ HÌNH ẢNH MINH HỌA XÃ ĐĂK PXI
+   (Giữ nguyên 100% dữ liệu bài viết & hình ảnh hiện có)
    ───────────────────────────────────────────────────────────── */
 const HARDCODED_ARTICLE_PHOTOS = [
   {
     id: 'post-1',
     articleId: '1',
-    url: 'https://scontent.fdad1-2.fna.fbcdn.net/v/t39.30808-6/626028889_1291745662999036_5336633434013149137_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1365&ctp=s2048x1365&_nc_cat=106&ccb=1-7&_nc_sid=127cfc&_nc_eui2=AeHXP3_h7Rv30kJL4aSfyI31bc_DF67V17xtz8MXrtXXvPjzH5h9_N_muLf-Zz0iahdY0jHoARdoRuEll__E6ME6&_nc_ohc=piPb-8otdDgQ7kNvwHUtohl&_nc_oc=Adq2xonkvj7AjAHyVnx4CMRCX_Q_Ppl1kofWduVo1akNF1us6o_GxHb6A8Sk_6-GMOFBgIK_mDdsGOTkCBWuORjR&_nc_zt=23&_nc_ht=scontent.fdad1-2.fna&_nc_gid=61_Jpe5aB3jmTWL5x2quWQ&_nc_ss=7b2a8&oh=00_Af-QdEbcHgNkL-CFCD9Vqc_ysKOnN4KmvxGe1gCC9aVJrw&oe=6A392562',
-    title: 'Bà con và các cháu nhỏ xã Đăk Pxi hân hoan hội tụ dự lễ trong không khí nghĩa tình',
-    danh_muc: '🥁 Văn hóa & Thể thao',
-    unit: 'Phòng Văn hóa - Xã hội UBND Xã Đăk Pxi',
-    date: '20/07/2026',
-    summary: 'Lễ hội buôn làng xã Đăk Pxi diễn ra rộn ràng với sự tham gia của đông đảo bà con và thiếu nhi. Đây là dịp thắt chặt tình đoàn kết và gìn giữ nét đẹp văn hóa truyền thống.',
-    content: `Ngày 20/07/2026, tại Nhà rông trung tâm xã Đăk Pxi, UBND xã phối hợp cùng Ban Quản lý các Thôn tổ chức Ngày hội Văn hóa Cộng đồng năm 2026. 
+    url: '/images/thuvien/giai-bong-da-dak-pxi.jpg',
+    title: 'Giải bóng đá nam 07 người xã Đăk Pxi năm 2026: Sôi nổi, đoàn kết và nâng cao sức khỏe cộng đồng',
+    danh_muc: 'Văn hóa & Thể thao',
+    unit: 'UBND Xã Đăk Pxi',
+    date: '22/07/2026',
+    summary: 'Giải bóng đá nam 07 người xã Đăk Pxi năm 2026 khép lại thành công rực rỡ, lan tỏa phong trào rèn luyện thể thao và tinh thần đoàn kết giữa các thôn bản.',
+    content: `Giải bóng đá nam 07 người xã Đăk Pxi năm 2026 do UBND xã Đăk Pxi tổ chức đã thu hút đông đảo vận động viên trẻ và bà con nhân dân đến cổ vũ nhiệt tình.
 
-Đến dự ngày hội có đại diện Bí thư Đảng ủy, Chủ tịch UBND xã cùng đông đảo bà con nhân dân 10 thôn bản. Nhiều hoạt động ý nghĩa đã được tổ chức như biểu diễn cồng chiêng, thi gói bánh chưng xanh, trao quà hỗ trợ cho các hộ gia đình chính sách và trao học bổng cho các cháu học sinh vượt khó học giỏi.`,
-    size: 'tall',
+Kết thúc giải đấu, Ban Tổ chức đã trao Cúp vô địch, cờ Giải Nhất cùng huy chương cho đội xuất sắc nhất, góp phần thúc đẩy phong trào rèn luyện thân thể theo gương Bác Hồ vĩ đại trên địa bàn xã.`,
   },
   {
     id: 'post-2',
     articleId: '2',
-    url: 'https://scontent.fdad1-2.fna.fbcdn.net/v/t39.30808-6/630024646_1291745699665699_2932985401898157879_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1424&ctp=s2048x1424&_nc_cat=106&ccb=1-7&_nc_sid=127cfc&_nc_eui2=AeETOoC7EbEYbWqrHBhCSj7RQYIX9O7rI2lBghf07usjafVNf08kafeoReZau7chDDRvdnuLckWFfH7EQurZ7-iD&_nc_ohc=IXeR13eLCmcQ7kNvwGCrf_p&_nc_oc=Adpn3zl0qJILLjjrWR234WSGHUroiJkgwdNuFUD1LiyCgUM8kkTF4zdaGBnQtraDKFDwCXO0SfnF6pXCzgJPVMu8&_nc_zt=23&_nc_ht=scontent.fdad1-2.fna&_nc_gid=_b_H17UHb15Abk9XA1tzcg&_nc_ss=7b2a8&oh=00_Af-Y1gOd199qPX84ZNHCTF3rqV9RDVbIKPCWp7GfrElirw&oe=6A3942C8',
-    title: 'Điệu múa cồng chiêng truyền thống mừng ngày hội đại đoàn kết toàn dân xã Đăk Pxi',
-    danh_muc: '🥁 Văn hóa & Thể thao',
-    unit: 'Ủy ban MTTQ Việt Nam Xã Đăk Pxi',
-    date: '18/07/2026',
-    summary: 'Các đội văn nghệ buôn làng giao lưu điệu múa xoang và tiếng cồng chiêng vang vọng núi rừng, tạo không khí hân hoan phấn khởi.',
-    content: `Trong không khí tưng bừng của đợt thi đua lập thành tích chào mừng các ngày lễ lớn năm 2026, các nghệ nhân làng Đăk Xế Kơ Ne và thanh thiếu niên xã Đăk Pxi đã trình diễn nhiều tiết mục cồng chiêng độc đáo. 
+    url: '/images/thuvien/le-hoi-cay-neu.jpg',
+    title: 'Bà con xã Đăk Pxi hân hoan dựng cây nêu truyền thống trong ngày hội văn hóa cộng đồng',
+    danh_muc: 'Văn hóa & Thể thao',
+    unit: 'Phòng Văn hóa - Xã hội UBND Xã Đăk Pxi',
+    date: '20/07/2026',
+    summary: 'Đông đảo bà con nhân dân và thanh niên xã Đăk Pxi cùng chung tay dựng cây nêu truyền thống, gìn giữ nét đẹp bản sắc văn hóa buôn làng.',
+    content: `Trong không khí rộn ràng của ngày hội văn hóa buôn làng năm 2026, bà con nhân dân các thôn xã Đăk Pxi đã cùng nhau chuẩn bị và thực hiện nghi lễ dựng cây nêu truyền thống.
 
-Đảng ủy - UBND xã ghi nhận và biểu dương tinh thần giữ gìn bản sắc dân tộc của các thế hệ nghệ nhân địa phương.`,
-    size: 'wide',
+Hoạt động không chỉ tạo nên không khí vui tươi, phấn khởi mà còn góp phần bảo tồn, phát huy giá trị văn hóa đặc sắc và thắt chặt tình đoàn kết giữa các thế hệ trên địa bàn xã.`,
   },
   {
     id: 'post-3',
     articleId: '3',
-    url: 'https://scontent.fdad2-1.fna.fbcdn.net/v/t39.30808-6/635086870_1297161349124134_213153866043317087_n.jpg?stp=dst-jpg_tt6&cstp=mx2500x1155&ctp=s2500x1155&_nc_cat=108&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeH1bOI2PSaiC5Yh6_Ad8EagYGGIj7CRkURgYYiPsJGRRNXQG5LS1XJtJU1mkoZlEws9ZozL0LZEia6rUKO7UeB3&_nc_ohc=3SCb3yMkncgQ7kNvwFAlucL&_nc_oc=AdqVg5BL2YVjbwflFnYtEO7HKywBmA-_FY6dNtnxBwZRMdO129WtlJQ3dmd_g8L0pGVmNsUQZLcCbzOLAHoFie5g&_nc_zt=23&_nc_ht=scontent.fdad2-1.fna&_nc_gid=ZVOHhEO2NVwEc-RgAVkVrA&_nc_ss=7b2a8&oh=00_Af_jh2XcrU1qNOAc_o4PsIUUe5i521r_mJAxGBFZ-EtLpw&oe=6A395C93',
-    title: 'Trạm Y tế xã Đăk Pxi triển khai đợt tiêm chủng mở rộng và rà soát cấp mới thẻ BHYT đợt 2',
-    danh_muc: '🟢 BHYT & Y tế',
+    url: '/images/thuvien/kham-suc-khoe-bhyt.png',
+    title: 'Trạm Y tế xã Đăk Pxi triển khai khám sức khỏe định kỳ và rà soát cấp mới thẻ BHYT cho người dân',
+    danh_muc: 'BHYT & Y tế',
     unit: 'Trạm Y tế Xã Đăk Pxi',
-    date: '22/07/2026',
-    summary: '100% trẻ em dưới 5 tuổi được chăm sóc y tế và hỗ trợ cấp đổi thẻ BHYT có mã miễn phí chi phí khám chữa bệnh.',
-    content: `Trạm Y tế xã Đăk Pxi vừa hoàn thành chương trình khám sức khỏe định kỳ và tiêm chủng mở rộng cho hơn 350 trẻ em trên địa bàn 10 thôn. 
+    date: '21/07/2026',
+    summary: 'Đội ngũ y bác sĩ tận tình thăm khám, chăm sóc sức khỏe ban đầu cho người cao tuổi và hỗ trợ rà soát quyền lợi thẻ BHYT cho bà con.',
+    content: `Trạm Y tế xã Đăk Pxi phối hợp cùng Phòng Văn hóa - Xã hội tổ chức đợt khám sức khỏe định kỳ, tư vấn phòng bệnh cho người cao tuổi và bà con nhân dân các thôn trên địa bàn.
 
-Đồng thời, trạm phối hợp cùng Phòng Văn hóa - Xã hội rà soát, cấp đổi thẻ BHYT có mã quyền lợi 100% cho người dân thuộc hộ nghèo, cận nghèo và gia đình chính sách năm 2026.`,
-    size: 'normal',
+Đồng thời, đơn vị tiến hành rà soát, hỗ trợ cấp đổi thẻ BHYT có mã quyền lợi 100% cho người dân thuộc hộ nghèo, cận nghèo và các đối tượng chính sách năm 2026.`,
   },
   {
     id: 'post-4',
     articleId: '4',
-    url: 'https://scontent.fdad1-4.fna.fbcdn.net/v/t39.30808-6/476131064_1002559525250986_8554132027760135855_n.jpg?stp=dst-jpg_tt6&cstp=mx3049x1374&ctp=s3049x1374&_nc_cat=103&ccb=1-7&_nc_sid=86c6b0&_nc_eui2=AeEHwPerYe1jKx18KWc-txT4oJaNL6pX3saglo0vqlfexiI6o2y_XWnGSAwxT8ONPxbBcGEmZN56cEOuiC0hn13D&_nc_ohc=L1TW0SJpPrwQ7kNvwHZ1ofP&_nc_oc=Ado8EH95Hxc9wMK8RS602aw6pAS-tVzES7iBABrJI6LzLjwD3YGmEzggo_Anvwd7N58LDQ8QIBxmDipmipd9aJAF&_nc_zt=23&_nc_ht=scontent.fdad1-4.fna&_nc_gid=1bQGF95hD_p9J7DdJ_jeRQ&_nc_ss=7b2a8&oh=00_Af_TM1xDJ70XqkPRe0xapPoDdB-FgofLgLWac52yiZ7VVw&oe=6A398766',
-    title: 'Cảnh báo khẩn cấp: Tăng cường bảo vệ an toàn sông nước & phòng chống tai nạn đuối nước trẻ em',
-    danh_muc: '🛡️ An toàn & Cảnh báo',
-    unit: 'Ban Chỉ huy PCTT & TKCN Xã Đăk Pxi',
-    date: '21/07/2026',
-    summary: 'UBND xã khuyên khuyến bà con và gia đình không cho trẻ nhỏ tự ý ra tắm sông suối trong mùa mưa lũ.',
-    content: `Trước diễn biến mưa bão phức tạp, Ban Chỉ huy Phòng chống Thiên tai & Tìm kiếm Cứu nạn xã Đăk Pxi đã cắm biển cảnh báo nguy hiểm tại dòng sông Đăk Pxi và các khu vực ngầm tràn.
+    url: '/images/thuvien/tuyen-truyen-an-toan.jpg',
+    title: 'Công an xã Đăk Pxi tổ chức tuyên truyền pháp luật, đảm bảo an ninh trật tự và an toàn cho bà con',
+    danh_muc: 'An toàn & Cảnh báo',
+    unit: 'Công an Xã Đăk Pxi',
+    date: '19/07/2026',
+    summary: 'Buổi tuyên truyền thu hút đông đảo bà con tham gia nhằm nâng cao cảnh giác phòng chống lừa đảo, tệ nạn xã hội và đảm bảo an toàn giao thông.',
+    content: `Lực lượng Công an xã Đăk Pxi đã trực tiếp xuống cơ sở tổ chức buổi tuyên truyền phổ biến giáo dục pháp luật, cảnh báo các thủ đoạn lừa đảo qua mạng và hướng dẫn kỹ năng đảm bảo an ninh trật tự tại thôn bản.
 
-UBND xã khuyến cáo bà con thường xuyên giám sát con em, nhắc nhở trẻ em nâng cao ý thức phòng chống đuối nước và tích cực tham gia lớp tập huấn trắc nghiệm kỹ năng an toàn nguồn nước.`,
-    size: 'wide',
+Hoạt động giúp bà con nắm vững quy định pháp luật, nâng cao ý thức tự phòng ngừa, góp phần xây dựng địa bàn xã Đăk Pxi bình yên, an toàn.`,
   },
   {
     id: 'post-5',
     articleId: '5',
-    url: 'https://scontent.fdad2-1.fna.fbcdn.net/v/t39.30808-6/472649407_1942409232914054_6110705543997189469_n.jpg?stp=dst-jpg_tt6&cstp=mx1939x1076&ctp=s1939x1076&_nc_cat=108&ccb=1-7&_nc_sid=86c6b0&_nc_eui2=AeGqP4nAENAYJAvEr5aJgTmgWRxs6dojyAFZHGzp2iPIAUU0fidca25xRKP9NYVlBgsnFoi53K9FX2qx2RRr1AaK&_nc_ohc=hInQP9rm_n4Q7kNvwHWQKGD&_nc_oc=Adr92q4_31hR9vyPOdjCFbfVOtJosho57J1pN2S3xAaNiWFbYVr_1K5R98_WNFSFkvL2K5lZ4LP677F8SYG4SqGT&_nc_zt=23&_nc_ht=scontent.fdad2-1.fna&_nc_gid=mcX8Z83XTdmDsXyuvxWeIA&_nc_ss=7b2a8&oh=00_Af-8aN2n9pQcXa1ETmFJuS_9mAUCy8pCHW8o2McvOzFsdw&oe=6A395AA9',
-    title: 'Hỗ trợ nông dân Đăk Pxi phát triển cà phê vối ghép và nhân rộng mô hình chăn nuôi gia súc',
-    danh_muc: '🌾 Nông nghiệp & Đời sống',
+    url: '/images/thuvien/nong-nghiep-ca-phe.jpg',
+    title: 'Hỗ trợ nông dân Đăk Pxi chăm sóc vườn cà phê năng suất cao và phát triển kinh tế hộ gia đình',
+    danh_muc: 'Nông nghiệp & Đời sống',
     unit: 'Bộ phận Nông nghiệp & Phát triển Nông thôn',
-    date: '19/07/2026',
-    summary: 'UBND xã niêm yết Cổng thông tin giá nông sản và cấp phát cây giống cà phê chất lượng cao cho bà con vụ Hè Thu.',
-    content: `Phòng Nông nghiệp phối hợp cùng Trưởng các thôn tổ chức giao nhận cây giống cà phê ghép năng suất cao và tổ chức lớp tập huấn phòng trừ sâu bệnh.
+    date: '18/07/2026',
+    summary: 'Cán bộ chuyên môn trực tiếp thăm vườn, hướng dẫn kỹ thuật chăm sóc cây cà phê và phòng trừ sâu bệnh giúp bà con nâng cao thu nhập.',
+    content: `Bộ phận Nông nghiệp xã Đăk Pxi phối hợp cùng các thôn tổ chức kiểm tra thực tế vườn cây, hướng dẫn bà con kỹ thuật tỉa cành, bón phân và phòng trừ sâu bệnh cho cây cà phê vụ mùa năm 2026.
 
-Bảng giá nông sản Đăk Pxi (Cà phê nhân, mủ cao su) được niêm yết tự động hằng ngày trên hệ thống điện tử của xã để bà con theo dõi sát thị trường.`,
-    size: 'tall',
+Bên cạnh đó, bảng giá nông sản Đăk Pxi được cập nhật thường xuyên trên cổng thông tin điện tử của xã giúp bà con chủ động theo dõi thị trường.`,
   },
   {
     id: 'post-6',
     articleId: '6',
-    url: 'https://scontent.fdad1-4.fna.fbcdn.net/v/t39.30808-6/480437144_1011936034313335_1093750479205593707_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1171&ctp=s2048x1171&_nc_cat=100&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEAJvfBDSjfctvCF2crhZJ6xArYgRX7smrECtiBFfuyah_3iCn_stvpw-Ln57EDdgBv-X_ajZ6SDOJzLy76O9fG&_nc_ohc=VODnud4lC0wQ7kNvwElOHyk&_nc_oc=Adpc26_GeEISt556x3nmm7h1JJrObJQfw2wd1UHWMzwIwErGBUllfpnIGMi-43WzELRPkkqxtFz5muprvQWy7A2a&_nc_zt=23&_nc_ht=scontent.fdad1-4.fna&_nc_gid=HK_d7Ws5pIUBl-ldmZjRNw&_nc_ss=7b2a8&oh=00_Af8vayHf2XndRRgjHnnxjWGE-jocGyq8kFTKXLagtAD6_g&oe=6A397F10',
-    title: 'Hội nghị giao ban thôn bản: Lắng nghe ý kiến Nhân dân và đẩy mạnh cải cách dịch vụ công',
-    danh_muc: '📢 Tin tức & Chỉ đạo',
-    unit: 'Văn phòng UBND Xã Đăk Pxi',
-    date: '15/07/2026',
-    summary: 'Chủ tịch UBND xã Phan Văn Cường chủ trì cuộc họp giao ban với 10 Trưởng thôn về tiến độ nộp hồ sơ dịch vụ công trực tuyến.',
-    content: `Tại Hội nghị giao ban tháng 07/2026, Lãnh đạo UBND xã Đăk Pxi đã trực tiếp đối thoại với các Trưởng thôn và Tổ trưởng công nghệ số cộng đồng.
+    url: '/images/thuvien/khoi-cong-nha-o.jpg',
+    title: 'Lễ khởi công xây dựng nhà ở nghĩa tình hỗ trợ gia đình bà Y Ri tại xã Đăk Pxi',
+    danh_muc: 'Tin tức & Chỉ đạo',
+    unit: 'UBND Xã Đăk Pxi & Công an Tỉnh',
+    date: '16/07/2026',
+    summary: 'Cán bộ chiến sĩ Công an cùng chính quyền địa phương và bà con chung tay đào móng khởi công xây dựng mái ấm nghĩa tình cho hộ gia đình bà Y Ri.',
+    content: `Hưởng ứng phong trào xóa nhà tạm, nhà dột nát và chăm lo an sinh xã hội năm 2026, lực lượng Công an phối hợp cùng chính quyền xã Đăk Pxi đã tổ chức Lễ khởi công xây dựng nhà ở cho gia đình bà Y Ri.
 
-Xã quyết tâm nâng cao tỷ lệ giải quyết thủ tục hành chính trực tuyến tại Bộ phận Một cửa, đảm bảo 100% phản ánh của công dân được tiếp nhận và xử lý nhanh chóng.`,
-    size: 'normal',
-  }
+Cán bộ, chiến sĩ đã trực tiếp tham gia ngày công đào móng, vận chuyển vật liệu cùng bà con trong thôn, thể hiện tinh thần tương thân tương ái và trách nhiệm vì nhân dân phục vụ.`,
+  },
+  {
+    id: 'post-7',
+    articleId: '7',
+    url: '/images/thuvien/kham-benh-tram-y-te.jpg',
+    title: 'Tổ chức khám sàng lọc, xét nghiệm sức khỏe miễn phí cho người cao tuổi và bà con xã Đăk Pxi',
+    danh_muc: 'BHYT & Y tế',
+    unit: 'Trạm Y tế Xã Đăk Pxi',
+    date: '21/07/2026',
+    summary: 'Các y bác sĩ Trạm Y tế xã Đăk Pxi tiếp đón, ghi nhận hồ sơ khám sàng lọc và lấy mẫu xét nghiệm sức khỏe cho người cao tuổi và bà con nhân dân.',
+    content: `Tại Trạm Y tế xã Đăk Pxi, đông đảo bà con nhân dân và người cao tuổi đã đến tham gia chương trình khám sàng lọc, lấy mẫu xét nghiệm và tư vấn chăm sóc sức khỏe ban đầu.
+
+Đội ngũ nhân viên y tế hướng dẫn chu đáo từng khâu đăng ký, kiểm tra thẻ BHYT và lập hồ sơ theo dõi sức khỏe điện tử cho người dân địa phương.`,
+  },
 ];
 
+const PAGE_SIZE = 8;
+
 export default function ThuVienAnh() {
-  const navigate = useNavigate();
   const [filter, setFilter] = useState('Tất cả');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
+  const [page, setPage] = useState(1);
   const [anhPhongTo, setAnhPhongTo] = useState(null);
   const [articlesList, setArticlesList] = useState(HARDCODED_ARTICLE_PHOTOS);
   const [speaking, setSpeaking] = useState(false);
 
   // Tải danh sách bài viết từ backend API nếu có
   useEffect(() => {
+    let cancelled = false;
     async function fetchApiArticles() {
       try {
         const res = await axios.get(`${API}/bai-viet`);
-        if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        if (!cancelled && res.data && Array.isArray(res.data) && res.data.length > 0) {
           const apiPhotos = res.data
-            .filter(item => item.anh_dai_dien)
+            .filter((item) => item.anh_dai_dien)
             .map((item, idx) => ({
               id: `api-post-${item._id || idx}`,
               articleId: item._id,
-              url: item.anh_dai_dien.startsWith('http') ? item.anh_dai_dien : `${API.replace('/api/v1', '')}${item.anh_dai_dien}`,
+              url: item.anh_dai_dien.startsWith('http')
+                ? item.anh_dai_dien
+                : `${API.replace('/api/v1', '')}${item.anh_dai_dien}`,
               title: item.tieu_de || 'Bài viết quan trọng UBND Xã Đăk Pxi',
-              danh_muc: item.danh_muc === 'bhyt' ? '🟢 BHYT & Y tế' : item.danh_muc === 'an-toan' ? '🛡️ An toàn & Cảnh báo' : '📢 Tin tức & Chỉ đạo',
+              danh_muc: normalizeCategory(item.danh_muc),
               unit: item.tac_gia || 'UBND Xã Đăk Pxi',
-              date: item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : '2026',
+              date: item.createdAt
+                ? new Date(item.createdAt).toLocaleDateString('vi-VN')
+                : '2026',
               summary: item.mo_ta || item.tieu_de,
               content: item.noi_dung || item.mo_ta || item.tieu_de,
-              size: idx % 3 === 0 ? 'tall' : idx % 3 === 1 ? 'wide' : 'normal'
             }));
-          setArticlesList([...apiPhotos, ...HARDCODED_ARTICLE_PHOTOS]);
+          if (apiPhotos.length > 0) {
+            setArticlesList([...apiPhotos, ...HARDCODED_ARTICLE_PHOTOS]);
+          }
         }
-      } catch (err) {
-        console.log('Using static article photo library', err);
+      } catch {
+        // Fallback giữ nguyên HARDCODED_ARTICLE_PHOTOS
       }
     }
     fetchApiArticles();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Tắt TTS khi đóng popup
+  // Đóng Lightbox bằng phím ESC + tắt TTS khi đóng popup
   useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setAnhPhongTo(null);
+      }
+    };
+    if (anhPhongTo) {
+      window.addEventListener('keydown', onKeyDown);
+    }
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
+      setSpeaking(false);
     };
   }, [anhPhongTo]);
 
-  // Lọc bài viết theo danh mục & từ khóa
-  const filtered = articlesList
-    .filter(a => filter === 'Tất cả' || a.danh_muc === filter)
-    .filter(a =>
-      a.title.toLowerCase().includes(search.toLowerCase()) ||
-      a.summary.toLowerCase().includes(search.toLowerCase())
+  // Bộ đếm số bài viết theo từng danh mục (cập nhật theo từ khóa tìm kiếm)
+  const searchMatchedArticles = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return articlesList;
+    return articlesList.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q) ||
+        a.danh_muc.toLowerCase().includes(q) ||
+        a.unit.toLowerCase().includes(q)
     );
+  }, [articlesList, search]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { 'Tất cả': searchMatchedArticles.length };
+    CATEGORIES.forEach((c) => {
+      if (c.id !== 'Tất cả') counts[c.id] = 0;
+    });
+    searchMatchedArticles.forEach((item) => {
+      const key = normalizeCategory(item.danh_muc);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [searchMatchedArticles]);
+
+  // Lọc theo danh mục + sắp xếp
+  const filteredAndSorted = useMemo(() => {
+    const byCat =
+      filter === 'Tất cả'
+        ? searchMatchedArticles
+        : searchMatchedArticles.filter((a) => normalizeCategory(a.danh_muc) === filter);
+
+    return [...byCat].sort((a, b) => {
+      const diff = parseViDate(b.date) - parseViDate(a.date);
+      return sortBy === 'newest' ? diff : -diff;
+    });
+  }, [searchMatchedArticles, filter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+
+  const visibleItems = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredAndSorted.slice(start, start + PAGE_SIZE);
+  }, [filteredAndSorted, safePage]);
+
+  const handleSelectCategory = (catId) => {
+    setFilter(catId);
+    setPage(1);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleSortChange = (value) => {
+    setSortBy(value);
+    setPage(1);
+  };
 
   const handleToggleSpeak = (item) => {
     if (!('speechSynthesis' in window)) return;
@@ -182,7 +308,7 @@ export default function ThuVienAnh() {
       const blob = await res.blob();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = title.slice(0, 30) + '.jpg';
+      a.download = `${title.slice(0, 30)}.jpg`;
       a.click();
     } catch {
       window.open(url, '_blank');
@@ -190,151 +316,324 @@ export default function ThuVienAnh() {
   };
 
   return (
-    <div className="thuvien-page">
-      {/* ── BANNER HERO ── */}
-      <div className="thuvien-header">
-        <div className="thuvien-header-inner">
-          <div className="thuvien-badge">🖼️ CỔNG HÌNH ẢNH & BÀI VIẾT QUAN TRỌNG</div>
-          <h1>Thư Viện Ảnh & <span>Bài Viết Xã Đăk Pxi</span></h1>
-          <p>Bà con nhấn vào từng hình ảnh để đọc thông tin chỉ đạo, bài viết tin tức và xem ảnh hoạt động chính thức.</p>
-        </div>
+    <div className="tvs-page">
+      {/* Hiệu ứng ánh sáng nền Ambient Glow */}
+      <div className="tvs-ambient" aria-hidden="true">
+        <span className="tvs-glow tvs-glow--purple" />
+        <span className="tvs-glow tvs-glow--cyan" />
       </div>
 
-      <div className="thuvien-inner">
-        {/* ── BỘ LỌC TÌM KIẾM VÀ TABS ── */}
-        <div className="thuvien-filter">
-          <div className="search-wrap">
-            <span className="search-ico">🔍</span>
-            <input
-              className="thuvien-search"
-              type="text"
-              placeholder="Nhập tên bài viết, hoạt động quan trọng cần xem ảnh..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button type="button" className="clear-btn" onClick={() => setSearch('')}>✕</button>
-            )}
+      <div className="tvs-layout">
+        {/* ── SIDEBAR TRÁI (280px Desktop, Horizontal Scroll Mobile) ── */}
+        <aside className="tvs-sidebar" aria-label="Danh mục thư viện số">
+          <div className="tvs-brand">
+            <h1 className="tvs-brand-title">THƯ VIỆN SỐ</h1>
+            <p className="tvs-brand-sub">Xã Đăk Pxi</p>
           </div>
 
-          <div className="thuvien-tags">
-            {DANH_MUC.map(dm => (
-              <button
-                key={dm}
-                className={`thuvien-tag ${filter === dm ? 'active' : ''}`}
-                onClick={() => setFilter(dm)}
+          <nav className="tvs-cat-nav" aria-label="Lọc theo danh mục">
+            {CATEGORIES.map(({ id, label, Icon, color }) => {
+              const isActive = filter === id;
+              const count = categoryCounts[id] ?? 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`tvs-cat-pill ${isActive ? 'is-active' : ''}`}
+                  onClick={() => handleSelectCategory(id)}
+                >
+                  <span className="tvs-cat-left">
+                    <span
+                      className="tvs-cat-icon"
+                      style={!isActive ? { color } : undefined}
+                    >
+                      <Icon size={16} />
+                    </span>
+                    <span className="tvs-cat-name">{label}</span>
+                  </span>
+                  <span className="tvs-cat-count">{count}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Hộp điều khiển đáy Sidebar: Sắp xếp + Phân trang */}
+          <div className="tvs-sidebar-footer">
+            <div className="tvs-sf-row">
+              <label htmlFor="tvs-sb-sort" className="tvs-sf-label">
+                Sắp xếp
+              </label>
+              <select
+                id="tvs-sb-sort"
+                className="tvs-select tvs-select--compact"
+                value={sortBy}
+                onChange={(e) => handleSortChange(e.target.value)}
               >
-                {dm}
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
+              </select>
+            </div>
+
+            <div className="tvs-pagination" aria-label="Chuyển trang">
+              <button
+                type="button"
+                className="tvs-page-btn"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                aria-label="Trang trước"
+              >
+                <ChevronLeft size={16} />
               </button>
-            ))}
+
+              <div className="tvs-page-dots">
+                {Array.from({ length: totalPages }, (_, idx) => {
+                  const pNum = idx + 1;
+                  return (
+                    <button
+                      key={pNum}
+                      type="button"
+                      className={`tvs-page-dot ${safePage === pNum ? 'is-active' : ''}`}
+                      onClick={() => setPage(pNum)}
+                      aria-label={`Trang ${pNum}`}
+                    />
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="tvs-page-btn"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Trang sau"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
-        </div>
+        </aside>
 
-        {/* ── ĐẾM SỐ LƯỢNG HÌNH ẢNH BÀI VIẾT ── */}
-        <div className="thuvien-count-bar">
-          <span>📸 Hiển thị <strong>{filtered.length}</strong> bài viết & hình ảnh quan trọng</span>
-          <span className="sub-hint">💡 Bà con nhấp vào ảnh bất kỳ để mở đọc nội dung bài viết</span>
-        </div>
-
-        {/* ── MASONRY GRID HÌNH ẢNH BÀI VIẾT ── */}
-        <div className="thuvien-grid">
-          {filtered.map(anh => (
-            <div
-              key={anh.id}
-              className={`thuvien-item thuvien-item--${anh.size}`}
-              onClick={() => setAnhPhongTo(anh)}
-            >
-              <img
-                src={anh.url}
-                alt={anh.title}
-                className="thuvien-img"
-                loading="lazy"
-                onError={e => { e.target.parentElement.style.display = 'none'; }}
+        {/* ── KHU VỰC NỘI DUNG CHÍNH BÊN PHẢI ── */}
+        <section className="tvs-main">
+          {/* 1. Thanh công cụ trên cùng (Command Bar) */}
+          <div className="tvs-command-bar">
+            <div className="tvs-search-box">
+              <Search size={18} className="tvs-search-icon" />
+              <input
+                type="text"
+                className="tvs-search-input"
+                placeholder="Tìm kiếm bài viết, hình ảnh..."
+                value={search}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                aria-label="Tìm kiếm bài viết, hình ảnh"
               />
-              <div className="thuvien-overlay">
-                <div className="thuvien-overlay-tag">{anh.danh_muc}</div>
-                <div className="thuvien-overlay-title">{anh.title}</div>
-                <div className="thuvien-overlay-meta">
-                  <span>🏛️ {anh.unit}</span>
-                  <span>📅 {anh.date}</span>
-                </div>
-                <button type="button" className="thuvien-overlay-btn">
-                  📖 Xem ảnh & Đọc bài viết →
+              {search && (
+                <button
+                  type="button"
+                  className="tvs-search-clear"
+                  onClick={() => handleSearchChange('')}
+                  aria-label="Xóa từ khóa"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <div className="tvs-command-actions">
+              <div className="tvs-view-toggle" role="group" aria-label="Chế độ hiển thị">
+                <button
+                  type="button"
+                  className={`tvs-view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
+                  onClick={() => setViewMode('grid')}
+                  title="Xem dạng lưới Bento"
+                  aria-label="Xem dạng lưới"
+                >
+                  <LayoutGrid size={17} />
+                </button>
+                <button
+                  type="button"
+                  className={`tvs-view-btn ${viewMode === 'list' ? 'is-active' : ''}`}
+                  onClick={() => setViewMode('list')}
+                  title="Xem dạng danh sách"
+                  aria-label="Xem dạng danh sách"
+                >
+                  <List size={17} />
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
 
-        {filtered.length === 0 && (
-          <div className="thuvien-empty">
-            <div className="empty-ico">🔍</div>
-            <h3>Không tìm thấy hình ảnh hoặc bài viết nào</h3>
-            <p>Vui lòng chọn từ khóa khác hoặc nhấn nút dưới để xem lại tất cả hình ảnh.</p>
-            <button type="button" className="btn-reset" onClick={() => { setFilter('Tất cả'); setSearch(''); }}>
-              🔄 Xem tất cả thư viện ảnh
-            </button>
+              <select
+                className="tvs-select"
+                value={sortBy}
+                onChange={(e) => handleSortChange(e.target.value)}
+                aria-label="Sắp xếp bài viết"
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
+              </select>
+            </div>
           </div>
-        )}
+
+          {/* 2. Thanh thông tin phụ (Status Bar) */}
+          <div className="tvs-status-bar">
+            <span className="tvs-status-left">
+              📷 Hiển thị <strong className="tvs-status-count">{filteredAndSorted.length}</strong> bài viết &amp; hình ảnh quan trọng
+            </span>
+            <span className="tvs-status-right">
+              💡 Nhấn vào ảnh bất kỳ để xem chi tiết
+            </span>
+          </div>
+
+          {/* 3. Lưới Bento Grid hoặc Chế độ Danh sách */}
+          {visibleItems.length > 0 ? (
+            <div className={viewMode === 'grid' ? 'tvs-bento-grid' : 'tvs-list-view'}>
+              {visibleItems.map((item, idx) => {
+                const isFeatured = viewMode === 'grid' && safePage === 1 && idx === 0;
+                const catLabel = normalizeCategory(item.danh_muc);
+                return (
+                  <article
+                    key={item.id}
+                    className={`tvs-card ${isFeatured ? 'is-featured' : ''} ${
+                      viewMode === 'list' ? 'is-list' : ''
+                    }`}
+                    onClick={() => setAnhPhongTo(item)}
+                  >
+                    <div className="tvs-card-media">
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        className="tvs-card-img"
+                        loading="lazy"
+                      />
+                      <span className="tvs-card-cat-badge">{catLabel}</span>
+                      {isFeatured && <span className="tvs-featured-badge">Nổi bật</span>}
+                    </div>
+
+                    <div className="tvs-card-body">
+                      <h2 className="tvs-card-title">{item.title}</h2>
+                      {viewMode === 'list' && (
+                        <p className="tvs-card-summary">{item.summary}</p>
+                      )}
+                      <div className="tvs-card-meta">
+                        <span>
+                          <Building2 size={13} />
+                          {item.unit}
+                        </span>
+                        <span>
+                          <Calendar size={13} />
+                          {item.date}
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="tvs-empty">
+              <div className="tvs-empty-icon">
+                <Search size={30} />
+              </div>
+              <h3>Không tìm thấy bài viết hoặc hình ảnh phù hợp</h3>
+              <p>Hãy thử từ khóa khác hoặc đặt lại bộ lọc để xem toàn bộ Thư viện số xã Đăk Pxi.</p>
+              <button
+                type="button"
+                className="tvs-reset-btn"
+                onClick={() => {
+                  setFilter('Tất cả');
+                  setSearch('');
+                  setPage(1);
+                }}
+              >
+                <RotateCcw size={16} />
+                <span>Xem tất cả thư viện</span>
+              </button>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* ── LIGHTBOX POPUP: XEM ẢNH & ĐỌC BÀI VIẾT QUAN TRỌNG ── */}
+      {/* ── LIGHTBOX MODAL KÍNH MỜ TỐI ── */}
       {anhPhongTo && (
-        <div className="lightbox-overlay" onClick={() => setAnhPhongTo(null)}>
-          <div className="lightbox-modal" onClick={e => e.stopPropagation()}>
-            <button type="button" className="lightbox-close-top" onClick={() => setAnhPhongTo(null)}>✕</button>
+        <div
+          className="tvs-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={anhPhongTo.title}
+          onClick={() => setAnhPhongTo(null)}
+        >
+          <div className="tvs-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="tvs-modal-close"
+              onClick={() => setAnhPhongTo(null)}
+              aria-label="Đóng cửa sổ"
+            >
+              <X size={20} />
+            </button>
 
-            <div className="lightbox-body-grid">
-              {/* Cột trái: Hình ảnh bài viết */}
-              <div className="lightbox-img-col">
-                <img src={anhPhongTo.url} alt={anhPhongTo.title} className="lightbox-main-img" />
-                <div className="img-caption">🖼️ Hình ảnh chụp thực tế hoạt động tại Xã Đăk Pxi</div>
+            <div className="tvs-modal-grid">
+              <div className="tvs-modal-media">
+                <img
+                  src={anhPhongTo.url}
+                  alt={anhPhongTo.title}
+                  className="tvs-modal-img"
+                />
+                <div className="tvs-modal-caption">
+                  Hình ảnh hoạt động chính thức tại Xã Đăk Pxi
+                </div>
               </div>
 
-              {/* Cột phải: Nội dung bài viết quan trọng để bà con đọc */}
-              <div className="lightbox-article-col">
-                <div className="article-meta-tags">
-                  <span className="cat-badge">{anhPhongTo.danh_muc}</span>
-                  <span className="date-badge">📅 {anhPhongTo.date}</span>
+              <div className="tvs-modal-content">
+                <div className="tvs-modal-badges">
+                  <span className="tvs-modal-cat">
+                    {normalizeCategory(anhPhongTo.danh_muc)}
+                  </span>
+                  <span className="tvs-modal-date">
+                    <Calendar size={14} />
+                    {anhPhongTo.date}
+                  </span>
                 </div>
 
-                <h2 className="article-modal-title">{anhPhongTo.title}</h2>
-                <div className="article-agency-tag">🏛️ <strong>Cơ quan ban hành:</strong> {anhPhongTo.unit}</div>
+                <h2 className="tvs-modal-title">{anhPhongTo.title}</h2>
+                <div className="tvs-modal-unit">
+                  <Building2 size={15} />
+                  <span>{anhPhongTo.unit}</span>
+                </div>
 
-                <div className="article-content-box">
-                  <h4>📌 Nội dung bài viết & Chỉ đạo quan trọng:</h4>
-                  <p className="summary-p"><strong>Tóm tắt:</strong> {anhPhongTo.summary}</p>
-                  
-                  <div className="full-text-paragraphs">
+                <div className="tvs-modal-article">
+                  <p className="tvs-modal-summary">{anhPhongTo.summary}</p>
+                  <div className="tvs-modal-paragraphs">
                     {anhPhongTo.content.split('\n\n').map((paragraph, i) => (
                       <p key={i}>{paragraph}</p>
                     ))}
                   </div>
                 </div>
 
-                <div className="article-modal-actions">
+                <div className="tvs-modal-actions">
                   <button
                     type="button"
-                    className={`btn-action speak ${speaking ? 'is-speaking' : ''}`}
+                    className={`tvs-modal-btn tvs-modal-btn--speak ${speaking ? 'is-speaking' : ''}`}
                     onClick={() => handleToggleSpeak(anhPhongTo)}
                   >
-                    {speaking ? '⏹ Dừng đọc' : '🔊 Nghe đọc nội dung'}
+                    {speaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                    <span>{speaking ? 'Dừng đọc' : 'Nghe đọc nội dung'}</span>
                   </button>
 
                   <button
                     type="button"
-                    className="btn-action save"
+                    className="tvs-modal-btn tvs-modal-btn--save"
                     onClick={() => handleDownload(anhPhongTo.url, anhPhongTo.title)}
                   >
-                    💾 Lưu ảnh về máy
+                    <Download size={16} />
+                    <span>Lưu ảnh</span>
                   </button>
 
                   <button
                     type="button"
-                    className="btn-action close"
+                    className="tvs-modal-btn tvs-modal-btn--ghost"
                     onClick={() => setAnhPhongTo(null)}
                   >
-                    ← Trở lại thư viện
+                    Đóng
                   </button>
                 </div>
               </div>

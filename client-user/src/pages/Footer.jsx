@@ -1,20 +1,6 @@
-import { useState, useEffect } from 'react';
-import { ChevronUp } from 'lucide-react';
 import './Footer.css';
 
 export default function Footer() {
-    const [showTop, setShowTop] = useState(false);
-
-    useEffect(() => {
-        const handleScroll = () => setShowTop(window.scrollY > 300);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     return (
         <footer className="site-footer">
             <div className="brocade-border-strip"></div>
@@ -40,19 +26,9 @@ export default function Footer() {
             <div className="brocade-border-strip"></div>
             <div className="footer-bottom">
                 <span className="footer-bottom-left">
-                    TUYÊN TRUYỀN & HỖ TRỢ DỊCH VỤ CÔNG
+                    TUYÊN TRUYỀN &amp; HỖ TRỢ DỊCH VỤ CÔNG
                 </span>
             </div>
-
-            {showTop && (
-                <button
-                    className="footer-scroll-top"
-                    onClick={scrollToTop}
-                    title="Lên đầu trang"
-                >
-                    <ChevronUp size={22} />
-                </button>
-            )}
         </footer>
     );
 }

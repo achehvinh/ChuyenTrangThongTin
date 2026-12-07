@@ -1,58 +1,195 @@
 /* ════════════════════════════════════════════════════════════════
-   FLOATING CHATBOT — NÚT NỔI & POPUP CHAT GỌN GÀNG ĐẲNG CẤP
+   FLOATING AI CHATBOT WIDGET — ROBOT 3D CLAY/GLOSSY TÍM HIỆN ĐẠI
 ════════════════════════════════════════════════════════════════ */
 
 .chatbot-wrapper {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
+  bottom: 84px;
+  right: 18px;
   z-index: 9999;
-  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
 }
 
-/* NÚT KÍCH HOẠT CHATBOT TO RỘNG NỔI BẬT DỄ NHÌN */
-.chatbot-trigger {
+/* NÚT ROBOT 3D KHÔNG KHUNG NỀN ĐỂ LƠ LỬNG TỰ NHIÊN */
+.chatbot-robot-widget {
   position: relative;
-  background: linear-gradient(135deg, #8b1515 0%, #6b0f0f 100%);
-  color: #ffffff;
-  border: 3px solid #d49f53;
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 118px;
+  height: 138px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgba(139, 21, 21, 0.45), 0 0 0 6px rgba(212, 159, 83, 0.35);
-  transition: all 0.25s ease;
+  outline: none;
+  overflow: visible;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatbot-robot-widget:hover {
+  transform: scale(1.05);
+}
+
+.chatbot-robot-widget:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 6px;
+  border-radius: 20px;
+}
+
+/* ── HIỆU ỨNG BAY LƠ LỬNG LÊN XUỐNG NHẸ NHÀNG ── */
+.robot-float-stage {
+  display: block;
+  width: 108px;
+  height: 122px;
+  animation: robot-float 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.robot-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Vòng tròn năng lượng phát sáng dưới đáy co giãn theo nhịp bay */
+.robot-ground-shadow {
+  display: block;
+  width: 66px;
+  height: 16px;
+  margin-top: -10px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(56 189 248 / 0.65);
+  background: radial-gradient(ellipse at center, rgb(56 189 248 / 0.38) 0%, rgb(168 85 247 / 0.25) 55%, transparent 78%);
+  box-shadow: 0 0 18px rgb(56 189 248 / 0.55), 0 0 28px rgb(168 85 247 / 0.35);
+  animation: robot-shadow-pulse 3.2s ease-in-out infinite;
+}
+
+/* ── HIỆU ỨNG VẪY TAY KHI DI CHUỘT VÀO (HOVER) ── */
+.robot-arm-wave {
+  transform-box: fill-box;
+  transform-origin: 92% 88%;
+  transition: transform 0.25s ease;
+}
+
+.chatbot-robot-widget:hover .robot-arm-wave {
+  animation: robot-wave 0.75s ease-in-out infinite;
+}
+
+/* Chớp mắt tự nhiên */
+.robot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robot-blink 4.8s ease-in-out infinite;
+}
+
+/* ── BONG BÓNG THOẠI (SPEECH BUBBLE) PHÍA TRÊN BÊN PHẢI ĐẦU ROBOT ── */
+.robot-speech-bubble {
+  position: absolute;
+  top: -32px;
+  right: -6px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  overflow: hidden;
+  gap: 1px;
+  min-width: 92px;
+  padding: 7px 12px 8px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f0ff 100%);
+  border: 1px solid rgb(167 139 250 / 0.42);
+  box-shadow:
+    0 10px 24px -8px rgb(109 40 217 / 0.34),
+    0 2px 6px rgb(15 23 42 / 0.08),
+    inset 0 1px 0 #ffffff;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+  animation: robot-bubble-bob 3.2s 0.25s ease-in-out infinite;
 }
 
-.chatbot-trigger:hover {
-  transform: translateY(-5px) scale(1.08);
-  background: linear-gradient(135deg, #991b1b 0%, #7a1212 100%);
-  border-color: #f59e0b;
-  box-shadow: 0 16px 40px rgba(139, 21, 21, 0.6), 0 0 0 8px rgba(212, 159, 83, 0.5);
+/* Mũi tên nhỏ chỉ xuống đầu robot */
+.robot-speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 20px;
+  width: 12px;
+  height: 12px;
+  background: #f4f1ff;
+  border-right: 1px solid rgb(167 139 250 / 0.42);
+  border-bottom: 1px solid rgb(167 139 250 / 0.42);
+  transform: rotate(45deg);
+  border-radius: 0 0 3px 0;
 }
 
-/* CỬA SỔ POPUP CHAT VỚI KÍCH THƯỚC GỌN GÀNG, ĐẲNG CẤP, KHÔNG BỊ TRÀN MÀN HÌNH */
+.robot-bubble-ai {
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: #4c1d95;
+}
+
+.robot-bubble-sub {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #5b21b6;
+  white-space: nowrap;
+}
+
+/* ── KEYFRAMES ── */
+@keyframes robot-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-9px); }
+}
+
+@keyframes robot-bubble-bob {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes robot-shadow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50%      { transform: scale(0.8); opacity: 0.5; }
+}
+
+@keyframes robot-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(16deg); }
+  50%      { transform: rotate(-10deg); }
+  75%      { transform: rotate(14deg); }
+}
+
+@keyframes robot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96%           { transform: scaleY(0.12); }
+}
+
+/* ── CỬA SỔ POPUP CHAT DIGITAL ENERGY AI VIỀN NEON PHÁT SÁNG ── */
 .chatbot-popup {
   position: fixed;
-  bottom: 100px;
-  right: 28px;
-  width: 450px;
-  max-width: calc(100vw - 32px);
-  height: 640px;
-  max-height: calc(100vh - 120px);
-  background: #fcf8f2;
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(90, 20, 10, 0.38), 0 0 0 2px #d49f53;
+  bottom: 162px;
+  right: 24px;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  height: 620px;
+  max-height: calc(100vh - 184px);
+  background: #eaf5ff;
+  border-radius: 24px;
+  border: 1.5px solid rgb(0 191 255 / 0.62);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35) inset,
+    0 0 36px -6px rgb(0 191 255 / 0.45),
+    0 0 42px -12px rgb(130 91 255 / 0.38),
+    0 26px 60px -14px rgb(6 27 73 / 0.52);
   z-index: 10000;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: popup-slide-up 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @keyframes popup-slide-up {
@@ -71,12 +208,12 @@
   position: absolute;
   top: 10px;
   right: 12px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(255 255 255 / 0.45);
   color: #ffffff;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
@@ -88,114 +225,42 @@
 }
 
 .close-btn:hover {
-  background: #d49f53;
-  color: #3b1606;
+  background: #ffffff;
+  color: #4c1d95;
   border-color: #ffffff;
   transform: scale(1.1);
 }
 
-/* Vòng tròn sóng xung mạch */
-.chatbot-pulse-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 3px solid #d49f53;
-  opacity: 0.8;
-  animation: chatbot-pulse 2s infinite;
-  pointer-events: none;
-}
-
-@keyframes chatbot-pulse {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.25); opacity: 0; }
-}
-
-/* BONG BÓNG LỜI CHÀO NỔI CHUYÊN NGHIỆP */
-.chatbot-greeting-bubble {
-  position: absolute;
-  bottom: 94px;
-  right: 0;
-  width: max-content;
-  max-width: 380px;
-  background: linear-gradient(135deg, #8b1515 0%, #6b0f0f 100%);
-  color: #ffffff;
-  padding: 12px 18px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.45;
-  box-shadow: 0 8px 24px rgba(139, 21, 21, 0.4);
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: break-word;
-  animation: chatbot-bubble-float 3s infinite ease-in-out;
-  cursor: pointer;
-  z-index: 10001;
-  border: 1.5px solid #d49f53;
-  user-select: none;
-}
-
-.chatbot-greeting-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  right: 32px;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 8px solid #6b0f0f;
-}
-
-.bubble-close-btn {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ef4444;
-  color: #ffffff;
-  border: 1.5px solid #ffffff;
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  transition: transform 0.15s ease;
-}
-
-.bubble-close-btn:hover {
-  transform: scale(1.15);
-  background: #dc2626;
-}
-
-@keyframes chatbot-bubble-float {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-  100% { transform: translateY(0); }
-}
-
-/* RESPONSIVE TRÊN MOBILE PHONES (NATIVE MOBILE SHEET EXPERIENCE) */
+/* ── RESPONSIVE TRÊN MOBILE ── */
 @media (max-width: 600px) {
   .chatbot-wrapper {
-    bottom: 16px;
-    right: 16px;
-  }
-  
-  .chatbot-trigger {
-    width: 68px;
-    height: 68px;
+    bottom: 72px;
+    right: 12px;
   }
 
-  .chatbot-trigger svg {
-    width: 58px;
-    height: 58px;
+  .chatbot-robot-widget {
+    width: 96px;
+    height: 112px;
+  }
+
+  .robot-float-stage {
+    width: 88px;
+    height: 100px;
+  }
+
+  .robot-speech-bubble {
+    top: -30px;
+    right: -2px;
+    min-width: 82px;
+    padding: 5px 10px 6px;
+  }
+
+  .robot-bubble-ai {
+    font-size: 14.5px;
+  }
+
+  .robot-bubble-sub {
+    font-size: 10px;
   }
 
   .chatbot-popup {
@@ -207,26 +272,175 @@
     height: 85vh !important;
     max-height: 85vh !important;
     border-radius: 20px 20px 0 0 !important;
-    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: 0 -10px 30px rgb(15 23 42 / 0.3) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-float-stage,
+  .robot-ground-shadow,
+  .robot-speech-bubble,
+  .robot-eyes,
+  .robot-arm-wave {
+    animation: none !important;
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   HIỆU ỨNG VÒNG XOÁY NĂNG LƯỢNG HOLOGRAM 3D XOAY QUANH ROBOT LIÊN TỤC
+   ════════════════════════════════════════════════════════════════════════ */
+.robot-float-stage {
+  position: relative;
+  z-index: 3;
+}
+
+.robot-energy-vortex {
+  position: absolute;
+  inset: -10px -24px -18px -24px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hệ 3 vòng năng lượng nghiêng 3D xoay ngược chiều quanh thân robot */
+.robot-vortex-tilt {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 158px;
+  height: 158px;
+  transform: translate(-50%, -50%) perspective(420px) rotateX(67deg) rotateZ(-10deg);
+  transform-style: preserve-3d;
+}
+
+.robot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Vòng ngoài Cyan sáng rực xoay thuận chiều kim đồng hồ */
+.robot-ring--outer {
+  inset: 0;
+  border: 2.5px solid transparent;
+  border-top-color: #00f2fe;
+  border-right-color: rgb(56 189 248 / 0.85);
+  border-bottom-color: rgb(168 85 247 / 0.35);
+  box-shadow:
+    0 0 18px rgb(0 242 254 / 0.65),
+    inset 0 0 14px rgb(56 189 248 / 0.45);
+  animation: robotSpinCW 4.2s linear infinite;
+}
+
+/* Vòng giữa nét đứt công nghệ Cyan–Tím xoay ngược chiều */
+.robot-ring--mid {
+  inset: 14px;
+  border: 2px dashed rgb(103 232 249 / 0.85);
+  box-shadow:
+    0 0 14px rgb(56 189 248 / 0.5),
+    inset 0 0 12px rgb(168 85 247 / 0.4);
+  animation: robotSpinCCW 6.5s linear infinite;
+}
+
+/* Vòng trong ánh sáng tím-xanh xoay nhanh hơn */
+.robot-ring--inner {
+  inset: 28px;
+  border: 2px solid transparent;
+  border-left-color: #c084fc;
+  border-top-color: #67e8f9;
+  border-right-color: rgb(56 189 248 / 0.4);
+  box-shadow: 0 0 16px rgb(168 85 247 / 0.65);
+  animation: robotSpinCW 3.1s linear infinite;
+}
+
+/* Hai hạt sáng công nghệ bay theo quỹ đạo quanh robot */
+.robot-ring-dot {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+}
+
+.robot-ring-dot::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 3px #00f2fe, 0 0 18px 5px rgb(56 189 248 / 0.8);
+}
+
+.robot-ring-dot--1 {
+  animation: robotSpinCW 3.6s linear infinite;
+}
+
+.robot-ring-dot--2 {
+  inset: 18px;
+  animation: robotSpinCCW 5s linear infinite;
+}
+
+.robot-ring-dot--2::before {
+  background: #fae8ff;
+  box-shadow: 0 0 10px 3px #c084fc, 0 0 18px 5px rgb(168 85 247 / 0.8);
+}
+
+/* Vòng cổng năng lượng nhỏ phía dưới đáy robot */
+.robot-vortex-portal {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, 34%) perspective(360px) rotateX(72deg);
+}
+
+.robot-portal-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #00f2fe;
+  border-bottom-color: #38bdf8;
+  background: radial-gradient(circle, rgb(0 242 254 / 0.34) 0%, rgb(168 85 247 / 0.16) 50%, transparent 72%);
+  box-shadow: 0 0 22px rgb(0 242 254 / 0.6);
+  animation: robotSpinCCW 4.8s linear infinite;
+}
+
+.chatbot-robot-widget:hover .robot-ring--outer {
+  box-shadow: 0 0 26px rgb(0 242 254 / 0.9), inset 0 0 18px rgb(56 189 248 / 0.65);
+}
+
+@keyframes robotSpinCW {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes robotSpinCCW {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@media (max-width: 600px) {
+  .robot-vortex-tilt {
+    width: 124px;
+    height: 124px;
   }
 
-  .chatbot-greeting-bubble {
-    bottom: 80px;
-    right: 0;
-    width: max-content;
-    max-width: min(290px, calc(100vw - 72px));
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.4;
-    padding: 10px 14px;
-    border-radius: 14px;
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: break-word;
-    box-shadow: 0 8px 24px rgba(0, 45, 90, 0.4);
+  .robot-vortex-portal {
+    width: 74px;
+    height: 74px;
   }
+}
 
-  .chatbot-greeting-bubble::after {
-    right: 24px;
+@media (prefers-reduced-motion: reduce) {
+  .robot-ring--outer,
+  .robot-ring--mid,
+  .robot-ring--inner,
+  .robot-ring-dot--1,
+  .robot-ring-dot--2,
+  .robot-portal-ring {
+    animation: none !important;
   }
 }

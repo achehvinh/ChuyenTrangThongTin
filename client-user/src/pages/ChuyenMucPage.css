@@ -820,3 +820,127 @@
   transform: translateX(8px) scale(1.3);
   color: #15803d;
 }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   2026 MODERN BLUE-VIOLET GLASS THEME SYNC — TẤT CẢ CHUYÊN MỤC
+   ════════════════════════════════════════════════════════════════════════ */
+.news-portal-page {
+  background-color: #f4f7fc !important;
+  background-image: radial-gradient(#d8e2f3 0.85px, transparent 0.85px) !important;
+  background-size: 24px 24px !important;
+  color: #0f172a !important;
+}
+
+.cm-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(37 99 235 / 0.1), rgb(124 58 237 / 0.12));
+  border: 1px solid rgb(99 102 241 / 0.24);
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.cm-modern-title {
+  font-size: clamp(24px, 2.6vw, 34px) !important;
+  font-weight: 900 !important;
+  margin: 0 0 8px 0 !important;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 48%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.cm-modern-subtitle {
+  font-size: 15.5px !important;
+  color: #475569 !important;
+  margin: 0 !important;
+}
+
+.cm-feature-card {
+  position: relative;
+  border-radius: 22px !important;
+  background: linear-gradient(160deg, #ffffff 0%, #f8faff 100%) !important;
+  border: 1px solid rgb(148 163 184 / 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 12px 30px -16px rgb(30 41 59 / 0.16) !important;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease !important;
+}
+
+.cm-feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0ea5e9, #2563eb, #7c3aed);
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.cm-feature-card:hover {
+  transform: translateY(-7px) !important;
+  border-color: rgb(99 102 241 / 0.5) !important;
+  box-shadow: 0 22px 44px -16px rgb(79 70 229 / 0.28) !important;
+}
+
+.cm-feature-card:hover::before {
+  opacity: 1;
+}
+
+.cm-feature-card:active {
+  transform: translateY(-2px) scale(0.98) !important;
+}
+
+.cm-img-wrap img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.cm-feature-card:hover .cm-img-wrap img {
+  transform: scale(1.07);
+}
+
+.cm-badge {
+  background: linear-gradient(135deg, #2563eb, #6d28d9) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  border: 1px solid rgb(255 255 255 / 0.35) !important;
+  box-shadow: 0 6px 14px -4px rgb(37 99 235 / 0.55) !important;
+}
+
+.cm-card-title {
+  color: #0f172a !important;
+  transition: color 0.2s ease;
+}
+
+.cm-feature-card:hover .cm-card-title {
+  color: #2563eb !important;
+}
+
+.cm-card-desc {
+  color: #475569 !important;
+}
+
+.cm-action-link {
+  color: #4f46e5 !important;
+  font-weight: 700 !important;
+}
+
+.cm-action-arrow {
+  transition: transform 0.22s ease;
+}
+
+.cm-feature-card:hover .cm-action-arrow {
+  transform: translateX(5px);
+}

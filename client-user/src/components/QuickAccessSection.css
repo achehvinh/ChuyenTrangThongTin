@@ -1,0 +1,418 @@
+/* ════════════════════════════════════════════════════════════════════════
+   QUICK ACCESS SECTION – HIỆN ĐẠI, MỞ RỘNG 4 CHỨC NĂNG + HIỆU ỨNG CUỘN TỪ 2 GÓC
+   Prefix: .qax-*
+   ════════════════════════════════════════════════════════════════════════ */
+
+.qax-section {
+  position: relative;
+  width: 100%;
+  padding: 20px 0 8px;
+  scroll-margin-top: 90px;
+  overflow-x: clip;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+.qax-section *,
+.qax-section *::before,
+.qax-section *::after {
+  box-sizing: border-box;
+}
+
+/* ── HEADER ── */
+.qax-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 30px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qax-section.is-visible .qax-head {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.qax-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(37 99 235 / 0.1), rgb(124 58 237 / 0.12));
+  border: 1px solid rgb(99 102 241 / 0.22);
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.qax-title {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 2.6vw, 34px) !important;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #1e3a8a 0%, #3730a3 50%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.qax-subtitle {
+  margin: 0;
+  color: #475569;
+  font-size: 15px !important;
+  line-height: 1.55;
+}
+
+/* ── GRID 3 CỘT CÂN ĐỐI MỞ RỘNG ── */
+.qax-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+/* ── CARD + HIỆU ỨNG XUẤT HIỆN TỪ HAI GÓC HAI BÊN LẦN LƯỢT ── */
+.qax-card {
+  --qax-c1: #2563eb;
+  --qax-c2: #0ea5e9;
+  --qax-soft: #eff6ff;
+  --qax-ring: rgb(37 99 235 / 0.22);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 220px;
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid rgb(148 163 184 / 0.24);
+  border-radius: 22px !important;
+  background: linear-gradient(160deg, #ffffff 0%, #f8faff 100%);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 12px 32px -16px rgb(30 41 59 / 0.16);
+
+  /* Trạng thái ban đầu trước khi cuộn tới */
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--qax-delay, 0ms),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--qax-delay, 0ms),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+/* Góc trái bên dưới trượt lên vào vị trí */
+.qax-from-left {
+  transform: translate3d(-76px, 42px, 0) scale(0.95);
+}
+
+/* Góc phải bên dưới trượt lên vào vị trí */
+.qax-from-right {
+  transform: translate3d(76px, 42px, 0) scale(0.95);
+}
+
+/* Khi cuộn vào vùng nhìn thấy */
+.qax-section.is-visible .qax-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Viền trên gradient tinh tế */
+.qax-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--qax-c1), var(--qax-c2));
+  opacity: 0.9;
+  transition: height 0.25s ease;
+}
+
+/* Ánh sáng nền nhẹ ở góc card */
+.qax-card-glow {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--qax-ring) 0%, transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.qax-section.is-visible .qax-card:hover {
+  transform: translate3d(0, -8px, 0) scale(1.01);
+  transition-delay: 0ms;
+  border-color: var(--qax-c1);
+  box-shadow:
+    0 24px 48px -18px var(--qax-ring),
+    0 10px 24px -10px rgb(30 58 138 / 0.16);
+}
+
+.qax-section.is-visible .qax-card:active {
+  transform: translate3d(0, -2px, 0) scale(0.975);
+  transition-delay: 0ms;
+}
+
+.qax-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgb(255 255 255 / 0.55) 50%, transparent 78%);
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.qax-card:hover::after {
+  transform: translateX(130%);
+}
+
+.qax-card:hover .qax-card-glow {
+  transform: scale(1.25);
+  opacity: 0.9;
+}
+
+.qax-card:focus-visible {
+  outline: 3px solid var(--qax-c1);
+  outline-offset: 3px;
+}
+
+/* ── THEMES CHO 4 CHỨC NĂNG ── */
+.qax-card--blue {
+  --qax-c1: #2563eb;
+  --qax-c2: #0ea5e9;
+  --qax-soft: #eff6ff;
+  --qax-ring: rgb(37 99 235 / 0.24);
+}
+
+.qax-card--orange {
+  --qax-c1: #4f46e5;
+  --qax-c2: #7c3aed;
+  --qax-soft: #eef2ff;
+  --qax-ring: rgb(99 102 241 / 0.26);
+}
+
+.qax-card--teal {
+  --qax-c1: #0284c7;
+  --qax-c2: #06b6d4;
+  --qax-soft: #ecfeff;
+  --qax-ring: rgb(6 182 212 / 0.25);
+}
+
+/* ── CARD CONTENT ── */
+.qax-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qax-icon-box {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--qax-c1), var(--qax-c2));
+  color: #ffffff;
+  box-shadow: 0 10px 22px -8px var(--qax-ring);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qax-card:hover .qax-icon-box {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.qax-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--qax-soft);
+  color: var(--qax-c1);
+  border: 1px solid var(--qax-ring);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.qax-card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.qax-card-title {
+  margin: 0 0 8px;
+  font-size: clamp(18px, 1.45vw, 21px) !important;
+  font-weight: 800;
+  color: #0f172a !important;
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.qax-card:hover .qax-card-title {
+  color: var(--qax-c1) !important;
+}
+
+.qax-card-desc {
+  margin: 0;
+  color: #475569;
+  font-size: 14.5px !important;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.qax-card-foot {
+  position: relative;
+  z-index: 1;
+  padding-top: 12px;
+  border-top: 1px dashed rgb(148 163 184 / 0.3);
+}
+
+.qax-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--qax-c1);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.qax-arrow {
+  transition: transform 0.22s ease;
+}
+
+.qax-card:hover .qax-arrow {
+  transform: translateX(5px);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 820px) {
+  .qax-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qax-card {
+    min-height: 190px;
+  }
+
+  .qax-from-left {
+    transform: translate3d(-44px, 28px, 0) scale(0.96);
+  }
+
+  .qax-from-right {
+    transform: translate3d(44px, 28px, 0) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qax-head,
+  .qax-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   FUTURISTIC DARK MODE + SPARKLING NEON CARDS (QUICK ACCESS)
+   ════════════════════════════════════════════════════════════════════════ */
+.qax-eyebrow {
+  background: rgb(15 23 42 / 0.78) !important;
+  border: 1px solid rgb(56 189 248 / 0.42) !important;
+  color: #67e8f9 !important;
+  box-shadow: 0 0 18px -6px rgb(0 242 254 / 0.45);
+}
+
+.qax-title {
+  background: linear-gradient(90deg, #ffffff 0%, #67e8f9 48%, #c084fc 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+.qax-subtitle {
+  color: #94a3b8 !important;
+}
+
+.qax-card {
+  background: rgb(15 23 42 / 0.68) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--qax-ring) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 14px 34px -18px rgb(0 0 0 / 0.75),
+    0 0 24px -12px var(--qax-ring) !important;
+}
+
+.qax-card--blue {
+  --qax-c1: #00f2fe;
+  --qax-c2: #0284c7;
+  --qax-soft: rgb(6 182 212 / 0.16);
+  --qax-ring: rgb(0 242 254 / 0.44);
+}
+
+.qax-card--orange {
+  --qax-c1: #c084fc;
+  --qax-c2: #7c3aed;
+  --qax-soft: rgb(168 85 247 / 0.18);
+  --qax-ring: rgb(168 85 247 / 0.48);
+}
+
+.qax-card--teal {
+  --qax-c1: #38bdf8;
+  --qax-c2: #2563eb;
+  --qax-soft: rgb(56 189 248 / 0.16);
+  --qax-ring: rgb(56 189 248 / 0.44);
+}
+
+.qax-card::before {
+  height: 2.5px !important;
+  background: linear-gradient(90deg, transparent, var(--qax-c1), transparent) !important;
+  background-size: 200% 100%;
+  animation: qaxNeonEdge 3.6s ease-in-out infinite;
+}
+
+.qax-section.is-visible .qax-card:hover {
+  background: rgb(15 23 42 / 0.86) !important;
+  box-shadow:
+    0 0 30px -6px var(--qax-ring),
+    0 20px 44px -16px rgb(0 0 0 / 0.85) !important;
+}
+
+.qax-card-title {
+  color: #ffffff !important;
+}
+
+.qax-card:hover .qax-card-title {
+  color: #ffffff !important;
+}
+
+.qax-card-desc {
+  color: #94a3b8 !important;
+}
+
+.qax-card-foot {
+  border-top-color: rgb(148 163 184 / 0.18) !important;
+}
+
+@keyframes qaxNeonEdge {
+  0%, 100% { background-position: 0% 50%; opacity: 0.5; }
+  50%      { background-position: 100% 50%; opacity: 1; }
+}

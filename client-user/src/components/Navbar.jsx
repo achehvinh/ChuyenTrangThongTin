@@ -1,72 +1,207 @@
 import {
   BookOpen,
+  Calendar,
   ChevronDown,
-  FileText,
-  Home, Info,
+  ChevronRight,
+  Home,
+  LayoutGrid,
   MapPin,
   Menu,
-  Newspaper,
-  Phone,
+  PlayCircle,
   Search,
   Settings,
   Sliders,
-  User,
+  Sprout,
+  Vote,
   X
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useFontSize } from '../FontSizeContext';
-import { useLang } from '../LanguageContext';
 import './Navbar.css';
+
+/* Logo "VHXH" to rộng, mỗi chữ 1 màu hiện đại + hiệu ứng công nghệ luôn chuyển động */
+function BrandMark() {
+  return (
+    <span className="nvx-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 182 56" className="nvx-brand-dp nvx-brand-tech">
+        <defs>
+          {/* 4 gradient màu công nghệ hiện đại cho từng chữ V - H - X - H */}
+          <linearGradient id="nvxColV" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#67e8f9" />
+            <stop offset="100%" stopColor="#0284c7" />
+          </linearGradient>
+          <linearGradient id="nvxColH1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#f5d0fe" />
+            <stop offset="100%" stopColor="#a855f7" />
+          </linearGradient>
+          <linearGradient id="nvxColX" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#6ee7b7" />
+            <stop offset="100%" stopColor="#059669" />
+          </linearGradient>
+          <linearGradient id="nvxColH2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="100%" stopColor="#f97316" />
+          </linearGradient>
+          <filter id="nvxTechGlow" x="-20%" y="-25%" width="140%" height="150%">
+            <feGaussianBlur stdDeviation="1.8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Từng chữ V - H - X - H to rộng, mỗi chữ 1 màu và luôn chuyển động sóng */}
+        <g
+          fontFamily="'Be Vietnam Pro', 'Inter', Arial, sans-serif"
+          fontWeight="900"
+          fontSize="41"
+          paintOrder="stroke fill"
+          strokeWidth="1.5"
+          filter="url(#nvxTechGlow)"
+        >
+          <text x="16" y="40" fill="url(#nvxColV)" stroke="#e0f2fe" className="nvx-letter nvx-letter--1">V</text>
+          <text x="52" y="40" fill="url(#nvxColH1)" stroke="#fae8ff" className="nvx-letter nvx-letter--2">H</text>
+          <text x="92" y="40" fill="url(#nvxColX)" stroke="#d1fae5" className="nvx-letter nvx-letter--3">X</text>
+          <text x="130" y="40" fill="url(#nvxColH2)" stroke="#fef9c3" className="nvx-letter nvx-letter--4">H</text>
+        </g>
+
+        {/* Mạch điện tử & tín hiệu chạy liên tục */}
+        <g className="nvx-circuit-group" filter="url(#nvxTechGlow)">
+          <line x1="6" y1="28" x2="26" y2="28" stroke="#bae6fd" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="5" cy="28" r="3" fill="#0d3b8e" stroke="#e0f2fe" strokeWidth="1.6" className="nvx-tech-node" />
+          <circle cx="27" cy="28" r="2.4" fill="#0d3b8e" stroke="#7dd3fc" strokeWidth="1.5" />
+
+          <path
+            d="M36 48 H114 L124 42 H166"
+            fill="none"
+            stroke="#7dd3fc"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="nvx-circuit-flow"
+          />
+          <circle cx="169" cy="42" r="2.8" fill="#0d3b8e" stroke="#fef08a" strokeWidth="1.6" className="nvx-tech-node nvx-tech-node--2" />
+
+          <circle cx="96" cy="7" r="2.2" fill="#67e8f9" className="nvx-tech-spark" />
+          <circle cx="166" cy="9" r="2.4" fill="#6ee7b7" className="nvx-tech-spark nvx-tech-spark--2" />
+          <circle cx="176" cy="17" r="1.5" fill="#f5d0fe" className="nvx-tech-spark" />
+        </g>
+      </svg>
+      <span className="nvx-brand-badge">
+        <svg viewBox="0 0 56 56" className="nvx-gear-check-svg" fill="none">
+          <defs>
+            <linearGradient id="nvxGearGrad" x1="10%" y1="5%" x2="90%" y2="95%">
+              <stop offset="0%" stopColor="#67e8f9" />
+              <stop offset="45%" stopColor="#38bdf8" />
+              <stop offset="75%" stopColor="#818cf8" />
+              <stop offset="100%" stopColor="#c084fc" />
+            </linearGradient>
+            <linearGradient id="nvxCheckGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#e0f2fe" />
+              <stop offset="55%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#bae6fd" />
+            </linearGradient>
+            <filter id="nvxBadgeGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Vòng bánh răng công nghệ xoay chậm đồng bộ */}
+          <g className="nvx-gear-ring" filter="url(#nvxBadgeGlow)">
+            {/* 12 răng cưa tròn đều quanh vòng */}
+            <circle
+              cx="27"
+              cy="29"
+              r="18.5"
+              stroke="url(#nvxGearGrad)"
+              strokeWidth="4.6"
+              strokeDasharray="4.8 4.88"
+              strokeLinecap="round"
+            />
+            {/* Vòng lõi bánh răng sáng mịn */}
+            <circle
+              cx="27"
+              cy="29"
+              r="15.2"
+              stroke="url(#nvxGearGrad)"
+              strokeWidth="3.6"
+            />
+          </g>
+
+          {/* Dấu tích V sắc nét vươn ra góc trên phải như mẫu */}
+          <path
+            className="nvx-check-swoosh"
+            d="M15.5 29.5 L24.2 38.2 C25.2 39.2 26.8 39.1 27.7 37.9 L49.5 11.2 C50.3 10.2 49.1 9.1 48.1 9.9 L26.5 31.2 L19.2 24.8 C17.6 23.4 14 27.9 15.5 29.5 Z"
+            fill="url(#nvxCheckGrad)"
+            stroke="#38bdf8"
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+            filter="url(#nvxBadgeGlow)"
+          />
+        </svg>
+      </span>
+    </span>
+  );
+}
 
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Language & Font size contexts
-  const { lang, toggleLang } = useLang() || { lang: 'vi', toggleLang: () => { } };
-  const { increase, decrease, sizeIndex } = useFontSize() || { increase: () => { }, decrease: () => { }, sizeIndex: 1 };
-
   // Local state
   const [searchTerm, setSearchTerm] = useState('');
   const [showOtherMenu, setShowOtherMenu] = useState(false);
-  const [showIntroMenu, setShowIntroMenu] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openAccordions, setOpenAccordions] = useState({});
-  const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navListRef = useRef(null);
+  const pillRef = useRef(null);
 
-  const isLoggedIn = !!localStorage.getItem("admin_token");
-  const userFullName = localStorage.getItem("admin_fullname") || localStorage.getItem("admin_username") || "Cán bộ";
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    localStorage.removeItem("admin_role");
-    localStorage.removeItem("admin_username");
-    localStorage.removeItem("admin_fullname");
-    setShowUserDropdown(false);
-    navigate('/');
-    window.location.reload();
-  };
+  /* Cập nhật vị trí viên kính bóng iOS trượt mượt theo mục đang chọn */
+  useEffect(() => {
+    const syncPill = () => {
+      const list = navListRef.current;
+      const pill = pillRef.current;
+      if (!list || !pill) return;
+      const activeEl = list.querySelector('.nvx-link.is-active');
+      if (!activeEl) {
+        pill.style.opacity = '0';
+        return;
+      }
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      pill.style.width = `${itemRect.width}px`;
+      pill.style.transform = `translate3d(${itemRect.left - listRect.left}px, 0, 0)`;
+      pill.style.opacity = '1';
+    };
 
-  const openOfficerPage = (path = '/truong-phong-dashboard') => {
-    setShowUserDropdown(false);
-    window.open(path, '_blank');
-  };
+    syncPill();
+    window.addEventListener('resize', syncPill, { passive: true });
+    return () => window.removeEventListener('resize', syncPill);
+  }, [location.pathname]);
 
-  const handleUserClick = (e) => {
-    if (e) e.stopPropagation();
-    if (isLoggedIn) {
-      window.open('/truong-phong-dashboard', '_blank');
-    } else {
-      navigate('/dang-nhap');
-    }
+  const closeAllMenus = () => {
+    setDrawerOpen(false);
+    setShowOtherMenu(false);
   };
 
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchTerm.trim()) {
       navigate(`/tra-cuu?q=${encodeURIComponent(searchTerm.trim())}`);
-      closeDrawer();
+      closeAllMenus();
     }
   };
 
@@ -82,302 +217,142 @@ export default function Navbar() {
     return false;
   };
 
+  const otherPaths = ['/gia-nong-san', '/lich-hop', '/bau-cu', '/video', '/chuyen-muc'];
+  const isOtherActive = otherPaths.some(p => location.pathname.startsWith(p));
+  const pathLower = location.pathname.toLowerCase();
+  const isCyberDark =
+    pathLower === '/' ||
+    pathLower === '/ban-do' ||
+    pathLower.startsWith('/thu-vien-anh') ||
+    pathLower.startsWith('/huong-dan-bhxh');
+
   return (
-    <header className="site-header-redesign">
+    <header className={`nvx-header ${scrolled ? 'is-scrolled' : ''} ${isCyberDark ? 'nvx-header--cyber' : ''}`}>
+      <div className="nvx-bar">
 
-      {/* ════════════════════════════════════════════════════════════════
-         TOP BANNER HEADER WITH SCENIC MOUNTAIN & COMMUNAL HOUSE BG
-         ════════════════════════════════════════════════════════════════ */}
-      <div className="header-banner-top">
-        <div className="header-banner-overlay" />
-        <div className="header-banner-content">
+        {/* ── BRAND ── */}
+        <Link to="/" className="nvx-brand" onClick={closeDrawer} aria-label="Trang chủ VHXH">
+          <BrandMark />
+        </Link>
 
-          {/* BRANDING: TITLE ONLY (SINGLE LINE) */}
-          <Link to="/" className="header-brand-box" onClick={closeDrawer}>
-            <div className="brand-text-group">
-              <h1 className="brand-main-title">CHUYÊN TRANG VĂN HÓA - XÃ HỘI XÃ ĐĂK PXI</h1>
-            </div>
-          </Link>
-
-          {/* TOP RIGHT CONTROLS: SEARCH + FONT SIZE + LANGUAGE + ACCOUNT + MOBILE MENU */}
-          <div className="header-top-controls">
-
-            {/* SEARCH BAR */}
-            <form onSubmit={handleSearch} className="header-search-form desktop-only-search">
-              <input
-                type="text"
-                placeholder="Tìm kiếm thông tin..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="header-search-input"
-              />
-              <button type="submit" className="header-search-btn" title="Tìm kiếm">
-                <Search size={16} color="#ffffff" />
-              </button>
-            </form>
-
-            {/* FONT SIZE SELECTOR PILL */}
-            <div className="font-size-pill">
-              <button
-                type="button"
-                className={`font-size-btn ${sizeIndex === 0 ? 'active' : ''}`}
-                onClick={decrease}
-                title="Giảm cỡ chữ"
-              >
-                A-
-              </button>
-              <button
-                type="button"
-                className={`font-size-btn ${sizeIndex === 1 ? 'active' : ''}`}
-                title="Cỡ chữ mặc định"
-              >
-                A
-              </button>
-              <button
-                type="button"
-                className={`font-size-btn ${sizeIndex > 1 ? 'active' : ''}`}
-                onClick={increase}
-                title="Tăng cỡ chữ"
-              >
-                A+
-              </button>
-            </div>
-
-            {/* LANGUAGE SELECTION FLAG BUTTON */}
-            <button
-              type="button"
-              className="header-circle-icon-btn flag-btn"
-              onClick={toggleLang}
-              title={lang === 'vi' ? 'Tiếng Việt (Đổi sang Tiếng Anh)' : 'English (Switch to Vietnamese)'}
-            >
-              <span className="vn-flag-circle">
-                <img
-                  src={lang === 'vi' ? '/flag-vi.png' : '/flag-en.png'}
-                  alt={lang === 'vi' ? 'VN Flag' : 'EN Flag'}
-                  style={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.style.display = 'none';
-                  }}
-                />
-              </span>
-            </button>
-
-            {/* USER ACCOUNT BADGE */}
-            <div className="header-user-account-container">
-              {isLoggedIn ? (
-                <button
-                  type="button"
-                  className="header-user-logged-badge"
-                  onClick={handleUserClick}
-                  title={`Trang Quản lý Cán bộ (${userFullName})`}
-                >
-                  <span className="user-online-dot"></span>
-                  <span className="user-name-text">{userFullName}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="header-circle-icon-btn user-btn"
-                  onClick={handleUserClick}
-                  title="Đăng nhập Cán bộ / Công dân"
-                >
-                  <User size={18} color="#4a3423" />
-                </button>
-              )}
-            </div>
-
-            {/* MOBILE HAMBURGER TOGGLE BUTTON */}
-            <button
-              type="button"
-              className="mobile-menu-toggle-btn"
-              onClick={() => setDrawerOpen(!drawerOpen)}
-              title="Danh mục menu"
-              aria-label="Mở menu di động"
-            >
-              {drawerOpen ? <X size={22} color="#4a3423" /> : <Menu size={22} color="#4a3423" />}
-            </button>
-
-          </div>
-
-        </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════
-         MAIN NAVIGATION BAR WITH ETHNIC BROCADE BORDER & RIBBON TABS
-         ════════════════════════════════════════════════════════════════ */}
-      <nav className="header-nav-bar">
-
-        {/* BROCADE PATTERN BORDER TOP */}
-        <div className="brocade-border-strip top" />
-
-        <div className="nav-container">
-          <ul className="nav-menu-list">
-
-            {/* TRANG CHỦ (RIBBON TAB HIGHLIGHT) */}
-            <li className="nav-item">
-              <Link
-                to="/"
-                className={`nav-link nav-link--home ${isActive('/') ? 'active-home-ribbon' : ''}`}
-              >
-                <Home size={18} className="nav-icon" />
-                <span>TRANG CHỦ</span>
-              </Link>
+        {/* ── DESKTOP NAV (iOS Liquid Glass Dock) ── */}
+        <nav className="nvx-nav" aria-label="Điều hướng chính">
+          <ul className="nvx-nav-list" ref={navListRef}>
+            <span className="nvx-ios-pill" ref={pillRef} aria-hidden="true" />
+            <li>
+              <Link to="/" className={`nvx-link ${isActive('/') ? 'is-active' : ''}`}>Trang chủ</Link>
             </li>
 
-            {/* GIỚI THIỆU */}
+            <li><Link to="/chuyen-doi-so" className={`nvx-link ${isActive('/chuyen-doi-so') ? 'is-active' : ''}`}>Chuyển đổi số</Link></li>
+            <li><Link to="/Ban-do" className={`nvx-link ${isActive('/Ban-do') || isActive('/ban-do') ? 'is-active' : ''}`}>Bản đồ</Link></li>
+            <li><Link to="/thu-vien-anh" className={`nvx-link ${isActive('/thu-vien-anh') ? 'is-active' : ''}`}>Thư viện</Link></li>
+
             <li
-              className="nav-item has-dropdown"
-              onMouseEnter={() => setShowIntroMenu(true)}
-              onMouseLeave={() => setShowIntroMenu(false)}
-            >
-              <Link to="/co-cau-to-chuc" className={`nav-link ${isActive('/co-cau-to-chuc') ? 'active' : ''}`}>
-                <Info size={17} className="nav-icon" />
-                <span>GIỚI THIỆU</span>
-                <ChevronDown size={14} className="dropdown-caret" />
-              </Link>
-              {showIntroMenu && (
-                <ul className="nav-dropdown-menu">
-                  <li><Link to="/co-cau-to-chuc">Cơ cấu tổ chức</Link></li>
-                  <li><Link to="/thong-tin">Tổng quan xã Đăk Pxi</Link></li>
-                </ul>
-              )}
-            </li>
-
-            {/* CHUYỂN ĐỔI SỐ */}
-            <li className="nav-item">
-              <Link to="/chuyen-doi-so" className={`nav-link ${isActive('/chuyen-doi-so') ? 'active' : ''}`}>
-                <Settings size={17} className="nav-icon" />
-                <span>CHUYỂN ĐỔI SỐ</span>
-              </Link>
-            </li>
-
-            {/* BẢN ĐỒ */}
-            <li className="nav-item">
-              <Link to="/Ban-do" className={`nav-link ${isActive('/Ban-do') ? 'active' : ''}`}>
-                <MapPin size={17} className="nav-icon" />
-                <span>BẢN ĐỒ</span>
-              </Link>
-            </li>
-
-            {/* TIN TỨC - SỰ KIỆN */}
-            <li className="nav-item">
-              <Link to="/tin-tuc" className={`nav-link ${isActive('/tin-tuc') ? 'active' : ''}`}>
-                <Newspaper size={17} className="nav-icon" />
-                <span>TIN TỨC – SỰ KIỆN</span>
-              </Link>
-            </li>
-
-            {/* THƯ VIỆN */}
-            <li className="nav-item">
-              <Link to="/thu-vien-anh" className={`nav-link ${isActive('/thu-vien-anh') ? 'active' : ''}`}>
-                <BookOpen size={17} className="nav-icon" />
-                <span>THƯ VIỆN</span>
-              </Link>
-            </li>
-
-            {/* LIÊN HỆ */}
-            <li className="nav-item">
-              <Link to="/lien-he" className={`nav-link ${isActive('/lien-he') ? 'active' : ''}`}>
-                <Phone size={17} className="nav-icon" />
-                <span>LIÊN HỆ</span>
-              </Link>
-            </li>
-
-
-            {/* KHÁC */}
-            <li
-              className="nav-item has-dropdown"
+              className={`nvx-has-dropdown ${showOtherMenu ? 'is-open' : ''}`}
               onMouseEnter={() => setShowOtherMenu(true)}
               onMouseLeave={() => setShowOtherMenu(false)}
             >
-              <button type="button" className="nav-link dropdown-toggle">
-                <Sliders size={17} className="nav-icon" />
-                <span>KHÁC</span>
-                <ChevronDown size={14} className="dropdown-caret" />
+              <button
+                type="button"
+                className={`nvx-link ${isOtherActive ? 'is-active' : ''}`}
+                onClick={() => setShowOtherMenu((v) => !v)}
+                aria-expanded={showOtherMenu}
+              >
+                Khác <ChevronDown size={14} className="nvx-caret" />
               </button>
               {showOtherMenu && (
-                <ul className="nav-dropdown-menu right-aligned">
-                  <li><Link to="/gia-nong-san">Giá nông sản hôm nay</Link></li>
-                  <li><Link to="/lich-hop">Lịch họp Ủy ban</Link></li>
-                  <li><Link to="/bau-cu">Tuyên truyền Bầu cử</Link></li>
-                  <li><Link to="/video">Kênh Video</Link></li>
-                  <li><Link to="/chuyen-muc">Tất cả Chuyên mục</Link></li>
+                <ul className="nvx-dropdown nvx-dropdown--right" onClick={closeAllMenus}>
+                  <li>
+                    <Link to="/gia-nong-san" className={isActive('/gia-nong-san') ? 'is-current' : ''}>
+                      <span className="nvx-dd-ico nvx-dd-ico--green"><Sprout size={16} /></span>
+                      <span className="nvx-dd-text">Giá nông sản hôm nay</span>
+                      <ChevronRight size={14} className="nvx-dd-arrow" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lich-hop" className={isActive('/lich-hop') ? 'is-current' : ''}>
+                      <span className="nvx-dd-ico nvx-dd-ico--cyan"><Calendar size={16} /></span>
+                      <span className="nvx-dd-text">Lịch họp Ủy ban</span>
+                      <ChevronRight size={14} className="nvx-dd-arrow" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/bau-cu" className={isActive('/bau-cu') ? 'is-current' : ''}>
+                      <span className="nvx-dd-ico nvx-dd-ico--amber"><Vote size={16} /></span>
+                      <span className="nvx-dd-text">Tuyên truyền Bầu cử</span>
+                      <ChevronRight size={14} className="nvx-dd-arrow" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/video" className={isActive('/video') ? 'is-current' : ''}>
+                      <span className="nvx-dd-ico nvx-dd-ico--pink"><PlayCircle size={16} /></span>
+                      <span className="nvx-dd-text">Kênh Video</span>
+                      <ChevronRight size={14} className="nvx-dd-arrow" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/chuyen-muc" className={isActive('/chuyen-muc') ? 'is-current' : ''}>
+                      <span className="nvx-dd-ico nvx-dd-ico--purple"><LayoutGrid size={16} /></span>
+                      <span className="nvx-dd-text">Tất cả Chuyên mục</span>
+                      <ChevronRight size={14} className="nvx-dd-arrow" />
+                    </Link>
+                  </li>
                 </ul>
               )}
             </li>
-
           </ul>
+        </nav>
+
+        {/* ── RIGHT CONTROLS (MOBILE MENU TOGGLE) ── */}
+        <div className="nvx-actions">
+          {/* MOBILE TOGGLE */}
+          <button
+            type="button"
+            className="nvx-icon-btn nvx-menu-toggle"
+            onClick={() => setDrawerOpen(!drawerOpen)}
+            title="Danh mục menu"
+            aria-label="Mở menu di động"
+          >
+            {drawerOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
         </div>
+      </div>
 
-        {/* BROCADE PATTERN BORDER BOTTOM */}
-        <div className="brocade-border-strip bottom" />
-
-      </nav>
-
-      {/* ════════════════════════════════════════════════════════════════
-         MOBILE SLIDE-OUT DRAWER MENU
-         ════════════════════════════════════════════════════════════════ */}
+      {/* ── MOBILE DRAWER ── */}
       {drawerOpen && (
-        <div className="mobile-drawer-overlay" onClick={closeDrawer}>
-          <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-drawer-header">
-              <span className="drawer-title">DANH MỤC TRANG</span>
-              <button type="button" onClick={closeDrawer} className="drawer-close-btn">
-                <X size={20} color="#ffffff" />
+        <div className="nvx-drawer-overlay" onClick={closeDrawer}>
+          <aside className="nvx-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="nvx-drawer-head">
+              <span className="nvx-drawer-title">Danh mục trang</span>
+              <button type="button" onClick={closeDrawer} className="nvx-drawer-close" aria-label="Đóng menu">
+                <X size={20} />
               </button>
             </div>
 
-            {/* MOBILE SEARCH BAR */}
-            <form onSubmit={handleSearch} className="mobile-search-form">
+            <form onSubmit={handleSearch} className="nvx-drawer-search">
               <input
                 type="text"
                 placeholder="Tìm kiếm thông tin..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="mobile-search-input"
               />
-              <button type="submit" className="mobile-search-btn">
-                <Search size={16} color="#ffffff" />
-              </button>
+              <button type="submit" aria-label="Tìm kiếm"><Search size={16} /></button>
             </form>
 
-            <ul className="mobile-drawer-menu">
+            <ul className="nvx-drawer-menu">
+              <li><Link to="/" onClick={closeDrawer} className={isActive('/') ? 'is-active' : ''}><Home size={17} /> <span>Trang chủ</span></Link></li>
+
+              <li><Link to="/chuyen-doi-so" onClick={closeDrawer} className={isActive('/chuyen-doi-so') ? 'is-active' : ''}><Settings size={17} /> <span>Chuyển đổi số</span></Link></li>
+              <li><Link to="/Ban-do" onClick={closeDrawer} className={isActive('/Ban-do') ? 'is-active' : ''}><MapPin size={17} /> <span>Bản đồ</span></Link></li>
+              <li><Link to="/thu-vien-anh" onClick={closeDrawer} className={isActive('/thu-vien-anh') ? 'is-active' : ''}><BookOpen size={17} /> <span>Thư viện tài liệu</span></Link></li>
+
               <li>
-                <Link to="/" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Home size={16} /> <span>Trang chủ</span>
-                </Link>
-              </li>
-
-              {/* GIỚI THIỆU ACCORDION */}
-              <li>
-                <div className="accordion-item-head" onClick={() => toggleAccordion('intro')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Info size={16} /> Giới thiệu</span>
-                  <ChevronDown size={16} className={`accordion-icon ${openAccordions['intro'] ? 'open' : ''}`} />
-                </div>
-                {openAccordions['intro'] && (
-                  <ul className="accordion-sub-menu">
-                    <li><Link to="/co-cau-to-chuc" onClick={closeDrawer}>Cơ cấu tổ chức</Link></li>
-                    <li><Link to="/thong-tin" onClick={closeDrawer}>Tổng quan xã Đăk Pxi</Link></li>
-                  </ul>
-                )}
-              </li>
-
-              <li><Link to="/chuyen-doi-so" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Settings size={16} /> <span>Chuyển đổi số</span></Link></li>
-              <li><Link to="/Ban-do" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><MapPin size={16} /> <span>Bản đồ</span></Link></li>
-              <li><Link to="/tin-tuc" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Newspaper size={16} /> <span>Tin tức – Sự kiện</span></Link></li>
-
-              <li><Link to="/thu-vien-anh" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><BookOpen size={16} /> <span>Thư viện tài liệu</span></Link></li>
-              <li><Link to="/lien-he" onClick={closeDrawer} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Phone size={16} /> <span>Liên hệ</span></Link></li>
-
-              {/* KHÁC ACCORDION */}
-              <li>
-                <div className="accordion-item-head" onClick={() => toggleAccordion('other')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Sliders size={16} /> Chuyên mục khác</span>
-                  <ChevronDown size={16} className={`accordion-icon ${openAccordions['other'] ? 'open' : ''}`} />
-                </div>
+                <button type="button" className="nvx-acc-head" onClick={() => toggleAccordion('other')}>
+                  <span><Sliders size={17} /> Chuyên mục khác</span>
+                  <ChevronDown size={16} className={`nvx-acc-icon ${openAccordions['other'] ? 'is-open' : ''}`} />
+                </button>
                 {openAccordions['other'] && (
-                  <ul className="accordion-sub-menu">
+                  <ul className="nvx-acc-sub">
                     <li><Link to="/gia-nong-san" onClick={closeDrawer}>Giá nông sản hôm nay</Link></li>
                     <li><Link to="/lich-hop" onClick={closeDrawer}>Lịch họp Ủy ban</Link></li>
                     <li><Link to="/bau-cu" onClick={closeDrawer}>Tuyên truyền Bầu cử</Link></li>
@@ -387,10 +362,9 @@ export default function Navbar() {
                 )}
               </li>
             </ul>
-          </div>
+          </aside>
         </div>
       )}
-
     </header>
   );
 }

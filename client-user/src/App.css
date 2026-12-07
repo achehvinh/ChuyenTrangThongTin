@@ -206,53 +206,99 @@ button { font-family: inherit; }
 }
 
 /* ── Nút Cuộn Lên Đầu Trang (Scroll to Top) ── */
+/* =======================================================
+   SCROLL TO TOP — NÚT KÍNH BÓNG HIỆN ĐẠI THẲNG HÀNG DƯỚI GÓC PHẢI
+======================================================= */
 .scroll-to-top-btn {
   position: fixed;
-  bottom: 160px; /* Nằm phía trên bong bóng chào mời của Trợ lý AI */
-  right: 24px;
+  bottom: 22px;
+  right: 53px;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #233b1e;
-  border: 2px solid #d49f53;
-  font-size: 18px;
+  border-radius: 50% !important;
+  border: 1.5px solid rgb(255 255 255 / 0.62);
+  background:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.38) 0%, transparent 52%),
+    linear-gradient(145deg, #38bdf8 0%, #2563eb 52%, #6d28d9 100%);
+  color: #ffffff;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(35, 59, 30, 0.15);
-  z-index: 999;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding: 0;
+  box-shadow:
+    inset 0 2px 2px rgb(255 255 255 / 0.72),
+    inset 0 -3px 6px rgb(30 27 75 / 0.32),
+    0 0 0 4px rgb(99 102 241 / 0.18),
+    0 12px 28px -6px rgb(37 99 235 / 0.58);
+  z-index: 9998;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(20px);
+  transform: translateY(18px) scale(0.85);
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
 }
 
 .scroll-to-top-btn.visible {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-icon {
+  filter: drop-shadow(0 1px 4px rgb(15 23 42 / 0.35));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .scroll-to-top-btn:hover {
-  background: #233b1e;
-  color: #ffffff;
-  border-color: #d49f53;
   transform: translateY(-4px) scale(1.08);
-  box-shadow: 0 6px 20px rgba(35, 59, 30, 0.3);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.85),
+    0 0 0 6px rgb(56 189 248 / 0.28),
+    0 16px 34px -6px rgb(79 70 229 / 0.7);
+}
+
+.scroll-to-top-btn:hover .scroll-top-icon {
+  transform: translateY(-2px);
 }
 
 .scroll-to-top-btn:active {
-  transform: translateY(-1px) scale(0.96);
+  transform: translateY(0) scale(0.92);
 }
 
 @media (max-width: 600px) {
   .scroll-to-top-btn {
-    bottom: 90px;
-    right: 16px;
-    width: 40px;
-    height: 40px;
-    font-size: 15px;
+    bottom: 18px;
+    right: 39px;
+    width: 42px;
+    height: 42px;
   }
+}
+
+
+/* Futuristic Dark Mode Breadcrumb cho trang Thủ tục hành chính */
+.global-breadcrumbs--cyber {
+  background: #060d1f !important;
+  border-bottom: 1px solid rgb(56 189 248 / 0.14) !important;
+}
+
+.global-breadcrumbs--cyber .breadcrumb-link {
+  color: #94a3b8 !important;
+}
+
+.global-breadcrumbs--cyber .breadcrumb-link:hover {
+  color: #38bdf8 !important;
+}
+
+.global-breadcrumbs--cyber .breadcrumb-separator {
+  color: #475569 !important;
+}
+
+.global-breadcrumbs--cyber .breadcrumb-current {
+  color: #e2e8f0 !important;
 }

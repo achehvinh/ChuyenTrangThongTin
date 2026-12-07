@@ -1,5 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Briefcase,
+  Building2,
+  Car,
+  Droplets,
+  FolderKanban,
+  GraduationCap,
+  HeartHandshake,
+  Landmark,
+  List,
+  QrCode,
+  Scale,
+  Sparkles,
+  Sprout,
+  Trees,
+} from "lucide-react";
 import "./Thutuchanhchinh.css";
 import {
   api,
@@ -393,22 +412,20 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
             )}
           </div>
 
-          <h3 className="tthc-card-title" style={{ fontSize: "16.5px", fontWeight: "900", color: "#0f172a", margin: "0 0 8px", lineHeight: "1.4" }}>
+          <h3 className="tthc-card-title" style={{ fontSize: "16.5px", fontWeight: "800", color: "#0f172a", margin: "0 0 8px", lineHeight: "1.4" }}>
             <a
               href={realDvcUrl}
               target="_blank"
               rel="noreferrer"
-              style={{ color: "#0f172a", textDecoration: "none", transition: "color 0.2s ease" }}
-              onMouseEnter={(e) => (e.target.style.color = "#0284c7")}
-              onMouseLeave={(e) => (e.target.style.color = "#0f172a")}
+              className="tthc-card-title-link"
               onClick={(e) => e.stopPropagation()}
               title="Nhấn để nộp hồ sơ trực tuyến trên Cổng Dịch vụ công Quốc gia"
             >
-              {item.title} <span style={{ color: "#0284c7", fontSize: "14px" }}>↗</span>
+              {item.title} <span style={{ color: "#2563eb", fontSize: "14px" }}>↗</span>
             </a>
           </h3>
 
-          <div className="tthc-card-meta-row" style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", fontSize: "12.5px", color: "#64748b" }}>
+          <div className="tthc-card-meta-row" style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", fontSize: "12.5px", color: "#475569" }}>
             <span className="tthc-meta-item">
               <SvgIcons.Building />
               <span><strong>Lĩnh vực:</strong> {item.group_name || 'Hành chính xã'}</span>
@@ -426,12 +443,12 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
           </div>
         </div>
 
-        {/* CỘT 2: KHUNG MÃ QR CODE TRỰC TIẾP SANG CỔNG DVC THẬT */}
+        {/* CỘT 2: KHUNG MÃ QR CODE KÍNH MỜ HIỆN ĐẠI SANG CỔNG DVC THẬT */}
         <a
           href={realDvcUrl}
           target="_blank"
           rel="noreferrer"
-          style={{ textDecoration: "none" }}
+          className="tthc-qr-link-wrap"
           onClick={(e) => {
             e.stopPropagation();
             if (onActionToast) {
@@ -440,23 +457,22 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
           }}
         >
           <div
-            style={{ display: "flex", alignItems: "center", gap: "12px", background: "#f0f9ff", border: "1.5px dashed #0284c7", padding: "8px 14px", borderRadius: "14px", flexShrink: 0, cursor: "pointer", transition: "all 0.2s ease" }}
+            className="tthc-qr-glass-box"
             title="Click để nộp hồ sơ trực tuyến trên Cổng Dịch vụ công Quốc gia"
           >
-            <div style={{ background: "#ffffff", padding: "4px", borderRadius: "8px", border: "1px solid #bae6fd" }}>
+            <div className="tthc-qr-img-frame">
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(realDvcUrl)}`}
                 alt={`Mã QR DVC ${item.title}`}
-                style={{ width: "64px", height: "64px", display: "block", borderRadius: "4px" }}
+                className="tthc-qr-img"
               />
             </div>
-            <div style={{ maxWidth: "120px" }}>
-              <span style={{ fontSize: "11px", fontWeight: "900", color: "#005baa", textTransform: "uppercase", display: "block", marginBottom: "2px" }}>
-                📲 QUÉT MÃ QR
+            <div className="tthc-qr-info">
+              <span className="tthc-qr-heading">
+                <QrCode size={13} /> QUÉT MÃ QR
               </span>
-              <span style={{ fontSize: "11.5px", color: "#0369a1", fontWeight: "800", display: "block", lineHeight: "1.3" }}>
-                Nộp hồ sơ trực tuyến DVC ➔
-              </span>
+              <span className="tthc-qr-sub">Nộp hồ sơ trực tuyến</span>
+              <span className="tthc-qr-cta-pill">NỘP HỒ SƠ →</span>
             </div>
           </div>
         </a>
@@ -924,203 +940,327 @@ export default function Thutuchanhchinh() {
     return displayedProcedures.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   }, [displayedProcedures, page]);
 
+  const CATEGORY_ICONS = [
+    Trees,
+    Scale,
+    GraduationCap,
+    Award,
+    HeartHandshake,
+    Car,
+    Droplets,
+    Sprout,
+    Briefcase,
+    Landmark,
+    Building2,
+    FolderKanban,
+  ];
+
+  const isViewingList = Boolean(groupId || keyword.trim());
+  const activeGroup = FIELD_GROUPS.find((g) => g.id === groupId);
+
+  const handleSelectCategory = (id) => {
+    setGroupId(id);
+    setStatFilter("all");
+    setExpandedId(null);
+    setPage(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBackToCategories = () => {
+    setGroupId("");
+    setKeyword("");
+    setStatFilter("all");
+    setExpandedId(null);
+    setPage(1);
+  };
+
   return (
-    <div className="tthc-app-root">
-      <main className="tthc-main-container">
-        {/* NÚT QUAY LẠI TRANG CHỦ */}
-        <div style={{ marginBottom: "16px" }}>
-          <Link
-            to="/"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "#ffffff",
-              border: "1.5px solid #cbd5e1",
-              color: "#005baa",
-              padding: "8px 18px",
-              borderRadius: "30px",
-              fontSize: "13.5px",
-              fontWeight: "800",
-              textDecoration: "none",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="19" y1="12" x2="5" y2="12"/>
-              <polyline points="12 19 5 12 12 5"/>
-            </svg>
-            <span>Quay lại Trang chủ</span>
-          </Link>
-        </div>
-        {/* HEADER CHÍNH THỨC UBND XÃ ĐĂK PXI NĂM 2026 */}
-        <div style={{ textAlign: "center", background: "#ffffff", border: "1.5px solid #cbd5e1", borderRadius: "20px", padding: "22px 28px", marginBottom: "22px", boxShadow: "0 4px 16px rgba(0,0,0,0.03)" }}>
-          <div style={{ fontSize: "13px", fontWeight: "900", color: "#005baa", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "4px" }}>
-            PHÒNG VĂN HÓA – XÃ HỘI
-          </div>
-          <h2 style={{ fontSize: "20px", fontWeight: "900", color: "#003d7a", margin: "0 0 8px", lineHeight: "1.4", textTransform: "uppercase", letterSpacing: "-0.3px" }}>
-            DANH MỤC THỦ TỤC HÀNH CHÍNH TẬP TRUNG
-          </h2>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", flexWrap: "wrap", margin: "8px 0 12px" }}>
-            <span style={{ background: "#005baa", color: "#ffffff", padding: "4px 14px", borderRadius: "20px", fontSize: "12px", fontWeight: "900", textTransform: "uppercase" }}>
-              NĂM 2026
+    <div className={`tthc-app-root ${isViewingList ? "is-detail-mode" : ""}`}>
+      <main className={`tthc-main-container ${isViewingList ? "tthc-main-container--detail" : ""}`}>
+        {/* CHẾ ĐỘ 1: HERO BANNER + LƯỚI 12 DANH MỤC GỌN GÀNG */}
+        {!isViewingList ? (
+          <>
+          {/* HERO BANNER CÔNG NGHỆ DARK MODE + GLASSMORPHISM */}
+          <section className="tthc-modern-hero">
+          {/* Nền SVG mạng lưới dữ liệu (trái - cyan) & mạch điện + QR (phải - tím) chuyển động liên tục */}
+          <svg className="tthc-hero-svg-left" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+            <g className="tthc-net-lines" stroke="#00f2fe" strokeWidth="1.05" strokeOpacity="0.48">
+              <line x1="18" y1="70" x2="96" y2="118" />
+              <line x1="96" y1="118" x2="48" y2="195" />
+              <line x1="96" y1="118" x2="174" y2="152" />
+              <line x1="174" y1="152" x2="128" y2="232" />
+              <line x1="174" y1="152" x2="256" y2="198" />
+              <line x1="48" y1="195" x2="128" y2="232" />
+              <line x1="18" y1="70" x2="144" y2="62" />
+              <line x1="144" y1="62" x2="96" y2="118" />
+              <line x1="144" y1="62" x2="220" y2="104" />
+              <line x1="220" y1="104" x2="174" y2="152" />
+            </g>
+            {/* Tia dữ liệu phát sáng chạy dọc mạng lưới */}
+            <g className="tthc-net-flow" stroke="#67e8f9" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M18 70 L96 118 L174 152 L256 198" />
+              <path d="M144 62 L96 118 L48 195 L128 232" />
+            </g>
+            <g fill="#00f2fe">
+              <circle className="tthc-net-node tthc-net-node--1" cx="18" cy="70" r="3.4" />
+              <circle className="tthc-net-node tthc-net-node--2" cx="96" cy="118" r="4.6" />
+              <circle className="tthc-net-node tthc-net-node--3" cx="48" cy="195" r="3.8" />
+              <circle className="tthc-net-node tthc-net-node--4" cx="174" cy="152" r="4.2" />
+              <circle className="tthc-net-node tthc-net-node--2" cx="128" cy="232" r="4.4" />
+              <circle className="tthc-net-node tthc-net-node--1" cx="256" cy="198" r="3" />
+              <circle className="tthc-net-node tthc-net-node--3" cx="144" cy="62" r="2.8" />
+              <circle className="tthc-net-node tthc-net-node--4" cx="220" cy="104" r="2.6" />
+            </g>
+          </svg>
+
+          <svg className="tthc-hero-svg-right" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+            <g className="tthc-circuit-base" stroke="#a855f7" strokeWidth="1.2" strokeOpacity="0.42" strokeLinecap="round">
+              <path d="M90 36 H165 L182 54 H260" />
+              <path d="M120 64 H172 L192 84 H244" />
+              <path d="M210 112 V88 M224 112 V78 M238 112 V88" />
+              <path d="M210 184 V214 M224 184 V228 M238 184 V214" />
+              <path d="M188 134 H152 L138 120 H116" />
+              <path d="M188 150 H144" />
+              <path d="M188 166 H156 L140 182 H112" />
+              <path d="M260 134 H292" />
+              <path d="M260 150 H304" />
+              <path d="M260 166 H288" />
+            </g>
+            {/* Xung tín hiệu neon chạy liên tục trong mạch điện */}
+            <g className="tthc-circuit-pulse" stroke="#e879f9" strokeWidth="2" strokeLinecap="round">
+              <path d="M90 36 H165 L182 54 H260" />
+              <path d="M188 134 H152 L138 120 H116" />
+              <path d="M188 166 H156 L140 182 H112" />
+              <path d="M260 150 H304" />
+            </g>
+            {/* Biểu tượng chip QR công nghệ + tia quét laser */}
+            <g className="tthc-qr-chip">
+              <rect x="190" y="114" width="68" height="68" rx="12" fill="rgba(124, 58, 237, 0.2)" stroke="#c084fc" strokeWidth="1.8" />
+              <rect x="202" y="126" width="16" height="16" rx="3" stroke="#e9d5ff" strokeWidth="2" />
+              <rect x="207" y="131" width="6" height="6" fill="#00f2fe" />
+              <rect x="230" y="126" width="16" height="16" rx="3" stroke="#e9d5ff" strokeWidth="2" />
+              <rect x="235" y="131" width="6" height="6" fill="#c084fc" />
+              <rect x="202" y="154" width="16" height="16" rx="3" stroke="#e9d5ff" strokeWidth="2" />
+              <rect x="207" y="159" width="6" height="6" fill="#c084fc" />
+              <rect x="230" y="154" width="6" height="6" fill="#00f2fe" />
+              <rect x="240" y="164" width="6" height="6" fill="#e9d5ff" />
+              <rect x="230" y="164" width="6" height="6" fill="#a855f7" />
+              <line className="tthc-qr-scan" x1="196" y1="122" x2="252" y2="122" stroke="#00f2fe" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
+            <g fill="#e879f9">
+              <circle className="tthc-pin-dot tthc-pin-dot--1" cx="90" cy="36" r="3" />
+              <circle className="tthc-pin-dot tthc-pin-dot--2" cx="120" cy="64" r="2.8" />
+              <circle className="tthc-pin-dot tthc-pin-dot--3" cx="116" cy="120" r="3" />
+              <circle className="tthc-pin-dot tthc-pin-dot--4" cx="112" cy="182" r="3" />
+              <circle className="tthc-pin-dot tthc-pin-dot--2" cx="292" cy="134" r="2.8" />
+              <circle className="tthc-pin-dot tthc-pin-dot--1" cx="304" cy="150" r="2.8" />
+            </g>
+          </svg>
+
+          <div className="tthc-hero-top-row">
+            <Link to="/" className="tthc-glass-back-btn">
+              <ArrowLeft size={16} />
+              <span>Quay lại Trang chủ</span>
+            </Link>
+            <span className="tthc-hero-year-pill">
+              <Sparkles size={13} /> NĂM 2026 • {groupCounts.all || MOCK_PROCEDURES.length} THỦ TỤC
             </span>
-            <span style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#166534", padding: "4px 14px", borderRadius: "20px", fontSize: "12px", fontWeight: "900" }}>
-              Phân loại theo 49 nhóm lĩnh vực • Tổng số: 417 thủ tục hành chính
-            </span>
           </div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#f0f9ff", border: "1.5px solid #bae6fd", color: "#0284c7", padding: "8px 20px", borderRadius: "30px", fontSize: "13.5px", fontWeight: "800", boxShadow: "0 2px 8px rgba(2, 132, 199, 0.08)" }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>Quét hoặc Click mã QR code tương ứng để nộp hồ sơ trực tuyến DVC</span>
-          </div>
-        </div>
 
-        {/* 2. THANH TÌM KIẾM TOÀN CHIỀU NGANG */}
-        <SearchBar
-          keyword={keyword}
-          setKeyword={setKeyword}
-          onSearch={() => setPage(1)}
-        />
-
-        {/* 3. BỘ LỌC CHIP HÀNG NGANG */}
-        <CategoryFilter
-          groups={FIELD_GROUPS}
-          activeId={groupId}
-          counts={groupCounts}
-          onSelect={(id) => {
-            setGroupId(id);
-            setPage(1);
-          }}
-        />
-
-        {/* 4. THỐNG KÊ NHANH (4 CARDS) */}
-        <QuickStats
-          totalCount={groupCounts.all || MOCK_PROCEDURES.length}
-          popularCount={5}
-          mostViewedCount={MOCK_PROCEDURES.filter(p => p.view_count > 1000).length}
-          recentCount={4}
-          onSelectFilter={(type) => {
-            setStatFilter(type);
-            setPage(1);
-          }}
-        />
-
-        {/* 8. TOP 5 THỦ TỤC PHỔ BIẾN NHẤT */}
-        {!groupId && !keyword && (
-          <section className="tthc-top-popular-section">
-            <div className="tthc-section-heading">
-              <span className="tthc-heading-title">
-                <SvgIcons.Flame />
-                <span>Top những thủ tục được xem nhiều nhất</span>
+          <div className="tthc-hero-center">
+            <p className="tthc-hero-kicker">PHÒNG VĂN HÓA – XÃ HỘI XÃ ĐĂK PXI</p>
+            <h1 className="tthc-hero-title">
+              DANH MỤC THỦ TỤC <span className="tthc-title-neon">HÀNH CHÍNH TẬP TRUNG</span>
+            </h1>
+            <p className="tthc-hero-qr-note">
+              <QrCode size={16} />
+              <span>
+                Chọn danh mục bên dưới hoặc tìm kiếm nhanh – <strong>Quét / Click mã QR</strong> để nộp hồ sơ trực tuyến DVC
               </span>
+            </p>
+          </div>
+
+            {/* THANH TÌM KIẾM TÍCH HỢP GỌN TRONG HERO */}
+            <div className="tthc-hero-search-wrap">
+              <SearchBar
+                keyword={keyword}
+                setKeyword={setKeyword}
+                onSearch={() => setPage(1)}
+              />
+            </div>
+          </section>
+
+          <section className="tthc-cat-showcase" aria-label="Danh mục lĩnh vực thủ tục hành chính">
+            <div className="tthc-cat-showcase-head">
+              <div>
+                <h2 className="tthc-cat-showcase-title">Chọn lĩnh vực thủ tục hành chính</h2>
+                <p className="tthc-cat-showcase-sub">
+                  {FIELD_GROUPS.length} nhóm lĩnh vực • Tổng số {groupCounts.all || MOCK_PROCEDURES.length} thủ tục hành chính niêm yết
+                </p>
+              </div>
             </div>
 
-            <div className="tthc-popular-chips-list">
-              {popularProcedures.map((item, idx) => (
+            <div className="tthc-cat-grid">
+              {FIELD_GROUPS.map((g, idx) => {
+                const IconComp = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
+                const count = groupCounts[g.id] ?? 0;
+                const tone = idx % 2 === 0 ? "cyan" : "violet";
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    className={`tthc-cat-card tthc-cat-tone--${tone}`}
+                    style={{ "--cat-delay": `${idx * 45}ms` }}
+                    onClick={() => handleSelectCategory(g.id)}
+                  >
+                    <span className="tthc-cat-card-top">
+                      <span className="tthc-cat-icon-box">
+                        <IconComp size={22} strokeWidth={2.1} />
+                      </span>
+                      <span className="tthc-cat-count">{count} thủ tục</span>
+                    </span>
+                    <span className="tthc-cat-name">{g.name}</span>
+                    <span className="tthc-cat-cta">
+                      <span>Mở danh mục</span>
+                      <ArrowRight size={15} className="tthc-cat-arrow" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+          </>
+        ) : (
+          /* CHẾ ĐỘ 2: BỐ CỤC 2 CỘT HIỆN ĐẠI (SIDEBAR DANH MỤC TRÁI + DANH SÁCH THỦ TỤC PHẢI) */
+          <section className="tthc-detail-shell tthc-panel-reveal" key={groupId || `search-${keyword}`}>
+            {/* SIDEBAR TRÁI CỐ ĐỊNH — CHỈ HIỂN THỊ DANH MỤC THỦ TỤC */}
+            <aside className="tthc-sidebar" aria-label="Danh mục thủ tục">
+              <div className="tthc-sb-section-title">DANH MỤC THỦ TỤC</div>
+
+              <div className="tthc-sb-cats">
                 <button
-                  key={item.id}
                   type="button"
-                  className="tthc-popular-chip-item"
-                  onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                  className="tthc-sb-cat-btn tthc-sb-cat-btn--all"
+                  onClick={handleBackToCategories}
                 >
-                  <span className="pop-rank">#{idx + 1}</span>
-                  <span className="pop-title">{item.title}</span>
-                  <span className="pop-views">({item.view_count || 1200} lượt xem)</span>
+                  <List size={16} />
+                  <span>Tất cả danh mục</span>
                 </button>
-              ))}
+
+                {FIELD_GROUPS.map((g, idx) => {
+                  const IconComp = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
+                  const isActive = groupId === g.id;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      className={`tthc-sb-cat-btn ${isActive ? "is-active" : ""}`}
+                      onClick={() => handleSelectCategory(g.id)}
+                    >
+                      <IconComp size={16} className="tthc-sb-cat-icon" />
+                      <span className="tthc-sb-cat-label">
+                        {g.name} ({groupCounts[g.id] ?? 0})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+
+            {/* NỘI DUNG CHÍNH BÊN PHẢI */}
+            <div className="tthc-detail-main">
+              <div className="tthc-compact-search-wrap">
+                <SearchBar
+                  keyword={keyword}
+                  setKeyword={setKeyword}
+                  onSearch={() => setPage(1)}
+                />
+              </div>
+
+              <div className="tthc-toolbar-row">
+                <div className="tthc-toolbar-left">
+                  <h2>
+                    {activeGroup
+                      ? activeGroup.name
+                      : `Kết quả tìm kiếm cho "${keyword.trim()}"`}
+                  </h2>
+                  <span className="tthc-count-badge">{displayedProcedures.length} thủ tục</span>
+                </div>
+
+                <div className="tthc-toolbar-right">
+                  <label htmlFor="sort-select" className="tthc-sort-label">Sắp xếp:</label>
+                  <select
+                    id="sort-select"
+                    className="tthc-sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                  >
+                    <option value="stt">Thứ tự STT (Mặc định)</option>
+                    <option value="popular">Phổ biến nhất</option>
+                    <option value="newest">Mới nhất</option>
+                    <option value="az">Tên A – Z</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* DANH SÁCH CARDS COMPACT */}
+              {loading ? (
+                <div className="tthc-skeleton-wrap">
+                  {[...Array(6)].map((_, i) => (
+                    <div key={i} className="tthc-skeleton-card" />
+                  ))}
+                </div>
+              ) : currentPageItems.length > 0 ? (
+                <div className="tthc-cards-list">
+                  {currentPageItems.map((item) => (
+                    <ProcedureCard
+                      key={item.id}
+                      item={item}
+                      expanded={expandedId === item.id}
+                      onToggleExpand={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                      onEdit={handleEditProcedure}
+                      onDelete={handleDeleteProcedure}
+                      onActionToast={showToast}
+                      isOfficer={false}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="tthc-empty-box">
+                  <p className="tthc-empty-msg">Không tìm thấy thủ tục hành chính phù hợp với từ khóa "{keyword}".</p>
+                  <button
+                    type="button"
+                    className="tthc-btn-reset"
+                    onClick={handleBackToCategories}
+                  >
+                    Quay lại danh mục lĩnh vực
+                  </button>
+                </div>
+              )}
+
+              {/* PHÂN TRANG */}
+              {totalPages > 1 && (
+                <nav className="tthc-pagination">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    ‹ Trang trước
+                  </button>
+                  <span>Trang {page} / {totalPages}</span>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    Trang sau ›
+                  </button>
+                </nav>
+              )}
             </div>
           </section>
         )}
-
-        {/* 5 & 6. DANH SÁCH THỦ TỤC + SẮP XẾP */}
-        <section className="tthc-list-section">
-          <div className="tthc-toolbar-row">
-            <div className="tthc-toolbar-left">
-              <h2>
-                {groupId
-                  ? FIELD_GROUPS.find((g) => g.id === groupId)?.name
-                  : "Danh sách thủ tục hành chính"}
-              </h2>
-              <span className="tthc-count-badge">({displayedProcedures.length} kết quả)</span>
-            </div>
-
-            <div className="tthc-toolbar-right">
-              <label htmlFor="sort-select" className="tthc-sort-label">Sắp xếp:</label>
-              <select
-                id="sort-select"
-                className="tthc-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="stt">Thứ tự từ STT 1 đến 417 (Mặc định)</option>
-                <option value="popular">Phổ biến nhất</option>
-                <option value="newest">Mới nhất (Từ 417 đến 1)</option>
-                <option value="az">Tên A – Z</option>
-              </select>
-            </div>
-          </div>
-
-          {/* DANH SÁCH CARDS COMPACT */}
-          {loading ? (
-            <div className="tthc-skeleton-wrap">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="tthc-skeleton-card" />
-              ))}
-            </div>
-          ) : currentPageItems.length > 0 ? (
-            <div className="tthc-cards-list">
-              {currentPageItems.map((item) => (
-                <ProcedureCard
-                  key={item.id}
-                  item={item}
-                  expanded={expandedId === item.id}
-                  onToggleExpand={() => setExpandedId(expandedId === item.id ? null : item.id)}
-                  onEdit={handleEditProcedure}
-                  onDelete={handleDeleteProcedure}
-                  onActionToast={showToast}
-                  isOfficer={!!localStorage.getItem("admin_token")}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="tthc-empty-box">
-              <p className="tthc-empty-msg">Không tìm thấy thủ tục hành chính phù hợp với từ khóa "{keyword}".</p>
-              <button
-                type="button"
-                className="tthc-btn-reset"
-                onClick={() => {
-                  setKeyword("");
-                  setGroupId("");
-                  setStatFilter("all");
-                  showToast("Đã khôi phục danh sách", "Đã hiển thị toàn bộ danh sách thủ tục hành chính niêm yết!", "info", "🔄");
-                }}
-              >
-                Xem lại tất cả thủ tục
-              </button>
-            </div>
-          )}
-
-          {/* PHÂN TRANG */}
-          {totalPages > 1 && (
-            <nav className="tthc-pagination">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                ‹ Trang trước
-              </button>
-              <span>Trang {page} / {totalPages}</span>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              >
-                Trang sau ›
-              </button>
-            </nav>
-          )}
-        </section>
       </main>
 
       {/* 11. FOOTER THÔNG TIN DỮ LIỆU */}

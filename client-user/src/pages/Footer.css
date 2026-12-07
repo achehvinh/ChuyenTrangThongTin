@@ -1,82 +1,106 @@
+/* ════════════════════════════════════════════════════════════════════════
+   SITE FOOTER – ĐỒNG BỘ MÀU XANH → TÍM HIỆN ĐẠI VỚI HEADER & BANNER
+   ════════════════════════════════════════════════════════════════════════ */
+
 .site-footer {
     position: relative;
-    margin-top: 40px;
-    background: linear-gradient(180deg, #faf4eb 0%, #f5ebd9 100%);
-    border-top: 1px solid #e5d8c5;
+    margin-top: 48px;
+    background: linear-gradient(110deg, #0d2b6b 0%, #1e3a8a 38%, #3b268f 74%, #6d28d9 100%);
+    color: #e0e7ff;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    overflow: hidden;
 }
 
-.brocade-border-strip {
+.site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(520px 220px at 10% 10%, rgb(56 189 248 / 0.16), transparent 70%),
+        radial-gradient(480px 240px at 88% 90%, rgb(192 132 252 / 0.2), transparent 70%);
+}
+
+.site-footer .brocade-border-strip {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    height: 5px;
-    background: repeating-linear-gradient(90deg,
-        #9e3a24 0px,
-        #9e3a24 12px,
-        #d49f53 12px,
-        #d49f53 24px,
-        #233b1e 24px,
-        #233b1e 36px,
-        #e2c286 36px,
-        #e2c286 48px,
-        #8c261e 48px,
-        #8c261e 60px);
+    height: 3px;
+    background: linear-gradient(90deg, #38bdf8 0%, #6366f1 38%, #a855f7 72%, #f97316 100%);
 }
 
 .footer-top {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 20px;
-    max-width: 1560px;
+    gap: 24px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 24px 20px;
+    padding: 32px clamp(16px, 2.4vw, 32px);
 }
 
 .footer-org-name {
-    color: #3b1606;
+    color: #ffffff;
     font-size: 19px;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.03em;
     margin: 0 0 10px;
+    text-shadow: 0 2px 10px rgb(15 23 42 / 0.35);
 }
 
 .footer-info p {
-    margin: 5px 0;
-    color: #4a3e35;
+    margin: 6px 0;
+    color: rgb(224 231 255 / 0.88);
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
 .footer-info p strong {
-    color: #2b1b12;
+    color: #ffffff;
+    font-weight: 700;
 }
 
 .footer-badge {
     flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.94);
+    box-shadow: 0 10px 24px -10px rgb(15 23 42 / 0.45);
 }
 
 .footer-badge-img {
-    height: 64px;
+    height: 58px;
     width: auto;
+    display: block;
     object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(90, 40, 10, 0.12));
 }
 
 .footer-bottom {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    background: #233b1e;
-    color: #f7ede2;
-    padding: 14px 20px;
-    font-size: 14px;
+    background: rgb(15 23 42 / 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #e0e7ff;
+    padding: 14px clamp(16px, 2.4vw, 32px);
+    font-size: 13.5px;
 }
 
 .footer-bottom-left {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    color: rgb(224 231 255 / 0.95);
 }
 
 .footer-bottom-right strong {
@@ -90,42 +114,54 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 2px solid #d49f53;
-    background: #233b1e;
+    border: 1.5px solid rgb(255 255 255 / 0.45);
+    background: linear-gradient(135deg, #2563eb, #6d28d9);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(35, 59, 30, 0.35);
-    transition: all 0.2s ease;
+    box-shadow: 0 8px 20px -4px rgb(79 70 229 / 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     z-index: 999;
 }
 
 .footer-scroll-top:hover {
-    background: #1c3017;
-    border-color: #e2c286;
+    filter: brightness(1.1);
+    box-shadow: 0 12px 26px -4px rgb(109 40 217 / 0.65);
     transform: translateY(-2px);
 }
 
 .footer-link {
-    color: #8c261e;
+    color: #93c5fd;
     font-weight: 700;
     text-decoration: underline;
 }
 
 .footer-link:hover {
-    color: #571618;
+    color: #ffffff;
 }
 
 @media (max-width: 640px) {
     .footer-top {
         flex-direction: column;
         align-items: flex-start;
+        padding: 24px 16px;
     }
 
     .footer-bottom {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+
+/* Futuristic Dark Mode Footer đồng bộ trang chủ */
+.site-footer {
+  background: linear-gradient(120deg, #040914 0%, #091229 52%, #131136 100%) !important;
+}
+
+.site-footer .brocade-border-strip {
+  height: 2px !important;
+  background: linear-gradient(90deg, #00f2fe 0%, #38bdf8 35%, #818cf8 70%, #a855f7 100%) !important;
 }

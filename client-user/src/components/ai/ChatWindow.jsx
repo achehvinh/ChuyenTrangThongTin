@@ -1,22 +1,46 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { motion } from 'framer-motion';
 import {
   Settings,
   Volume2,
-  VolumeX,
   Plus,
   Send,
   Mic,
   MicOff,
   Pin,
   ArrowRight,
-  Bot,
-  Sparkles,
-  Pause
+  Pause,
+  Paperclip,
+  Minus,
+  X,
+  User,
+  FileText,
+  Calendar,
+  ShieldCheck,
+  HelpCircle,
+  BookOpen,
+  CheckCheck,
+  Zap,
 } from 'lucide-react';
+import EnergyRobotAvatar from './EnergyRobotAvatar';
+import EnergyGridBg from './EnergyGridBg';
 import './ChatWindow.css';
 import { useLang } from '../../LanguageContext';
+
+const formatTime = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+const QUICK_ACTIONS = [
+  { id: 'tthc', label: 'Tra cứu TTHC', query: 'Cho tôi xem các thủ tục hành chính của xã Đăk Pxi nhé!', Icon: FileText },
+  { id: 'bhyt', label: 'Hướng dẫn BHYT', query: 'Hướng dẫn tra cứu thẻ BHYT trực tuyến', Icon: ShieldCheck },
+  { id: 'lichhop', label: 'Lịch họp', query: 'Lịch họp UBND xã Đăk Pxi mới nhất', Icon: Calendar },
+  { id: 'dichvu', label: 'Hướng dẫn dịch vụ', query: 'Hướng dẫn sử dụng dịch vụ công và VNeID', Icon: BookOpen },
+  { id: 'faq', label: 'Câu hỏi thường gặp', query: 'Các câu hỏi thường gặp khi làm thủ tục tại xã', Icon: HelpCircle },
+];
 
 // ── BỘ NGỮ CẢNH TRANG THÔNG MINH — TRỢ LÝ AI PHÒNG VĂN HÓA - XÃ HỘI ──
 const PAGE_CONTEXTS = {
@@ -226,25 +250,28 @@ function formatMessageText(rawText) {
   });
 }
 
-export default function ChatWindow() {
+export default function ChatWindow({ onMinimize, onClose } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { lang } = useLang();
+  useLang();
 
   // Nhận diện ngữ cảnh trang hiện tại
   const currentPath = location.pathname;
   const activeContext = PAGE_CONTEXTS[currentPath] || DEFAULT_CONTEXT;
 
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState(() => [
     {
       text: activeContext.welcome,
       sender: 'ai',
+      time: formatTime(),
       suggestions: [],
     },
   ]);
 
   const [input, setInput] = useState('');
+  const [attachedFile, setAttachedFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [robotState, setRobotState] = useState('idle');
   const [autoRead, setAutoRead] = useState(() => localStorage.getItem('cw_auto_read') === 'true');
   const [isListening, setIsListening] = useState(false);
   const [activeSpeechIndex, setActiveSpeechIndex] = useState(null);
@@ -254,6 +281,14 @@ export default function ChatWindow() {
   const recognitionRef = useRef(null);
   const menuRef = useRef(null);
   const menuBtnRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const streamTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    };
+  }, []);
 
   // TỰ ĐỘNG XÓA LỊCH SỬ CHAT CŨ TRONG BỘ NHỚ BÌNH THƯỜNG / CACHE BÀI CŨ
   useEffect(() => {
@@ -334,15 +369,56 @@ export default function ChatWindow() {
 
   const handleNewChat = () => {
     stopSpeaking();
+    if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    setRobotState('idle');
+    setAttachedFile(null);
     const defaultMsg = [
       {
         text: activeContext.welcome,
         sender: 'ai',
+        time: formatTime(),
         suggestions: [],
       },
     ];
     setMessages(defaultMsg);
     setShowMenu(false);
+  };
+
+  /* Hiệu ứng hiển thị trả lời từng cụm chữ mượt mà (Streaming Text) */
+  const streamAiReply = (fullText, suggestions) => {
+    if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    const time = formatTime();
+    let msgIdx = -1;
+
+    setMessages((prev) => {
+      msgIdx = prev.length;
+      return [...prev, { text: '', sender: 'ai', time, suggestions: [] }];
+    });
+
+    const step = Math.max(3, Math.ceil(fullText.length / 38));
+    let cursor = 0;
+
+    streamTimerRef.current = setInterval(() => {
+      cursor = Math.min(fullText.length, cursor + step);
+      const isDone = cursor >= fullText.length;
+
+      setMessages((prev) =>
+        prev.map((m, idx) =>
+          idx === prev.length - 1
+            ? { ...m, text: fullText.slice(0, cursor), suggestions: isDone ? suggestions : [] }
+            : m
+        )
+      );
+
+      if (isDone) {
+        clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
+        setRobotState('idle');
+        if (autoRead && msgIdx >= 0) {
+          setTimeout(() => speakText(fullText, msgIdx), 100);
+        }
+      }
+    }, 24);
   };
 
   const toggleListening = () => {
@@ -375,13 +451,21 @@ export default function ChatWindow() {
   };
 
   const sendMessage = async (text) => {
-    const msg = text || input.trim();
-    if (!msg) return;
+    const rawMsg = (text !== undefined ? text : input).trim();
+    if (!rawMsg && !attachedFile) return;
+
+    const fileNote = attachedFile ? `\n📎 Tệp đính kèm: ${attachedFile.name}` : '';
+    const msg = `${rawMsg}${fileNote}`.trim();
+
     setInput('');
+    setAttachedFile(null);
     stopSpeaking();
 
-    // Thêm tin nhắn người dùng
-    setMessages(prev => [...prev, { text: msg, sender: 'user', suggestions: [] }]);
+    // Phản hồi robot ngay khi người dùng gửi tin nhắn → chuyển sang trạng thái suy nghĩ
+    setRobotState('reacting');
+    setTimeout(() => setRobotState((cur) => (cur === 'reacting' ? 'thinking' : cur)), 520);
+
+    setMessages(prev => [...prev, { text: msg, sender: 'user', time: formatTime(), suggestions: [] }]);
     setLoading(true);
 
     // 1. ƯU TIÊN KIỂM TRA CƠ SỞ TRI THỨC ĐÃ ĐƯỢC ADMIN NHẬP BẰNG HỆ THỐNG CSDLS
@@ -409,19 +493,14 @@ export default function ChatWindow() {
           }
         }
       }
-    } catch (e) {}
+    } catch {
+      // ignore localStorage parse errors
+    }
 
     if (matchedAnswer) {
       const suggestions = findSuggestions(msg + ' ' + matchedAnswer);
-      setMessages(prev => {
-        const newMsgs = [...prev, { text: matchedAnswer, sender: 'ai', suggestions }];
-        if (autoRead) {
-          const newIndex = newMsgs.length - 1;
-          setTimeout(() => speakText(matchedAnswer, newIndex), 100);
-        }
-        return newMsgs;
-      });
       setLoading(false);
+      streamAiReply(matchedAnswer, suggestions);
       return;
     }
 
@@ -434,28 +513,13 @@ export default function ChatWindow() {
       );
       const reply = res.data.reply || "Xin lỗi, hiện tại tôi chưa có dữ liệu về nội dung này trong cơ sở tri thức của Phòng Văn hóa - Xã hội.";
       const suggestions = findSuggestions(msg + ' ' + reply);
-
-      setMessages(prev => {
-        const newMsgs = [...prev, { text: reply, sender: 'ai', suggestions }];
-        if (autoRead) {
-          const newIndex = newMsgs.length - 1;
-          setTimeout(() => speakText(reply, newIndex), 100);
-        }
-        return newMsgs;
-      });
+      setLoading(false);
+      streamAiReply(reply, suggestions);
     } catch {
       const suggestions = findSuggestions(msg);
       const fallbackMsg = "Xin lỗi, hiện tại tôi chưa có dữ liệu về nội dung này trong cơ sở tri thức của Phòng Văn hóa - Xã hội.";
-      setMessages(prev => {
-        const newMsgs = [...prev, { text: fallbackMsg, sender: 'ai', suggestions }];
-        if (autoRead) {
-          const newIndex = newMsgs.length - 1;
-          setTimeout(() => speakText(fallbackMsg, newIndex), 100);
-        }
-        return newMsgs;
-      });
-    } finally {
       setLoading(false);
+      streamAiReply(fallbackMsg, suggestions);
     }
   };
 
@@ -467,43 +531,62 @@ export default function ChatWindow() {
   return (
     <div className="cw-container">
       
-      {/* ── HEADER AI ASSISTANT — PHÒNG VĂN HÓA XÃ HỘI ── */}
+      {/* ── HEADER DIGITAL ENERGY AI — MẠNG LƯỚI ĐIỆN THÔNG MINH ── */}
       <div className="cw-header">
+        <EnergyGridBg />
+
         <div className="cw-header-info">
-          <div className="cw-header-avatar" style={{ background: "transparent", padding: 0 }}>
-            <svg width="42" height="42" viewBox="0 0 100 100" fill="none">
-              <circle cx="50" cy="50" r="46" fill="#f3e8ff" />
-              <circle cx="50" cy="50" r="38" fill="#e9d5ff" opacity="0.6" />
-              <rect x="36" y="62" width="28" height="24" rx="10" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-              <circle cx="50" cy="74" r="6" fill="#2563eb" />
-              <circle cx="50" cy="74" r="2.5" fill="#ffffff" />
-              <rect x="26" y="28" width="48" height="34" rx="14" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-              <rect x="31" y="33" width="38" height="24" rx="10" fill="#7c3aed" />
-              <circle cx="43" cy="45" r="3.5" fill="#ffffff" />
-              <circle cx="57" cy="45" r="3.5" fill="#ffffff" />
-              <circle cx="44" cy="44" r="1.2" fill="#000000" />
-              <circle cx="58" cy="44" r="1.2" fill="#000000" />
-              <line x1="50" y1="28" x2="50" y2="20" stroke="#a855f7" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="50" cy="18" r="4" fill="#a855f7" />
-              <rect x="22" y="38" width="5" height="14" rx="2.5" fill="#a855f7" />
-              <rect x="73" y="38" width="5" height="14" rx="2.5" fill="#a855f7" />
-            </svg>
+          <div className="cw-header-avatar">
+            <EnergyRobotAvatar size="md" state={loading ? 'thinking' : robotState} />
           </div>
           <div className="cw-header-text">
-            <div className="cw-title">{activeContext.title}</div>
-            <div className="cw-subtitle">Phòng Văn hóa - Xã hội • Trực tuyến 24/7</div>
+            <div className="cw-title-row">
+              <Zap size={15} className="cw-title-bolt" />
+              <span className="cw-title">AI Trợ Lý</span>
+            </div>
+            <div className="cw-status-row">
+              <span className="cw-online-dot" />
+              <span>{loading ? 'Đang phân tích dữ liệu...' : 'Đang hoạt động'}</span>
+            </div>
+            <div className="cw-subtitle">Luôn sẵn sàng hỗ trợ bạn!</div>
           </div>
         </div>
 
         <div className="cw-header-actions">
           <button
             ref={menuBtnRef}
+            type="button"
             className="cw-icon-btn"
             onClick={() => setShowMenu(!showMenu)}
             title="Tùy chọn"
+            aria-label="Tùy chọn"
           >
-            <Settings size={17} />
+            <Settings size={16} />
           </button>
+
+          {onMinimize && (
+            <button
+              type="button"
+              className="cw-icon-btn"
+              onClick={onMinimize}
+              title="Thu nhỏ"
+              aria-label="Thu nhỏ khung chat"
+            >
+              <Minus size={16} />
+            </button>
+          )}
+
+          {onClose && (
+            <button
+              type="button"
+              className="cw-icon-btn cw-icon-btn--close"
+              onClick={onClose}
+              title="Đóng cửa sổ"
+              aria-label="Đóng cửa sổ chat"
+            >
+              <X size={16} />
+            </button>
+          )}
 
           {showMenu && (
             <div ref={menuRef} className="cw-dropdown-menu">
@@ -538,12 +621,23 @@ export default function ChatWindow() {
       {/* ── MESSAGES CONTAINER ── */}
       <div className="cw-messages">
         {messages.map((m, i) => (
-          <div key={i} className={`cw-msg-group ${m.sender}`}>
-            {m.sender === 'ai' && (
-              <div className="cw-avatar">
-                <Bot size={18} color="#8b1515" />
+          <motion.div
+            key={i}
+            className={`cw-msg-group ${m.sender}`}
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {m.sender === 'ai' ? (
+              <div className="cw-avatar cw-avatar--ai">
+                <EnergyRobotAvatar size="sm" state="idle" />
+              </div>
+            ) : (
+              <div className="cw-avatar cw-avatar--user" aria-hidden="true">
+                <User size={16} />
               </div>
             )}
+
             <div className="cw-msg-content">
               <div className="cw-bubble-wrapper">
                 <div className={`cw-bubble cw-bubble--${m.sender}`}>
@@ -551,6 +645,7 @@ export default function ChatWindow() {
                 </div>
                 {m.sender === 'ai' && (
                   <button
+                    type="button"
                     className={`cw-speaker-btn ${activeSpeechIndex === i ? 'speaking' : ''}`}
                     onClick={() => speakText(m.text, i)}
                     title={activeSpeechIndex === i ? 'Dừng đọc' : 'Đọc câu trả lời này'}
@@ -560,91 +655,148 @@ export default function ChatWindow() {
                 )}
               </div>
 
+              <div className="cw-msg-time">
+                <span>{m.time || formatTime()}</span>
+                {m.sender === 'user' && <CheckCheck size={13} className="cw-read-check" />}
+              </div>
+
               {/* Gợi ý liên quan */}
               {m.sender === 'ai' && m.suggestions?.length > 0 && (
                 <div className="cw-suggestions">
                   <div className="cw-suggestions-label">
-                    <Pin size={13} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
+                    <Pin size={12} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} />
                     Nội dung liên quan:
                   </div>
                   {m.suggestions.map((s, j) => (
                     <button
                       key={j}
+                      type="button"
                       className="cw-suggestion-chip"
                       onClick={() => handleSuggestionClick(s.path)}
                     >
-                      <span className="cw-chip-label">{s.label}</span>
-                      <span className="cw-chip-desc">{s.desc}</span>
-                      <ArrowRight size={14} className="cw-chip-arrow" />
+                      <span className="cw-chip-icon-wrap"><FileText size={16} /></span>
+                      <span className="cw-chip-texts">
+                        <span className="cw-chip-label">{s.label}</span>
+                        <span className="cw-chip-desc">{s.desc}</span>
+                      </span>
+                      <ArrowRight size={15} className="cw-chip-arrow" />
                     </button>
                   ))}
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
         ))}
 
         {loading && (
-          <div className="cw-msg-group ai">
-            <div className="cw-avatar">
-              <Bot size={18} color="#8b1515" />
+          <motion.div
+            className="cw-msg-group ai"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div className="cw-avatar cw-avatar--ai">
+              <EnergyRobotAvatar size="sm" state="thinking" />
             </div>
             <div className="cw-bubble cw-bubble--ai cw-typing">
               <span /><span /><span />
             </div>
-          </div>
+          </motion.div>
         )}
 
         <div ref={endRef} />
       </div>
 
-      {/* ── CÂU HỎI NHANH CHUYÊN NGHIỆP DỰA THEO TRANG HIỆN TẠI ── */}
-      {messages.length <= 2 && (
-        <div className="cw-quick">
-          <div className="cw-quick-label">
-            <Sparkles size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4, color: '#d49f53' }} />
-            Gợi ý câu hỏi về <strong>{activeContext.title}</strong>:
-          </div>
-          <div className="cw-quick-list">
-            {activeContext.quickQuestions.map((q, i) => (
-              <button
-                key={i}
-                className="cw-quick-btn"
-                onClick={() => sendMessage(q)}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
+      {/* ── THẺ CHỨC NĂNG NHANH ── */}
+      <div className="cw-quick">
+        <div className="cw-quick-list">
+          {QUICK_ACTIONS.map(({ id, label, query, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className="cw-quick-btn"
+              onClick={() => sendMessage(query)}
+              disabled={loading}
+            >
+              <Icon size={14} />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
 
-      {/* ── INPUT AREA ── */}
+      {/* ── INPUT AREA (ENTER GỬI • SHIFT+ENTER XUỐNG DÒNG • ĐÍNH KÈM TỆP) ── */}
       <div className="cw-input-container">
-        <div className="cw-input-area">
+        {attachedFile && (
+          <div className="cw-file-preview">
+            <Paperclip size={13} />
+            <span className="cw-file-name">{attachedFile.name}</span>
+            <button
+              type="button"
+              className="cw-file-remove"
+              onClick={() => setAttachedFile(null)}
+              aria-label="Gỡ tệp đính kèm"
+            >
+              <X size={12} />
+            </button>
+          </div>
+        )}
+
+        <div className={`cw-input-area ${input.trim() ? 'has-text' : ''}`}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) setAttachedFile(f);
+              e.target.value = '';
+            }}
+          />
+
           <button
+            type="button"
+            className="cw-mic-btn"
+            onClick={() => fileInputRef.current?.click()}
+            title="Đính kèm tệp"
+            aria-label="Đính kèm tệp"
+          >
+            <Paperclip size={17} />
+          </button>
+
+          <button
+            type="button"
             className={`cw-mic-btn ${isListening ? 'listening' : ''}`}
             onClick={toggleListening}
             title={isListening ? 'Dừng ghi âm' : 'Nói để hỏi Trợ lý AI'}
-            type="button"
+            aria-label="Ghi âm giọng nói"
           >
-            {isListening ? <MicOff size={18} color="#dc2626" /> : <Mic size={18} color="#8b1515" />}
+            {isListening ? <MicOff size={17} /> : <Mic size={17} />}
           </button>
-          <input
+
+          <textarea
             className="cw-input"
+            rows={1}
             value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && sendMessage()}
-            placeholder={isListening ? 'Hệ thống đang lắng nghe...' : `Hỏi Trợ lý AI Phòng VH-XH...`}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder={isListening ? 'Hệ thống đang lắng nghe...' : 'Nhập tin nhắn của bạn...'}
             disabled={loading}
           />
+
           <button
+            type="button"
             className="cw-send-btn"
             onClick={() => sendMessage()}
-            disabled={loading || !input.trim()}
-            title="Gửi câu hỏi"
+            disabled={loading || (!input.trim() && !attachedFile)}
+            title="Gửi tin nhắn (Enter)"
+            aria-label="Gửi tin nhắn"
           >
-            <Send size={15} />
+            <Send size={16} />
           </button>
         </div>
       </div>

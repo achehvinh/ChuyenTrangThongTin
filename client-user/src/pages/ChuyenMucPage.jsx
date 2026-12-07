@@ -144,11 +144,12 @@ export default function ChuyenMucPage() {
 
         {/* ── KHU VỰC CHUYÊN MỤC DÀNH CHO BÀ CON (LƯỚI 8 THẺ TRỌNG TÂM) ── */}
         <section className="cm-features-hero-section" style={{ marginBottom: '36px' }}>
-          <header className="cm-section-header" style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <h1 className="news-main-title" style={{ fontSize: '28px', fontWeight: '900', color: '#16a34a', margin: '0 0 8px 0', textTransform: 'uppercase' }}>
+          <header className="cm-section-header" style={{ textAlign: 'center', marginBottom: '28px' }}>
+            <span className="cm-eyebrow-pill">CỔNG THÔNG TIN XÃ ĐĂK PXI</span>
+            <h1 className="news-main-title cm-modern-title">
               CHUYÊN MỤC DÀNH CHO BÀ CON
             </h1>
-            <p className="news-main-subtitle" style={{ fontSize: '15px', color: '#475569', margin: 0 }}>
+            <p className="news-main-subtitle cm-modern-subtitle">
               Cập nhật thông tin tuyên truyền, hướng dẫn pháp luật, kỹ năng và chính sách
             </p>
           </header>
