@@ -169,7 +169,70 @@ export default function Header({ onToggleSidebar }) {
         <div className="admin-electric-frame">
           <div className="admin-electric-inner">
             <span className="admin-electric-sheen" aria-hidden="true" />
-            <span className="admin-electric-icon">{pageMeta.icon}</span>
+            <span className="admin-cyber-emblem" aria-hidden="true">
+              <span className="admin-cyber-ring" />
+              <svg viewBox="0 0 84 48" className="admin-cyber-svg" fill="none">
+                <defs>
+                  <linearGradient id="cyBar1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00f2fe" />
+                    <stop offset="100%" stopColor="#2563eb" />
+                  </linearGradient>
+                  <linearGradient id="cyBar2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f472b6" />
+                    <stop offset="100%" stopColor="#9333ea" />
+                  </linearGradient>
+                  <linearGradient id="cyBar3" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#34d399" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                  <linearGradient id="cyBar4" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fde047" />
+                    <stop offset="100%" stopColor="#f97316" />
+                  </linearGradient>
+                  <linearGradient id="cyWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#00f2fe" />
+                    <stop offset="35%" stopColor="#c084fc" />
+                    <stop offset="70%" stopColor="#f472b6" />
+                    <stop offset="100%" stopColor="#fde047" />
+                  </linearGradient>
+                  <filter id="cyGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="1.6" result="b" />
+                    <feMerge>
+                      <feMergeNode in="b" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Cyber HUD subtle grid */}
+                <line x1="6" y1="39" x2="78" y2="39" stroke="rgba(125,211,252,0.28)" strokeWidth="1" />
+                <line x1="6" y1="26" x2="78" y2="26" stroke="rgba(125,211,252,0.12)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="6" y1="14" x2="78" y2="14" stroke="rgba(125,211,252,0.12)" strokeWidth="1" strokeDasharray="3 3" />
+
+                {/* 4 Live Animated Neon Equalizer / Analytics Bars */}
+                <rect x="12" y="18" width="11" height="21" rx="3.5" fill="url(#cyBar1)" className="cy-bar cy-bar--1" filter="url(#cyGlow)" />
+                <rect x="28" y="11" width="11" height="28" rx="3.5" fill="url(#cyBar2)" className="cy-bar cy-bar--2" filter="url(#cyGlow)" />
+                <rect x="44" y="15" width="11" height="24" rx="3.5" fill="url(#cyBar3)" className="cy-bar cy-bar--3" filter="url(#cyGlow)" />
+                <rect x="60" y="8" width="11" height="31" rx="3.5" fill="url(#cyBar4)" className="cy-bar cy-bar--4" filter="url(#cyGlow)" />
+
+                {/* Live Electric Pulse Wave shooting across the bars */}
+                <path
+                  d="M6 28 L18 19 L33 13 L49 18 L66 9 L78 14"
+                  stroke="url(#cyWave)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="cy-electric-wave"
+                  filter="url(#cyGlow)"
+                />
+
+                {/* Blinking Energy Nodes */}
+                <circle cx="18" cy="19" r="2.6" fill="#00f2fe" className="cy-node cy-node--1" />
+                <circle cx="33" cy="13" r="2.6" fill="#f472b6" className="cy-node cy-node--2" />
+                <circle cx="49" cy="18" r="2.6" fill="#34d399" className="cy-node cy-node--3" />
+                <circle cx="66" cy="9" r="3" fill="#fde047" className="cy-node cy-node--4" />
+              </svg>
+            </span>
             <h2 className="admin-electric-title">{pageMeta.title}</h2>
             <span className="admin-led-cluster" aria-hidden="true">
               <i className="admin-led admin-led--1" />

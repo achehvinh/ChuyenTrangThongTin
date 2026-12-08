@@ -87,8 +87,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  padding: 8px 18px 8px 12px;
+  gap: 15px;
+  padding: 7px 22px 7px 11px;
   border-radius: 13.5px;
   overflow: hidden;
 }
@@ -98,12 +98,12 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 70px;
+  width: 90px;
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(103, 232, 249, 0.26) 45%,
-    rgba(244, 114, 182, 0.24) 55%,
+    rgba(103, 232, 249, 0.28) 45%,
+    rgba(244, 114, 182, 0.26) 55%,
     transparent 100%
   );
   transform: skewX(-22deg);
@@ -111,26 +111,94 @@
   pointer-events: none;
 }
 
-.admin-electric-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(125, 211, 252, 0.35);
+/* ── 2X WIDER & BIGGER CYBER HOLOGRAM ANALYTICS EMBLEM ── */
+.admin-cyber-emblem {
+  position: relative;
+  width: 82px;
+  height: 48px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(0, 242, 254, 0.22), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.24), transparent 60%),
+    linear-gradient(145deg, rgba(8, 20, 48, 0.95), rgba(20, 16, 56, 0.95));
+  border: 1.4px solid rgba(103, 232, 249, 0.45);
   display: grid;
   place-items: center;
-  font-size: 16.5px;
   flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 14px rgba(56, 189, 248, 0.25),
+    0 0 18px -2px rgba(0, 242, 254, 0.5),
+    0 0 22px -4px rgba(168, 85, 247, 0.45);
   animation: admIconFlash 1.8s ease-in-out infinite alternate;
+}
+
+/* Rotating inner hologram energy scanline */
+.admin-cyber-ring {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(0, 242, 254, 0.28) 55deg,
+    transparent 110deg,
+    rgba(236, 72, 153, 0.26) 220deg,
+    transparent 280deg
+  );
+  animation: admElectricSpin 4s linear infinite;
+  pointer-events: none;
+}
+
+.admin-cyber-svg {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 44px;
+  overflow: visible;
+}
+
+/* Live animated equalizer bars */
+.cy-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cyBarPulse 1.6s ease-in-out infinite alternate;
+}
+.cy-bar--1 { animation-delay: 0s; animation-duration: 1.4s; }
+.cy-bar--2 { animation-delay: 0.28s; animation-duration: 1.75s; }
+.cy-bar--3 { animation-delay: 0.56s; animation-duration: 1.5s; }
+.cy-bar--4 { animation-delay: 0.84s; animation-duration: 1.85s; }
+
+/* Running electric pulse line across bars */
+.cy-electric-wave {
+  stroke-dasharray: 28 18;
+  animation: cyWaveFlow 1.5s linear infinite;
+}
+
+/* Twinkling energy nodes */
+.cy-node {
+  animation: admLedTwinkle 1s ease-in-out infinite alternate;
+}
+.cy-node--1 { animation-delay: 0s; }
+.cy-node--2 { animation-delay: 0.25s; }
+.cy-node--3 { animation-delay: 0.5s; }
+.cy-node--4 { animation-delay: 0.75s; }
+
+@keyframes cyBarPulse {
+  0%   { transform: scaleY(0.58); opacity: 0.82; }
+  100% { transform: scaleY(1.06); opacity: 1; }
+}
+
+@keyframes cyWaveFlow {
+  0%   { stroke-dashoffset: 46; }
+  100% { stroke-dashoffset: 0; }
 }
 
 /* Multi-color flowing & blinking neon title */
 .admin-electric-title {
   margin: 0;
-  font-size: clamp(14.5px, 1.3vw, 18px);
+  font-size: clamp(16px, 1.5vw, 20.5px);
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.065em;
   text-transform: uppercase;
   white-space: nowrap;
   background: linear-gradient(
