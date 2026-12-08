@@ -1,11 +1,24 @@
 const { OpenAI } = require('openai');
 
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+let openaiClient = null;
+
+function getOpenAIClient() {
+    const apiKey = (process.env.OPENAI_API_KEY || '').trim();
+    if (!apiKey) {
+        return null;
+    }
+    if (!openaiClient) {
+        openaiClient = new OpenAI({ apiKey });
+    }
+    return openaiClient;
+}
 
 exports.getAIResponse = async (userMessage) => {
     try {
+        const openai = getOpenAIClient();
+        if (!openai) {
+            throw new Error("Chưa cấu hình OPENAI_API_KEY trên máy chủ");
+        }
         const completion = await openai.chat.completions.create({
             messages: [{ role: "user", content: userMessage }],
             model: "gpt-4o", // Hoặc gpt-3.5-turbo
