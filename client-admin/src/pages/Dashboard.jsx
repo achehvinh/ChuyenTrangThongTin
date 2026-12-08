@@ -68,7 +68,6 @@ export default function Dashboard() {
   }
 
   const navigate = useNavigate();
-  const [now, setNow] = useState(() => new Date().toLocaleString("vi-VN"));
   const [timeRange, setTimeRange] = useState("7d");
   const [activeSeries, setActiveSeries] = useState("all");
   const [donutTab, setDonutTab] = useState("bhyt");
@@ -140,10 +139,6 @@ export default function Dashboard() {
   ]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date().toLocaleString("vi-VN"));
-    }, 1000);
-
     const fetchStats = async () => {
       try {
         const token = localStorage.getItem("admin_token");
@@ -253,7 +248,6 @@ export default function Dashboard() {
     };
 
     fetchStats();
-    return () => clearInterval(timer);
   }, []);
 
   // Derived coverage rate
@@ -299,27 +293,6 @@ export default function Dashboard() {
       : noticeStats;
 
   const activeDonutTotal = activeDonutData.reduce((s, i) => s + i.count, 0);
-
-  const handleExportCSV = () => {
-    const rows = [
-      ["Chi tieu", "Gia tri", "Thoi diem xuat"],
-      ["Tong cong dan", citizensCount, now],
-      ["The BHYT da cap", insurancesCount, now],
-      ["Ty le bao phu BHYT (%)", `${bhytCoveragePct}%`, now],
-      ["Can bo he thong", staffCount, now],
-      ["Thong bao chinh thuc", noticesCount, now],
-      ["Bai viet tuyen truyen", postsCount, now],
-      ["Lich hop thon", meetingsCount, now],
-    ];
-    const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `bao-cao-dieu-hanh-dak-pxi-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   const toggleTask = (id) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
@@ -384,81 +357,7 @@ export default function Dashboard() {
 
   return (
     <div className="dash-container">
-      {/* ── 1. ROYAL-INDIGO COMMAND HERO BANNER (SYNCED WITH CLIENT-USER HOMEHERO) ── */}
-      <section className="dash-hero">
-        <div className="dash-hero-particles" aria-hidden="true">
-          <span className="dash-p dash-p--1" />
-          <span className="dash-p dash-p--2" />
-          <span className="dash-p dash-p--3" />
-          <span className="dash-p dash-p--4" />
-        </div>
-
-        <div className="dash-hero-main">
-          <div className="dash-hero-eyebrow">
-            <span className="dash-live-pulse" />
-            <span>TRUNG TÂM ĐIỀU HÀNH CHUYỂN ĐỔI SỐ • {now}</span>
-          </div>
-          <h1 className="dash-hero-title">
-            Bức tranh Toàn cảnh Xã Đăk Pxi
-          </h1>
-          <p className="dash-hero-sub">
-            Giám sát trực tuyến độ phủ Bảo hiểm Y tế, hoạt động tuyên truyền chính sách,
-            lịch sinh hoạt 10 thôn và hiệu suất phục vụ của Trợ lý AI Phòng Văn hóa - Xã hội.
-          </p>
-
-          <div className="dash-hero-actions">
-            <button
-              type="button"
-              className="dash-action-btn dash-action-btn--glow"
-              onClick={() => navigate("/thong-bao")}
-            >
-              <span>📢</span> Phát thông báo mới
-            </button>
-            <button
-              type="button"
-              className="dash-action-btn dash-action-btn--glass"
-              onClick={() => navigate("/bai-viet")}
-            >
-              <span>✍️</span> Soạn bài tuyên truyền
-            </button>
-            <button
-              type="button"
-              className="dash-action-btn dash-action-btn--glass"
-              onClick={() => navigate("/admin/knowledge")}
-            >
-              <span>🤖</span> Huấn luyện AI
-            </button>
-            <button
-              type="button"
-              className="dash-action-btn dash-action-btn--glass"
-              onClick={handleExportCSV}
-            >
-              <span>📥</span> Xuất báo cáo CSV
-            </button>
-          </div>
-        </div>
-
-        {/* Hero Right KPI Gauge Card */}
-        <div className="dash-hero-gauge-card">
-          <div className="dash-gauge-head">
-            <span>Chỉ tiêu An sinh Trọng điểm</span>
-            <strong>Năm 2026</strong>
-          </div>
-          <div className="dash-gauge-big">
-            <span>{bhytCoveragePct}%</span>
-            <small>Độ phủ BHYT toàn xã</small>
-          </div>
-          <div className="dash-gauge-bar">
-            <div className="dash-gauge-fill" style={{ width: `${bhytCoveragePct}%` }} />
-          </div>
-          <div className="dash-gauge-foot">
-            <span>{insurancesCount} thẻ hiệu lực</span>
-            <span>Mục tiêu: 95%</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. 6 INTERACTIVE KPI BENTO CARDS ── */}
+      {/* ── 1. 6 INTERACTIVE KPI BENTO CARDS ── */}
       <section className="dash-kpi-grid">
         {kpiCards.map((card, idx) => (
           <article
