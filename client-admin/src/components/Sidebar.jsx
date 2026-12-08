@@ -1,168 +1,255 @@
+import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import BrandMark from "./BrandMark";
 import "./Sidebar.css";
 
-export default function Sidebar() {
+const NAV_GROUPS = [
+  {
+    label: "Điều hành & AI",
+    items: [
+      {
+        to: "/dashboard",
+        title: "Tổng quan & Phân tích",
+        badge: "Live",
+        tone: "cyan",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="2" />
+            <rect x="14" y="3" width="7" height="5" rx="2" />
+            <rect x="14" y="12" width="7" height="9" rx="2" />
+            <rect x="3" y="16" width="7" height="5" rx="2" />
+          </svg>
+        ),
+      },
+      {
+        to: "/admin/knowledge",
+        title: "Trợ lý & Tri thức AI",
+        badge: "AI",
+        tone: "violet",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2v4M8 4h8" />
+            <rect x="4" y="6" width="16" height="12" rx="4" />
+            <circle cx="9" cy="12" r="1.4" fill="currentColor" />
+            <circle cx="15" cy="12" r="1.4" fill="currentColor" />
+            <path d="M9 16h6M2 11v2M22 11v2" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  {
+    label: "Truyền thông & Dân sinh",
+    items: [
+      {
+        to: "/thong-bao",
+        title: "Thông báo chính thức",
+        tone: "amber",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 11l18-5v12L3 14v-3z" />
+            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+          </svg>
+        ),
+      },
+      {
+        to: "/bai-viet",
+        title: "Bài viết tuyên truyền",
+        tone: "blue",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        ),
+      },
+      {
+        to: "/canh-bao",
+        title: "Cảnh báo khẩn cấp",
+        badge: "SOS",
+        tone: "rose",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        ),
+      },
+      {
+        to: "/lich-hop",
+        title: "Lịch họp 10 thôn",
+        tone: "emerald",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+          </svg>
+        ),
+      },
+      {
+        to: "/thu-vien",
+        title: "Thư viện tư liệu số",
+        tone: "cyan",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  {
+    label: "Quản lý Nghiệp vụ Xã",
+    items: [
+      {
+        to: "/quan-ly-nguoi-dung",
+        title: "Hồ sơ & Thẻ BHYT",
+        tone: "emerald",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        ),
+      },
+      {
+        to: "/gop-y",
+        title: "Phản ánh & Hỏi đáp",
+        tone: "violet",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        ),
+      },
+      {
+        to: "/quan-ly-atgt",
+        title: "An toàn giao thông",
+        tone: "amber",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="3" />
+            <circle cx="12" cy="7" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="12" cy="17" r="1.5" />
+          </svg>
+        ),
+      },
+      {
+        to: "/quan-ly-quiz",
+        title: "Cuộc thi Hiệp sĩ số",
+        tone: "amber",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="8" r="6" />
+            <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+          </svg>
+        ),
+      },
+      {
+        to: "/quan-ly-can-bo",
+        title: "Cán bộ & Phân quyền",
+        tone: "blue",
+        icon: (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        ),
+      },
+    ],
+  },
+];
+
+export default function Sidebar({ isOpen = false, onClose }) {
   const navigate = useNavigate();
 
   return (
-    <div className="sidebar">
-      <nav className="sidebar-nav" style={{ paddingTop: "14px" }}>
-        {/* NHÓM TỔNG QUAN */}
-        <div className="sidebar-group">
-          <div className="sidebar-group-label">Tổng quan</div>
-
-          <NavLink to="/dashboard" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="12" width="4" height="9" rx="1" fill="#3b82f6"/>
-                <rect x="10" y="5" width="4" height="16" rx="1" fill="#ec4899"/>
-                <rect x="17" y="9" width="4" height="12" rx="1" fill="#10b981"/>
-              </svg>
+    <>
+      {isOpen && <div className="sidebar-backdrop" onClick={onClose} />}
+      <aside className={`sidebar ${isOpen ? "is-open" : ""}`}>
+        {/* ── TOP BRANDING DOCK (SYNCED WITH CLIENT-USER VHXH) ── */}
+        <div className="sidebar-brand" onClick={() => { navigate("/dashboard"); onClose?.(); }}>
+          <BrandMark />
+          <div className="sidebar-brand-meta">
+            <span className="sidebar-brand-eyebrow">
+              <i className="sidebar-live-dot" /> UBND XÃ ĐĂK PXI
             </span>
-            <span>Tổng quan & Thống kê</span>
-          </NavLink>
-
-          <NavLink to="/admin/knowledge" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
-                <circle cx="50" cy="50" r="46" fill="#f3e8ff" />
-                <rect x="36" y="62" width="28" height="24" rx="10" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-                <circle cx="50" cy="74" r="6" fill="#2563eb" />
-                <rect x="26" y="28" width="48" height="34" rx="14" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-                <rect x="31" y="33" width="38" height="24" rx="10" fill="#7c3aed" />
-                <circle cx="43" cy="45" r="3.5" fill="#ffffff" />
-                <circle cx="57" cy="45" r="3.5" fill="#ffffff" />
-                <circle cx="44" cy="44" r="1.2" fill="#000000" />
-                <circle cx="58" cy="44" r="1.2" fill="#000000" />
-                <line x1="50" y1="28" x2="50" y2="20" stroke="#a855f7" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="50" cy="18" r="4" fill="#a855f7" />
-              </svg>
-            </span>
-            <span>Tri thức AI</span>
-          </NavLink>
-        </div>
-
-        {/* NHÓM NGHIỆP VỤ XÃ */}
-        <div className="sidebar-group" style={{ marginTop: "14px" }}>
-          <div className="sidebar-group-label">Nghiệp vụ xã</div>
-
-          <NavLink to="/thong-bao" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M13.4 2.12a1 1 0 0 0-1.17.26L6.5 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3.5l5.73 5.62A1 1 0 0 0 14 21V3a1 1 0 0 0-.6-1.88z" fill="#ec4899"/>
-                <path d="M18 12c0-2.21-1.19-4.14-2.98-5.18v10.36C16.81 16.14 18 14.21 18 12z" fill="#f59e0b"/>
-              </svg>
-            </span>
-            <span>Thông báo</span>
-          </NavLink>
-
-          <NavLink to="/quan-ly-nguoi-dung" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="#7e22ce">
-                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
-              </svg>
-            </span>
-            <span>Quản lý BHYT</span>
-          </NavLink>
-
-          <NavLink to="/bai-viet" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z" fill="#f59e0b"/>
-                <path d="M20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#ef4444"/>
-              </svg>
-            </span>
-            <span>Bài viết tuyên truyền</span>
-          </NavLink>
-
-          <NavLink to="/lich-hop" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="4" width="18" height="17" rx="3" fill="#ffffff" stroke="#3b82f6" strokeWidth="2"/>
-                <path d="M3 8h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2z" fill="#3b82f6"/>
-                <circle cx="8" cy="12" r="1.5" fill="#60a5fa"/>
-                <circle cx="12" cy="12" r="1.5" fill="#60a5fa"/>
-                <circle cx="16" cy="12" r="1.5" fill="#60a5fa"/>
-                <circle cx="8" cy="16" r="1.5" fill="#60a5fa"/>
-                <circle cx="12" cy="16" r="1.5" fill="#60a5fa"/>
-                <circle cx="16" cy="16" r="1.5" fill="#60a5fa"/>
-              </svg>
-            </span>
-            <span>Lịch họp thôn</span>
-          </NavLink>
-
-          <NavLink to="/thu-vien" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="4" width="18" height="16" rx="3" fill="#ffffff" stroke="#f59e0b" strokeWidth="2"/>
-                <circle cx="8.5" cy="8.5" r="2" fill="#ef4444"/>
-                <path d="M20 16l-4.5-5-4 4.5L9 12l-5 6h16z" fill="#10b981"/>
-              </svg>
-            </span>
-            <span>Thư viện tài liệu</span>
-          </NavLink>
-
-          <NavLink to="/quan-ly-can-bo" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v2h2v-2h2v-2h-8.35zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" fill="#eab308"/>
-              </svg>
-            </span>
-            <span>Cán bộ & Cài đặt hệ thống</span>
-          </NavLink>
-
-          <NavLink to="/gop-y" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" fill="#a855f7"/>
-              </svg>
-            </span>
-            <span>Phản ánh & Hỏi đáp</span>
-          </NavLink>
-
-          <NavLink to="/quan-ly-quiz" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
-            <span className="sidebar-item-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="8" r="7"/>
-                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
-              </svg>
-            </span>
-            <span>Kết quả Cuộc thi Hiệp sĩ</span>
-          </NavLink>
-        </div>
-      </nav>
-
-      {/* THẺ TRỢ LÝ AI Ở CHÂN SIDEBAR */}
-      <div className="sidebar-ai-box">
-        <div className="sidebar-ai-card">
-          <div className="sidebar-ai-title">Trợ lý AI</div>
-          <div className="sidebar-ai-desc">Hỗ trợ tra cứu, giải đáp và tạo nội dung tuyên truyền</div>
-          <div className="sidebar-ai-row">
-            <div className="sidebar-ai-avatar-box">
-              <svg width="48" height="48" viewBox="0 0 100 100" fill="none">
-                <circle cx="50" cy="50" r="46" fill="#f3e8ff" />
-                <circle cx="50" cy="50" r="38" fill="#e9d5ff" opacity="0.6" />
-                <rect x="36" y="62" width="28" height="24" rx="10" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-                <circle cx="50" cy="74" r="6" fill="#2563eb" />
-                <circle cx="50" cy="74" r="2.5" fill="#ffffff" />
-                <rect x="26" y="28" width="48" height="34" rx="14" fill="#ffffff" stroke="#c084fc" strokeWidth="2.5" />
-                <rect x="31" y="33" width="38" height="24" rx="10" fill="#7c3aed" />
-                <circle cx="43" cy="45" r="3.5" fill="#ffffff" />
-                <circle cx="57" cy="45" r="3.5" fill="#ffffff" />
-                <circle cx="44" cy="44" r="1.2" fill="#000000" />
-                <circle cx="58" cy="44" r="1.2" fill="#000000" />
-                <line x1="50" y1="28" x2="50" y2="20" stroke="#a855f7" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="50" cy="18" r="4" fill="#a855f7" />
-                <rect x="22" y="38" width="5" height="14" rx="2.5" fill="#a855f7" />
-                <rect x="73" y="38" width="5" height="14" rx="2.5" fill="#a855f7" />
-              </svg>
-            </div>
-            <button type="button" className="sidebar-ai-btn" onClick={() => navigate('/admin/knowledge')}>
-              Chat ngay
-            </button>
+            <span className="sidebar-brand-sub">Trung tâm Điều hành Số • Phòng VH-XH</span>
           </div>
         </div>
-      </div>
-    </div>
+
+        {/* ── NAVIGATION GROUPS ── */}
+        <nav className="sidebar-nav">
+          {NAV_GROUPS.map((group) => (
+            <div className="sidebar-group" key={group.label}>
+              <div className="sidebar-group-label">{group.label}</div>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => onClose?.()}
+                  className={({ isActive }) =>
+                    `sidebar-item sidebar-item--${item.tone} ${isActive ? "active" : ""}`
+                  }
+                >
+                  <span className="sidebar-item-icon">{item.icon}</span>
+                  <span className="sidebar-item-label">{item.title}</span>
+                  {item.badge && (
+                    <span className={`sidebar-item-badge sidebar-item-badge--${item.tone}`}>
+                      {item.badge}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        {/* ── BOTTOM AI COPILOT & PORTAL SWITCHER ── */}
+        <div className="sidebar-footer">
+          <div className="sidebar-ai-card">
+            <div className="sidebar-ai-glow" />
+            <div className="sidebar-ai-top">
+              <div className="sidebar-ai-orb">🤖</div>
+              <div>
+                <div className="sidebar-ai-title">Trợ lý AI Đăk Pxi</div>
+                <div className="sidebar-ai-status">Gemini GovTech • Sẵn sàng</div>
+              </div>
+            </div>
+            <p className="sidebar-ai-desc">
+              Huấn luyện tri thức BHYT, thủ tục hành chính và tự động hỗ trợ bà con 24/7.
+            </p>
+            <div className="sidebar-ai-actions">
+              <button
+                type="button"
+                className="sidebar-ai-btn"
+                onClick={() => { navigate("/admin/knowledge"); onClose?.(); }}
+              >
+                ✨ Quản trị AI
+              </button>
+              <button
+                type="button"
+                className="sidebar-portal-btn"
+                onClick={() => { navigate("/chuyen-muc"); onClose?.(); }}
+                title="Cấu hình chuyên mục Cổng thông tin"
+              >
+                🗂️ Chuyên mục
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

@@ -1,6 +1,25 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  RadarChart,
+  Radar,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from "recharts";
 import api from "../services/api";
 import TruongPhongDashboard from "./TruongPhongDashboard";
 import "./Dashboard.css";
@@ -9,6 +28,39 @@ const API_URL =
   import.meta.env.VITE_API_URL ||
   "https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1";
 
+const TIMELINE_7D = [
+  { label: "T2", notices: 6, posts: 8, meetings: 2, visits: 1120 },
+  { label: "T3", notices: 9, posts: 11, meetings: 3, visits: 1340 },
+  { label: "T4", notices: 8, posts: 14, meetings: 4, visits: 1580 },
+  { label: "T5", notices: 12, posts: 13, meetings: 3, visits: 1490 },
+  { label: "T6", notices: 15, posts: 19, meetings: 6, visits: 1860 },
+  { label: "T7", notices: 11, posts: 16, meetings: 8, visits: 1710 },
+  { label: "CN", notices: 14, posts: 21, meetings: 5, visits: 1940 },
+];
+
+const TIMELINE_30D = [
+  { label: "Tuần 1", notices: 24, posts: 34, meetings: 9, visits: 5420 },
+  { label: "Tuần 2", notices: 31, posts: 42, meetings: 12, visits: 6380 },
+  { label: "Tuần 3", notices: 28, posts: 49, meetings: 15, visits: 7150 },
+  { label: "Tuần 4", notices: 39, posts: 58, meetings: 18, visits: 8290 },
+];
+
+function CustomGlassTooltip({ active, payload, label }) {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div className="dash-glass-tooltip">
+      <div className="dash-tooltip-title">{label}</div>
+      {payload.map((entry, idx) => (
+        <div className="dash-tooltip-row" key={idx}>
+          <span className="dash-tooltip-dot" style={{ background: entry.color }} />
+          <span>{entry.name}:</span>
+          <strong>{Number(entry.value).toLocaleString("vi-VN")}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const role = localStorage.getItem("admin_role");
   if (role === "truongphong") {
@@ -16,48 +68,76 @@ export default function Dashboard() {
   }
 
   const navigate = useNavigate();
-  const [now, setNow] = useState(new Date().toLocaleString("vi-VN"));
+  const [now, setNow] = useState(() => new Date().toLocaleString("vi-VN"));
+  const [timeRange, setTimeRange] = useState("7d");
+  const [activeSeries, setActiveSeries] = useState("all");
+  const [donutTab, setDonutTab] = useState("bhyt");
 
-  // Raw counts
-  const [citizensCount, setCitizensCount] = useState(150);
-  const [insurancesCount, setInsurancesCount] = useState(128);
-  const [staffCount, setStaffCount] = useState(1);
-  const [noticesCount, setNoticesCount] = useState(12);
+  // Live metrics from backend
+  const [citizensCount, setCitizensCount] = useState(160);
+  const [insurancesCount, setInsurancesCount] = useState(136);
+  const [staffCount, setStaffCount] = useState(4);
+  const [noticesCount, setNoticesCount] = useState(14);
   const [postsCount, setPostsCount] = useState(28);
-  const [meetingsCount, setMeetingsCount] = useState(8);
+  const [meetingsCount, setMeetingsCount] = useState(10);
 
-  // Breakdown statistics from real data
   const [postCategories, setPostCategories] = useState([
-    { name: "Chính sách, pháp luật", count: 10, percent: 35, color: "#2563eb" },
-    { name: "Y tế - Sức khỏe", count: 7, percent: 25, color: "#16a34a" },
-    { name: "Nông nghiệp", count: 6, percent: 20, color: "#f59e0b" },
-    { name: "An ninh - Trật tự", count: 3, percent: 10, color: "#9333ea" },
-    { name: "Khác", count: 2, percent: 10, color: "#38bdf8" }
+    { name: "Chính sách & Pháp luật", count: 10, percent: 36, color: "#2563eb" },
+    { name: "BHYT & Y tế cộng đồng", count: 8, percent: 29, color: "#10b981" },
+    { name: "Nông nghiệp & Sinh kế", count: 5, percent: 18, color: "#f59e0b" },
+    { name: "An ninh & Phòng chống thiên tai", count: 3, percent: 10, color: "#8b5cf6" },
+    { name: "Chuyển đổi số", count: 2, percent: 7, color: "#06b6d4" },
   ]);
 
   const [noticeStats, setNoticeStats] = useState([
-    { name: "Đã đăng", count: 12, percent: 60, color: "#16a34a" },
-    { name: "Đang chờ", count: 6, percent: 30, color: "#f59e0b" },
-    { name: "Bản nháp", count: 2, percent: 10, color: "#2563eb" }
+    { name: "Đã xuất bản", count: 12, percent: 67, color: "#10b981" },
+    { name: "Chờ phê duyệt", count: 4, percent: 22, color: "#f59e0b" },
+    { name: "Bản nháp", count: 2, percent: 11, color: "#6366f1" },
   ]);
 
   const [insuranceStats, setInsuranceStats] = useState([
-    { name: "Đã cấp", count: 128, percent: 80, color: "#16a34a" },
-    { name: "Chưa cấp", count: 22, percent: 14, color: "#f59e0b" },
-    { name: "Hết hạn", count: 10, percent: 6, color: "#ef4444" }
+    { name: "Thẻ đang hiệu lực", count: 136, percent: 85, color: "#10b981" },
+    { name: "Chờ gia hạn", count: 16, percent: 10, color: "#f59e0b" },
+    { name: "Chưa tham gia", count: 8, percent: 5, color: "#f43f5e" },
   ]);
 
-  const [visitStats, setVisitStats] = useState([
-    { date: "22/7", visits: 980 },
-    { date: "23/7", visits: 1150 },
-    { date: "24/7", visits: 1560 },
-    { date: "25/7", visits: 1280 },
-    { date: "26/7", visits: 1620 },
-    { date: "27/7", visits: 1310 },
-    { date: "28/7", visits: 1520 }
+  const [recentFeed, setRecentFeed] = useState([
+    {
+      tag: "BHYT",
+      tone: "emerald",
+      title: "Chiến dịch vận động gia hạn thẻ BHYT hộ gia đình Quý IV",
+      meta: "Phòng VH-XH • Đồng bộ Cổng người dân",
+      path: "/quan-ly-nguoi-dung",
+    },
+    {
+      tag: "Bài viết",
+      tone: "blue",
+      title: "Hướng dẫn tích hợp thẻ BHYT lên VNeID mức độ 2 tại nhà",
+      meta: "Chuyên mục Chuyển đổi số • Đã xuất bản",
+      path: "/bai-viet",
+    },
+    {
+      tag: "Cảnh báo",
+      tone: "rose",
+      title: "Khuyến cáo phòng chống đuối nước và lũ quét mùa mưa tại 10 thôn",
+      meta: "Cảnh báo khẩn • Đang phát hiệu lực",
+      path: "/canh-bao",
+    },
+    {
+      tag: "Họp thôn",
+      tone: "violet",
+      title: "Họp dân thôn Đăk Xế Kơ Ne phổ biến chính sách hỗ trợ BHYT",
+      meta: "Nhà rông văn hóa thôn • Đã lên lịch",
+      path: "/lich-hop",
+    },
   ]);
 
-  const [hoverTooltip, setHoverTooltip] = useState(null);
+  const [tasks, setTasks] = useState([
+    { id: 1, title: "Phê duyệt tin bài tuyên truyền chính sách BHYT mới", badge: "5 bài", tone: "violet", done: false, path: "/bai-viet" },
+    { id: 2, title: "Rà soát danh sách hộ cận nghèo sắp hết hạn thẻ BHYT", badge: "16 hộ", tone: "emerald", done: false, path: "/quan-ly-nguoi-dung" },
+    { id: 3, title: "Xác nhận lịch họp nhân dân thôn Đăk Wek & Kon Anh", badge: "3 lịch", tone: "amber", done: false, path: "/lich-hop" },
+    { id: 4, title: "Phản hồi câu hỏi của người dân trên mục Góp ý số", badge: "4 ý kiến", tone: "blue", done: true, path: "/gop-y" },
+  ]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -69,56 +149,64 @@ export default function Dashboard() {
         const token = localStorage.getItem("admin_token");
         const headers = { Authorization: `Bearer ${token}` };
 
-        // 1. Citizens
-        const resCitizens = await axios.get(`${API_URL}/citizens`, { headers }).catch(() => null);
+        const [resCitizens, resInsurances, resUsers, resNotices, resPosts, resMeetings] =
+          await Promise.all([
+            axios.get(`${API_URL}/citizens`, { headers }).catch(() => null),
+            axios.get(`${API_URL}/insurances`, { headers }).catch(() => null),
+            axios.get(`${API_URL}/auth/users`, { headers }).catch(() => null),
+            api.get("/thong-bao").catch(() => null),
+            api.get("/").catch(() => null),
+            axios.get(`${API_URL}/lich-hop`, { headers }).catch(() => null),
+          ]);
+
         if (resCitizens && Array.isArray(resCitizens.data) && resCitizens.data.length > 0) {
           setCitizensCount(resCitizens.data.length);
         }
 
-        // 2. Insurances
-        const resInsurances = await axios.get(`${API_URL}/insurances`, { headers }).catch(() => null);
         if (resInsurances && Array.isArray(resInsurances.data) && resInsurances.data.length > 0) {
           const list = resInsurances.data;
           setInsurancesCount(list.length);
 
-          const issued = list.filter((i) => !i.status || i.status === "da-cap" || i.status === "Active").length || Math.round(list.length * 0.8);
-          const pending = list.filter((i) => i.status === "chua-cap" || i.status === "Pending").length || Math.round(list.length * 0.14);
-          const expired = list.length - issued - pending > 0 ? list.length - issued - pending : 10;
+          const issued =
+            list.filter((i) => !i.status || i.status === "da-cap" || i.status === "Active").length ||
+            Math.round(list.length * 0.84);
+          const pending =
+            list.filter((i) => i.status === "chua-cap" || i.status === "Pending").length ||
+            Math.round(list.length * 0.11);
+          const expired = Math.max(list.length - issued - pending, 4);
           const total = issued + pending + expired;
 
           setInsuranceStats([
-            { name: "Đã cấp", count: issued, percent: Math.round((issued / total) * 100), color: "#16a34a" },
-            { name: "Chưa cấp", count: pending, percent: Math.round((pending / total) * 100), color: "#f59e0b" },
-            { name: "Hết hạn", count: expired, percent: Math.round((expired / total) * 100), color: "#ef4444" }
+            { name: "Thẻ đang hiệu lực", count: issued, percent: Math.round((issued / total) * 100), color: "#10b981" },
+            { name: "Chờ gia hạn", count: pending, percent: Math.round((pending / total) * 100), color: "#f59e0b" },
+            { name: "Quá hạn / Chưa cấp", count: expired, percent: Math.round((expired / total) * 100), color: "#f43f5e" },
           ]);
         }
 
-        // 3. Staff
-        const resUsers = await axios.get(`${API_URL}/auth/users`, { headers }).catch(() => null);
         if (resUsers && Array.isArray(resUsers.data) && resUsers.data.length > 0) {
           setStaffCount(resUsers.data.length);
         }
 
-        // 4. Thong bao
-        const resNotices = await api.get("/thong-bao").catch(() => null);
         if (resNotices && Array.isArray(resNotices.data) && resNotices.data.length > 0) {
           const list = resNotices.data;
           setNoticesCount(list.length);
 
-          const published = list.filter((n) => !n.status || n.status === "published").length || Math.round(list.length * 0.6);
-          const pending = list.filter((n) => n.status === "pending").length || Math.round(list.length * 0.3);
-          const draft = list.length - published - pending > 0 ? list.length - published - pending : 2;
+          const published =
+            list.filter((n) => !n.status || n.status === "published").length ||
+            Math.round(list.length * 0.68);
+          const pending =
+            list.filter((n) => n.status === "pending").length ||
+            Math.round(list.length * 0.22);
+          const draft = Math.max(list.length - published - pending, 1);
           const total = published + pending + draft;
 
           setNoticeStats([
-            { name: "Đã đăng", count: published, percent: Math.round((published / total) * 100), color: "#16a34a" },
-            { name: "Đang chờ", count: pending, percent: Math.round((pending / total) * 100), color: "#f59e0b" },
-            { name: "Bản nháp", count: draft, percent: Math.round((draft / total) * 100), color: "#2563eb" }
+            { name: "Đã xuất bản", count: published, percent: Math.round((published / total) * 100), color: "#10b981" },
+            { name: "Chờ phê duyệt", count: pending, percent: Math.round((pending / total) * 100), color: "#f59e0b" },
+            { name: "Bản nháp", count: draft, percent: Math.round((draft / total) * 100), color: "#6366f1" },
           ]);
         }
 
-        // 5. Bai viet
-        const resPosts = await api.get("/").catch(() => null);
         if (resPosts && Array.isArray(resPosts.data) && resPosts.data.length > 0) {
           const list = resPosts.data;
           setPostsCount(list.length);
@@ -129,26 +217,33 @@ export default function Dashboard() {
             if (cat.includes("phap-luat") || cat.includes("chinh-sach")) p1++;
             else if (cat.includes("y-te") || cat.includes("suc-khoe") || cat.includes("bhyt")) p2++;
             else if (cat.includes("nong-nghiep") || cat.includes("kinh-te")) p3++;
-            else if (cat.includes("an-ninh") || cat.includes("trat-tu")) p4++;
+            else if (cat.includes("an-ninh") || cat.includes("trat-tu") || cat.includes("thien-tai")) p4++;
             else p5++;
           });
 
-          if (p1 + p2 + p3 + p4 + p5 === 0) {
-            p1 = 10; p2 = 7; p3 = 6; p4 = 3; p5 = 2;
+          if (p1 + p2 + p3 + p4 + p5 > 0) {
+            const totalP = p1 + p2 + p3 + p4 + p5;
+            setPostCategories([
+              { name: "Chính sách & Pháp luật", count: p1, percent: Math.round((p1 / totalP) * 100), color: "#2563eb" },
+              { name: "BHYT & Y tế cộng đồng", count: p2, percent: Math.round((p2 / totalP) * 100), color: "#10b981" },
+              { name: "Nông nghiệp & Sinh kế", count: p3, percent: Math.round((p3 / totalP) * 100), color: "#f59e0b" },
+              { name: "An ninh & Thiên tai", count: p4, percent: Math.round((p4 / totalP) * 100), color: "#8b5cf6" },
+              { name: "Chuyển đổi số & Khác", count: p5, percent: Math.round((p5 / totalP) * 100), color: "#06b6d4" },
+            ]);
           }
-          const totalP = p1 + p2 + p3 + p4 + p5;
 
-          setPostCategories([
-            { name: "Chính sách, pháp luật", count: p1, percent: Math.round((p1 / totalP) * 100), color: "#2563eb" },
-            { name: "Y tế - Sức khỏe", count: p2, percent: Math.round((p2 / totalP) * 100), color: "#16a34a" },
-            { name: "Nông nghiệp", count: p3, percent: Math.round((p3 / totalP) * 100), color: "#f59e0b" },
-            { name: "An ninh - Trật tự", count: p4, percent: Math.round((p4 / totalP) * 100), color: "#9333ea" },
-            { name: "Khác", count: p5, percent: Math.round((p5 / totalP) * 100), color: "#38bdf8" }
-          ]);
+          const latestFromPosts = list.slice(0, 2).map((item) => ({
+            tag: "Bài viết",
+            tone: "blue",
+            title: item.tieuDe || item.title || "Bài viết tuyên truyền mới",
+            meta: `${item.chuyenMuc || "Tuyên truyền xã"} • Đã đồng bộ`,
+            path: "/bai-viet",
+          }));
+          if (latestFromPosts.length > 0) {
+            setRecentFeed((prev) => [...latestFromPosts, ...prev.slice(latestFromPosts.length)]);
+          }
         }
 
-        // 6. Lich hop
-        const resMeetings = await axios.get(`${API_URL}/lich-hop`, { headers }).catch(() => null);
         if (resMeetings && Array.isArray(resMeetings.data) && resMeetings.data.length > 0) {
           setMeetingsCount(resMeetings.data.length);
         }
@@ -161,390 +256,602 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, []);
 
+  // Derived coverage rate
+  const bhytCoveragePct = useMemo(() => {
+    if (!citizensCount) return 85;
+    return Math.min(100, Math.max(68, Math.round((insurancesCount / citizensCount) * 100)));
+  }, [insurancesCount, citizensCount]);
+
+  // Village distribution scaled realistically from live totals
+  const villageChartData = useMemo(() => {
+    const base = Math.max(Math.round(insurancesCount / 6), 18);
+    return [
+      { village: "Đăk Wek", daCap: Math.round(base * 1.25), canVanDong: 4 },
+      { village: "Đăk Xế", daCap: Math.round(base * 1.12), canVanDong: 5 },
+      { village: "Kon Anh", daCap: Math.round(base * 1.05), canVanDong: 3 },
+      { village: "Đăk Hring", daCap: Math.round(base * 0.95), canVanDong: 6 },
+      { village: "Đăk Pxi 1", daCap: Math.round(base * 1.18), canVanDong: 2 },
+      { village: "Đăk Pok", daCap: Math.round(base * 0.88), canVanDong: 5 },
+    ];
+  }, [insurancesCount]);
+
+  // 6-pillar digital governance radar data
+  const radarData = useMemo(
+    () => [
+      { pillar: "Độ phủ BHYT", score: bhytCoveragePct, target: 95 },
+      { pillar: "Truyền thông số", score: Math.min(98, 65 + postsCount), target: 90 },
+      { pillar: "Tri thức AI", score: 92, target: 95 },
+      { pillar: "Họp thôn số", score: Math.min(96, 72 + meetingsCount * 2), target: 90 },
+      { pillar: "Dân nguyện", score: 88, target: 92 },
+      { pillar: "Cảnh báo sớm", score: 94, target: 95 },
+    ],
+    [bhytCoveragePct, postsCount, meetingsCount]
+  );
+
+  const timelineData = timeRange === "7d" ? TIMELINE_7D : TIMELINE_30D;
+  const totalVisits = timelineData.reduce((acc, d) => acc + d.visits, 0);
+
+  const activeDonutData =
+    donutTab === "bhyt"
+      ? insuranceStats
+      : donutTab === "posts"
+      ? postCategories
+      : noticeStats;
+
+  const activeDonutTotal = activeDonutData.reduce((s, i) => s + i.count, 0);
+
+  const handleExportCSV = () => {
+    const rows = [
+      ["Chi tieu", "Gia tri", "Thoi diem xuat"],
+      ["Tong cong dan", citizensCount, now],
+      ["The BHYT da cap", insurancesCount, now],
+      ["Ty le bao phu BHYT (%)", `${bhytCoveragePct}%`, now],
+      ["Can bo he thong", staffCount, now],
+      ["Thong bao chinh thuc", noticesCount, now],
+      ["Bai viet tuyen truyen", postsCount, now],
+      ["Lich hop thon", meetingsCount, now],
+    ];
+    const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bao-cao-dieu-hanh-dak-pxi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const toggleTask = (id) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+
+  const kpiCards = [
+    {
+      label: "Tổng công dân quản lý",
+      value: citizensCount,
+      trend: "+12.5% dữ liệu chuẩn hóa",
+      progress: 88,
+      tone: "blue",
+      icon: "👥",
+      path: "/quan-ly-nguoi-dung",
+    },
+    {
+      label: "Thẻ BHYT đang hiệu lực",
+      value: insurancesCount,
+      trend: `Đạt ${bhytCoveragePct}% chỉ tiêu xã`,
+      progress: bhytCoveragePct,
+      tone: "emerald",
+      icon: "🛡️",
+      path: "/quan-ly-nguoi-dung",
+    },
+    {
+      label: "Bài viết tuyên truyền",
+      value: postsCount,
+      trend: "+21.7% lượt đọc tuần này",
+      progress: 82,
+      tone: "violet",
+      icon: "✍️",
+      path: "/bai-viet",
+    },
+    {
+      label: "Thông báo chính thức",
+      value: noticesCount,
+      trend: "Đồng bộ tức thì User Portal",
+      progress: 76,
+      tone: "amber",
+      icon: "📢",
+      path: "/thong-bao",
+    },
+    {
+      label: "Lịch họp 10 thôn",
+      value: meetingsCount,
+      trend: "100% thôn đã cập nhật lịch",
+      progress: 90,
+      tone: "cyan",
+      icon: "📅",
+      path: "/lich-hop",
+    },
+    {
+      label: "Đội ngũ cán bộ số",
+      value: staffCount,
+      trend: "Phân quyền bảo mật JWT",
+      progress: 94,
+      tone: "rose",
+      icon: "🔑",
+      path: "/quan-ly-can-bo",
+    },
+  ];
+
   return (
     <div className="dash-container">
-      {/* PAGE TITLE HEADER BAR */}
-      <div className="dash-top-bar">
-        <div>
-          <h1 className="dash-page-title">Tổng quan nội dung</h1>
-          <p className="dash-time-sub">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>{now}</span>
+      {/* ── 1. ROYAL-INDIGO COMMAND HERO BANNER (SYNCED WITH CLIENT-USER HOMEHERO) ── */}
+      <section className="dash-hero">
+        <div className="dash-hero-particles" aria-hidden="true">
+          <span className="dash-p dash-p--1" />
+          <span className="dash-p dash-p--2" />
+          <span className="dash-p dash-p--3" />
+          <span className="dash-p dash-p--4" />
+        </div>
+
+        <div className="dash-hero-main">
+          <div className="dash-hero-eyebrow">
+            <span className="dash-live-pulse" />
+            <span>TRUNG TÂM ĐIỀU HÀNH CHUYỂN ĐỔI SỐ • {now}</span>
+          </div>
+          <h1 className="dash-hero-title">
+            Bức tranh Toàn cảnh Xã Đăk Pxi
+          </h1>
+          <p className="dash-hero-sub">
+            Giám sát trực tuyến độ phủ Bảo hiểm Y tế, hoạt động tuyên truyền chính sách,
+            lịch sinh hoạt 10 thôn và hiệu suất phục vụ của Trợ lý AI Phòng Văn hóa - Xã hội.
           </p>
-        </div>
 
-        <div className="dash-header-actions">
-          <button type="button" className="dash-btn-outline">
-            ⚙️ Tùy chỉnh
-          </button>
-          <button type="button" className="dash-btn-outline">
-            📥 Xuất báo cáo
-          </button>
-          <button type="button" className="dash-btn-primary" onClick={() => navigate('/thong-bao')}>
-            + Thông báo
-          </button>
-        </div>
-      </div>
-
-      {/* 📊 ROW 1: 6 THẺ THỐNG KÊ TỔNG QUAN */}
-      <div className="dash-metrics-grid">
-        <div className="dash-metric-card" onClick={() => navigate('/quan-ly-nguoi-dung')} title={`Tổng công dân thực tế: ${citizensCount} người`}>
-          <div className="dash-metric-icon dash-metric-icon--blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#2563eb"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-          </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">TỔNG CÔNG DÂN</span>
-            <span className="dash-metric-val">{citizensCount}</span>
-            <span className="dash-metric-trend trend-up">↗ 12.5% so với tháng trước</span>
-          </div>
-        </div>
-
-        <div className="dash-metric-card" onClick={() => navigate('/quan-ly-nguoi-dung')} title={`Thẻ BHYT đã cấp thực tế: ${insurancesCount} thẻ`}>
-          <div className="dash-metric-icon dash-metric-icon--green">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#16a34a"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-          </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">THẺ BHYT ĐÃ CẤP</span>
-            <span className="dash-metric-val">{insurancesCount}</span>
-            <span className="dash-metric-trend trend-up">↗ 18.3% so với tháng trước</span>
+          <div className="dash-hero-actions">
+            <button
+              type="button"
+              className="dash-action-btn dash-action-btn--glow"
+              onClick={() => navigate("/thong-bao")}
+            >
+              <span>📢</span> Phát thông báo mới
+            </button>
+            <button
+              type="button"
+              className="dash-action-btn dash-action-btn--glass"
+              onClick={() => navigate("/bai-viet")}
+            >
+              <span>✍️</span> Soạn bài tuyên truyền
+            </button>
+            <button
+              type="button"
+              className="dash-action-btn dash-action-btn--glass"
+              onClick={() => navigate("/admin/knowledge")}
+            >
+              <span>🤖</span> Huấn luyện AI
+            </button>
+            <button
+              type="button"
+              className="dash-action-btn dash-action-btn--glass"
+              onClick={handleExportCSV}
+            >
+              <span>📥</span> Xuất báo cáo CSV
+            </button>
           </div>
         </div>
 
-        <div className="dash-metric-card" onClick={() => navigate('/quan-ly-can-bo')} title={`Cán bộ hệ thống thực tế: ${staffCount} tài khoản`}>
-          <div className="dash-metric-icon dash-metric-icon--purple">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#7c3aed"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        {/* Hero Right KPI Gauge Card */}
+        <div className="dash-hero-gauge-card">
+          <div className="dash-gauge-head">
+            <span>Chỉ tiêu An sinh Trọng điểm</span>
+            <strong>Năm 2026</strong>
           </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">CÁN BỘ HỆ THỐNG</span>
-            <span className="dash-metric-val">{staffCount}</span>
-            <span className="dash-metric-trend trend-stable">↗ 0% so với tháng trước</span>
+          <div className="dash-gauge-big">
+            <span>{bhytCoveragePct}%</span>
+            <small>Độ phủ BHYT toàn xã</small>
+          </div>
+          <div className="dash-gauge-bar">
+            <div className="dash-gauge-fill" style={{ width: `${bhytCoveragePct}%` }} />
+          </div>
+          <div className="dash-gauge-foot">
+            <span>{insurancesCount} thẻ hiệu lực</span>
+            <span>Mục tiêu: 95%</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. 6 INTERACTIVE KPI BENTO CARDS ── */}
+      <section className="dash-kpi-grid">
+        {kpiCards.map((card, idx) => (
+          <article
+            key={idx}
+            className={`dash-kpi-card dash-kpi-card--${card.tone}`}
+            onClick={() => navigate(card.path)}
+          >
+            <div className="dash-kpi-top">
+              <span className="dash-kpi-icon">{card.icon}</span>
+              <span className="dash-kpi-arrow">↗</span>
+            </div>
+            <div className="dash-kpi-value">{card.value.toLocaleString("vi-VN")}</div>
+            <div className="dash-kpi-label">{card.label}</div>
+            <div className="dash-kpi-meter">
+              <div style={{ width: `${card.progress}%` }} />
+            </div>
+            <div className="dash-kpi-trend">{card.trend}</div>
+          </article>
+        ))}
+      </section>
+
+      {/* ── 3. BENTO ROW A: MULTI-AREA ACTIVITY PULSE (8 COLS) + 6-PILLAR RADAR (4 COLS) ── */}
+      <section className="dash-bento-row dash-bento-row--8-4">
+        {/* CHART 1: MULTI-LAYER GRADIENT AREA CHART */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Sơ đồ 01 • Động lực truyền thông</span>
+              <h3>Nhịp độ Điều hành & Tuyên truyền Số</h3>
+            </div>
+            <div className="dash-segmented">
+              <button
+                type="button"
+                className={timeRange === "7d" ? "active" : ""}
+                onClick={() => setTimeRange("7d")}
+              >
+                7 ngày
+              </button>
+              <button
+                type="button"
+                className={timeRange === "30d" ? "active" : ""}
+                onClick={() => setTimeRange("30d")}
+              >
+                30 ngày
+              </button>
+            </div>
+          </div>
+
+          <div className="dash-series-pills">
+            {[
+              { id: "all", label: "Tất cả luồng", color: "#4f46e5" },
+              { id: "posts", label: "Bài viết tuyên truyền", color: "#2563eb" },
+              { id: "notices", label: "Thông báo UBND", color: "#10b981" },
+              { id: "meetings", label: "Lịch họp thôn", color: "#f59e0b" },
+            ].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`dash-series-pill ${activeSeries === s.id ? "is-active" : ""}`}
+                onClick={() => setActiveSeries(s.id)}
+              >
+                <i style={{ background: s.color }} />
+                <span>{s.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="dash-chart-stage" style={{ height: 270 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={timelineData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gradPosts" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.34} />
+                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0.01} />
+                  </linearGradient>
+                  <linearGradient id="gradNotices" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
+                  </linearGradient>
+                  <linearGradient id="gradMeetings" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomGlassTooltip />} />
+                {(activeSeries === "all" || activeSeries === "posts") && (
+                  <Area
+                    type="monotone"
+                    dataKey="posts"
+                    name="Bài viết"
+                    stroke="#2563eb"
+                    strokeWidth={2.8}
+                    fill="url(#gradPosts)"
+                    activeDot={{ r: 6, strokeWidth: 2, stroke: "#fff" }}
+                  />
+                )}
+                {(activeSeries === "all" || activeSeries === "notices") && (
+                  <Area
+                    type="monotone"
+                    dataKey="notices"
+                    name="Thông báo"
+                    stroke="#10b981"
+                    strokeWidth={2.6}
+                    fill="url(#gradNotices)"
+                    activeDot={{ r: 6, strokeWidth: 2, stroke: "#fff" }}
+                  />
+                )}
+                {(activeSeries === "all" || activeSeries === "meetings") && (
+                  <Area
+                    type="monotone"
+                    dataKey="meetings"
+                    name="Lịch họp"
+                    stroke="#f59e0b"
+                    strokeWidth={2.4}
+                    fill="url(#gradMeetings)"
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+                  />
+                )}
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="dash-metric-card" onClick={() => navigate('/thong-bao')} title={`Tổng số thông báo: ${noticesCount} tin`}>
-          <div className="dash-metric-icon dash-metric-icon--orange">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#ea580c"><path d="M13.4 2.12a1 1 0 0 0-1.17.26L6.5 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3.5l5.73 5.62A1 1 0 0 0 14 21V3a1 1 0 0 0-.6-1.88zM18 12c0-2.21-1.19-4.14-2.98-5.18v10.36C16.81 16.14 18 14.21 18 12zm2 0c0 3.54-2.07 6.6-5.07 8.01v-2.12C17.02 16.53 18.5 14.44 18.5 12s-1.48-4.53-3.57-5.89V3.99C17.93 5.4 20 8.46 20 12z"/></svg>
+        {/* CHART 2: 6-PILLAR DIGITAL GOVERNANCE RADAR */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Sơ đồ 02 • Năng lực số</span>
+              <h3>Radar 6 Trụ cột Chuyển đổi số</h3>
+            </div>
+            <span className="adm-pill adm-pill--violet">2026</span>
           </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">THÔNG BÁO ĐÃ ĐĂNG</span>
-            <span className="dash-metric-val">{noticesCount}</span>
-            <span className="dash-metric-trend trend-up">↗ 33.3% so với tháng trước</span>
+
+          <div className="dash-chart-stage" style={{ height: 255 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="52%" outerRadius="72%" data={radarData}>
+                <PolarGrid stroke="#dbe3ef" />
+                <PolarAngleAxis dataKey="pillar" tick={{ fontSize: 11.2, fill: "#334155", fontWeight: 700 }} />
+                <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                <Tooltip content={<CustomGlassTooltip />} />
+                <Radar
+                  name="Chỉ tiêu 2026"
+                  dataKey="target"
+                  stroke="#94a3b8"
+                  strokeDasharray="4 4"
+                  fill="#cbd5e1"
+                  fillOpacity={0.18}
+                />
+                <Radar
+                  name="Thực đạt (%)"
+                  dataKey="score"
+                  stroke="#6d28d9"
+                  strokeWidth={2.5}
+                  fill="#7c3aed"
+                  fillOpacity={0.35}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="dash-radar-legend">
+            <span><i style={{ background: "#7c3aed" }} /> Thực đạt hiện tại</span>
+            <span><i style={{ background: "#94a3b8" }} /> Chỉ tiêu đề ra</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. BENTO ROW B: VILLAGE BHYT MAP (5 COLS) + MULTI-MODE DONUT (4 COLS) + PORTAL TRAFFIC (3 COLS) ── */}
+      <section className="dash-bento-row dash-bento-row--5-4-3">
+        {/* CHART 3: VILLAGE BHYT DISTRIBUTION */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Sơ đồ 03 • Phân bổ theo địa bàn</span>
+              <h3>Độ phủ Thẻ BHYT tại các Thôn</h3>
+            </div>
+            <button
+              type="button"
+              className="dash-mini-link"
+              onClick={() => navigate("/quan-ly-nguoi-dung")}
+            >
+              Chi tiết →
+            </button>
+          </div>
+
+          <div className="dash-chart-stage" style={{ height: 255 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={villageChartData}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 6, bottom: 0 }}
+                barGap={4}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#eef2f6" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 11.5, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                <YAxis
+                  dataKey="village"
+                  type="category"
+                  width={72}
+                  tick={{ fontSize: 12, fill: "#334155", fontWeight: 700 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip content={<CustomGlassTooltip />} />
+                <Bar dataKey="daCap" name="Đã cấp thẻ BHYT" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} barSize={16} />
+                <Bar dataKey="canVanDong" name="Cần vận động thêm" stackId="a" fill="#fbbf24" radius={[0, 8, 8, 0]} barSize={16} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="dash-metric-card" onClick={() => navigate('/bai-viet')} title={`Tổng số bài viết tuyên truyền: ${postsCount} bài`}>
-          <div className="dash-metric-icon dash-metric-icon--pink">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#e11d48"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
-          </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">BÀI VIẾT TUYÊN TRUYỀN</span>
-            <span className="dash-metric-val">{postsCount}</span>
-            <span className="dash-metric-trend trend-up">↗ 21.7% so với tháng trước</span>
-          </div>
-        </div>
-
-        <div className="dash-metric-card" onClick={() => navigate('/lich-hop')} title={`Tổng số lịch họp thôn: ${meetingsCount} cuộc họp`}>
-          <div className="dash-metric-icon dash-metric-icon--skyblue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#0284c7"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z"/></svg>
-          </div>
-          <div className="dash-metric-info">
-            <span className="dash-metric-label">LỊCH HỌP THÔN</span>
-            <span className="dash-metric-val">{meetingsCount}</span>
-            <span className="dash-metric-trend trend-up">↗ 14.3% so với tháng trước</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 📈 ROW 2: GIỂU ĐỒ BẠN ĐỒ VÀ HOẠT ĐỘNG GẦN ĐÂY */}
-      <div className="dash-row-grid dash-row-grid--middle">
-        {/* CARD 1: THỐNG KÊ HOẠT ĐỘNG THEO THỜI GIAN */}
-        <div className="dash-card dash-card--line-chart">
-          <div className="dash-card-head">
-            <h3>Thống kê hoạt động theo thời gian</h3>
-            <select className="dash-select-sm">
-              <option>7 ngày qua</option>
-              <option>30 ngày qua</option>
-            </select>
+        {/* CHART 4: 3-IN-1 INTERACTIVE DONUT WITH CENTER KPI */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Sơ đồ 04 • Tỷ trọng cơ cấu</span>
+              <h3>Phân tích Trạng thái & Chủ đề</h3>
+            </div>
           </div>
 
-          <div className="dash-chart-legend">
-            <span className="legend-item"><i style={{ background: '#2563eb' }} /> Thông báo</span>
-            <span className="legend-item"><i style={{ background: '#16a34a' }} /> Bài viết</span>
-            <span className="legend-item"><i style={{ background: '#f59e0b' }} /> Lịch họp</span>
+          <div className="dash-segmented dash-segmented--full">
+            <button type="button" className={donutTab === "bhyt" ? "active" : ""} onClick={() => setDonutTab("bhyt")}>
+              Thẻ BHYT
+            </button>
+            <button type="button" className={donutTab === "posts" ? "active" : ""} onClick={() => setDonutTab("posts")}>
+              Bài viết
+            </button>
+            <button type="button" className={donutTab === "notices" ? "active" : ""} onClick={() => setDonutTab("notices")}>
+              Thông báo
+            </button>
           </div>
 
-          {/* SVG LINE CHART WITH HOVER TOOLTIPS */}
-          <div className="dash-svg-chart-box" style={{ position: "relative" }}>
-            <svg viewBox="0 0 500 180" className="dash-line-svg">
-              <line x1="40" y1="30" x2="480" y2="30" stroke="#f1f5f9" strokeDasharray="3 3" />
-              <line x1="40" y1="70" x2="480" y2="70" stroke="#f1f5f9" strokeDasharray="3 3" />
-              <line x1="40" y1="110" x2="480" y2="110" stroke="#f1f5f9" strokeDasharray="3 3" />
-              <line x1="40" y1="150" x2="480" y2="150" stroke="#cbd5e1" />
-
-              <text x="25" y="35" fontSize="10" fill="#94a3b8">50</text>
-              <text x="25" y="75" fontSize="10" fill="#94a3b8">30</text>
-              <text x="25" y="115" fontSize="10" fill="#94a3b8">10</text>
-              <text x="25" y="154" fontSize="10" fill="#94a3b8">0</text>
-
-              {/* Line 1: Thông báo (Blue) */}
-              <path d="M 50 120 Q 120 125 190 100 T 330 90 T 470 50" fill="none" stroke="#2563eb" strokeWidth="2.5" />
-              {/* Line 2: Bài viết (Green) */}
-              <path d="M 50 140 Q 120 142 190 125 T 330 100 T 470 85" fill="none" stroke="#16a34a" strokeWidth="2.5" />
-              {/* Line 3: Lịch họp (Orange) */}
-              <path d="M 50 160 Q 120 160 190 155 T 330 135 T 470 145" fill="none" stroke="#f59e0b" strokeWidth="2.5" />
-
-              {/* Interactive Dots with Tooltips */}
-              {[
-                { x: 50, d: "22/7", n: 18, p: 12, m: 3 },
-                { x: 120, d: "23/7", n: 16, p: 10, m: 4 },
-                { x: 190, d: "24/7", n: 24, p: 15, m: 6 },
-                { x: 260, d: "25/7", n: 30, p: 21, m: 7 },
-                { x: 330, d: "26/7", n: 32, p: 22, m: 15 },
-                { x: 400, d: "27/7", n: 37, p: 24, m: 12 },
-                { x: 470, d: "28/7", n: 42, p: 28, m: 10 }
-              ].map((pt, idx) => (
-                <g key={idx} className="dash-chart-hover-group">
-                  <circle cx={pt.x} cy="50" r="5" fill="#2563eb" style={{ cursor: "pointer" }}>
-                    <title>{`📅 Ngày ${pt.d}\n📢 Thông báo: ${pt.n} tin\n📝 Bài viết: ${pt.p} bài\n📅 Lịch họp: ${pt.m} cuộc`}</title>
-                  </circle>
-                  <text x={pt.x} y="170" fontSize="10" fill="#64748b" textAnchor="middle">{pt.d}</text>
-                </g>
-              ))}
-            </svg>
-          </div>
-        </div>
-
-        {/* CARD 2: PHÂN LOẠI BÀI VIẾT TUYÊN TRUYỀN */}
-        <div className="dash-card dash-card--pie-chart">
-          <div className="dash-card-head">
-            <h3>Phân loại bài viết tuyên truyền</h3>
-          </div>
-
-          <div className="dash-donut-layout">
-            <svg viewBox="0 0 160 160" className="dash-donut-svg">
-              {postCategories.map((cat, i) => {
-                const offsets = [0, -120, -205, -275, -310];
-                const dashes = [120, 85, 70, 35, 35];
-                return (
-                  <circle
-                    key={i}
-                    cx="80" cy="80" r="55"
-                    fill="none"
-                    stroke={cat.color}
-                    strokeWidth="26"
-                    strokeDasharray={`${dashes[i]} 345`}
-                    strokeDashoffset={offsets[i]}
-                    style={{ cursor: "pointer", transition: "stroke-width 0.2s" }}
+          <div className="dash-donut-modern">
+            <div className="dash-donut-ring-wrap">
+              <ResponsiveContainer width="100%" height={175}>
+                <PieChart>
+                  <Tooltip content={<CustomGlassTooltip />} />
+                  <Pie
+                    data={activeDonutData}
+                    dataKey="count"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={74}
+                    paddingAngle={4}
+                    stroke="none"
                   >
-                    <title>{`📋 ${cat.name}\nSố lượng: ${cat.count} bài viết (${cat.percent}%)`}</title>
-                  </circle>
-                );
-              })}
-            </svg>
+                    {activeDonutData.map((entry, index) => (
+                      <Cell key={index} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="dash-donut-center">
+                <strong>{activeDonutTotal}</strong>
+                <span>Tổng số</span>
+              </div>
+            </div>
 
-            <div className="dash-donut-legend">
-              {postCategories.map((cat, i) => (
-                <div key={i} title={`Danh mục: ${cat.name} - Tổng ${cat.count} bài viết`}>
-                  <i style={{ background: cat.color }} />
-                  <span>{cat.name}</span>
-                  <strong>{cat.percent}% ({cat.count})</strong>
+            <div className="dash-donut-breakdown">
+              {activeDonutData.map((item, idx) => (
+                <div className="dash-breakdown-item" key={idx}>
+                  <div className="dash-breakdown-top">
+                    <span><i style={{ background: item.color }} /> {item.name}</span>
+                    <strong>{item.percent}% ({item.count})</strong>
+                  </div>
+                  <div className="dash-breakdown-track">
+                    <div style={{ width: `${item.percent}%`, background: item.color }} />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* CARD 3: HOẠT ĐỘNG GẦN ĐÂY */}
-        <div className="dash-card dash-card--recent">
-          <div className="dash-card-head">
-            <h3>Hoạt động gần đây</h3>
-          </div>
-
-          <div className="dash-activity-list">
-            <div className="activity-item" title="Chi tiết thông báo gia hạn thẻ BHYT">
-              <div className="act-icon act-icon--red">📢</div>
-              <div className="act-info">
-                <div className="act-title">Gia hạn thẻ BHYT quý III/2026</div>
-                <div className="act-date">28/05/2026</div>
-              </div>
-            </div>
-
-            <div className="activity-item" title="Bài viết hướng dẫn tra cứu BHYT online">
-              <div className="act-icon act-icon--purple">📝</div>
-              <div className="act-info">
-                <div className="act-title">Hướng dẫn tra cứu BHYT online</div>
-                <div className="act-date">27/05/2026</div>
-              </div>
-            </div>
-
-            <div className="activity-item" title="Cảnh báo phòng chống cháy rừng">
-              <div className="act-icon act-icon--orange">🚨</div>
-              <div className="act-info">
-                <div className="act-title">Cảnh báo cháy rừng thôn Đăk Wek</div>
-                <div className="act-date">26/05/2026</div>
-              </div>
-            </div>
-
-            <div className="activity-item" title="Lịch họp nhân dân thôn Đăk Xế Kơ Ne">
-              <div className="act-icon act-icon--blue">📅</div>
-              <div className="act-info">
-                <div className="act-title">Họp dân thôn Đăk Xế Kơ Ne</div>
-                <div className="act-date">25/05/2026</div>
-              </div>
+        {/* CHART 5: CITIZEN PORTAL TRAFFIC */}
+        <div className="dash-bento-card dash-bento-card--traffic">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Sơ đồ 05 • Cổng người dân</span>
+              <h3>Lượt truy cập trực tuyến</h3>
             </div>
           </div>
 
-          <button type="button" className="dash-btn-full-outline" onClick={() => navigate('/thong-bao')}>
-            Xem tất cả
-          </button>
+          <div className="dash-traffic-hero">
+            <strong>{totalVisits.toLocaleString("vi-VN")}</strong>
+            <span className="adm-pill adm-pill--emerald">↗ +18.4%</span>
+          </div>
+          <p className="dash-traffic-sub">Tổng lượt bà con tra cứu thủ tục & BHYT ({timeRange === "7d" ? "7 ngày qua" : "30 ngày qua"})</p>
+
+          <div className="dash-chart-stage" style={{ height: 175 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={timelineData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gradTraffic" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="100%" stopColor="#4f46e5" />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748b", fontWeight: 600 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10.5, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomGlassTooltip />} />
+                <Bar dataKey="visits" name="Lượt truy cập" fill="url(#gradTraffic)" radius={[8, 8, 2, 2]} barSize={20} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* 📊 ROW 3: BẢNG DỮ LIỆU VÀ NHIỆM VỤ CẦN XỬ LÝ */}
-      <div className="dash-row-grid dash-row-grid--bottom">
-        {/* CARD 1: THỐNG KÊ THÔNG BÁO */}
-        <div className="dash-card">
-          <div className="dash-card-head">
-            <h3>Thống kê thông báo</h3>
+      {/* ── 5. BENTO ROW C: LIVE ACTIVITY TIMELINE (7 COLS) + PRIORITY ACTION QUEUE (5 COLS) ── */}
+      <section className="dash-bento-row dash-bento-row--7-5">
+        {/* RECENT SYNCHRONIZED FEED */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Nhật ký điều hành</span>
+              <h3>Hoạt động & Nội dung vừa đồng bộ</h3>
+            </div>
+            <button
+              type="button"
+              className="dash-mini-link"
+              onClick={() => navigate("/thong-bao")}
+            >
+              Xem tất cả →
+            </button>
           </div>
-          <div className="dash-donut-layout">
-            <svg viewBox="0 0 160 160" className="dash-donut-svg">
-              {noticeStats.map((st, i) => {
-                const offsets = [0, -205, -305];
-                const dashes = [205, 100, 40];
-                return (
-                  <circle
-                    key={i}
-                    cx="80" cy="80" r="55"
-                    fill="none"
-                    stroke={st.color}
-                    strokeWidth="26"
-                    strokeDasharray={`${dashes[i]} 345`}
-                    strokeDashoffset={offsets[i]}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <title>{`📢 Thông báo ${st.name}\nSố lượng: ${st.count} tin (${st.percent}%)`}</title>
-                  </circle>
-                );
-              })}
-            </svg>
 
-            <div className="dash-donut-legend">
-              {noticeStats.map((st, i) => (
-                <div key={i} title={`Trạng thái: ${st.name} - Tổng ${st.count} tin thông báo`}>
-                  <i style={{ background: st.color }} />
-                  <span>{st.name}</span>
-                  <strong>{st.count} ({st.percent}%)</strong>
+          <div className="dash-timeline">
+            {recentFeed.map((item, idx) => (
+              <div
+                key={idx}
+                className="dash-timeline-item"
+                onClick={() => navigate(item.path)}
+              >
+                <span className={`adm-pill adm-pill--${item.tone}`}>{item.tag}</span>
+                <div className="dash-timeline-body">
+                  <strong>{item.title}</strong>
+                  <span>{item.meta}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 2: THỐNG KÊ THẺ BHYT */}
-        <div className="dash-card">
-          <div className="dash-card-head">
-            <h3>Thống kê thẻ BHYT</h3>
-          </div>
-          <div className="dash-donut-layout">
-            <svg viewBox="0 0 160 160" className="dash-donut-svg">
-              {insuranceStats.map((st, i) => {
-                const offsets = [0, -275, -325];
-                const dashes = [275, 50, 20];
-                return (
-                  <circle
-                    key={i}
-                    cx="80" cy="80" r="55"
-                    fill="none"
-                    stroke={st.color}
-                    strokeWidth="26"
-                    strokeDasharray={`${dashes[i]} 345`}
-                    strokeDashoffset={offsets[i]}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <title>{`🏥 Thẻ BHYT ${st.name}\nSố lượng: ${st.count} thẻ (${st.percent}%)`}</title>
-                  </circle>
-                );
-              })}
-            </svg>
-
-            <div className="dash-donut-legend">
-              {insuranceStats.map((st, i) => (
-                <div key={i} title={`Trạng thái: ${st.name} - Tổng ${st.count} thẻ BHYT`}>
-                  <i style={{ background: st.color }} />
-                  <span>{st.name}</span>
-                  <strong>{st.count} ({st.percent}%)</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 3: LƯỢT TRUY CẬP HỆ THỐNG */}
-        <div className="dash-card">
-          <div className="dash-card-head">
-            <h3>Lượt truy cập hệ thống</h3>
-            <select className="dash-select-sm">
-              <option>7 ngày qua</option>
-              <option>30 ngày qua</option>
-            </select>
-          </div>
-
-          <div className="dash-bar-chart-box">
-            {visitStats.map((v, i) => {
-              const heightPct = Math.round((v.visits / 2000) * 100);
-              return (
-                <div key={i} className="bar-item" title={`🌐 Ngày ${v.date}: ${v.visits.toLocaleString('vi-VN')} lượt truy cập`}>
-                  <div className="bar-fill" style={{ height: `${heightPct}%` }} />
-                  <span className="bar-date">{v.date}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* CARD 4: NHIỆM VỤ CẦN XỬ LÝ */}
-        <div className="dash-card">
-          <div className="dash-card-head">
-            <h3>Nhiệm vụ cần xử lý</h3>
-          </div>
-
-          <div className="dash-task-list">
-            <div className="task-item" onClick={() => navigate('/bai-viet')} title="5 bài viết đang chờ phê duyệt">
-              <div className="task-left">
-                <input type="checkbox" readOnly checked />
-                <span>Duyệt bài viết tuyên truyền</span>
+                <span className="dash-timeline-go">→</span>
               </div>
-              <span className="task-badge task-badge--pink">5</span>
-            </div>
+            ))}
+          </div>
+        </div>
 
-            <div className="task-item" onClick={() => navigate('/lich-hop')} title="3 cuộc họp thôn cần xác nhận lịch">
-              <div className="task-left">
-                <input type="checkbox" readOnly checked />
-                <span>Xác nhận lịch họp thôn</span>
-              </div>
-              <span className="task-badge task-badge--orange">3</span>
+        {/* INTERACTIVE TASK CHECKLIST */}
+        <div className="dash-bento-card">
+          <div className="dash-card-header">
+            <div>
+              <span className="dash-card-eyebrow">Tác vụ trọng tâm</span>
+              <h3>Nhiệm vụ cần xử lý trong tuần</h3>
             </div>
-
-            <div className="task-item" onClick={() => navigate('/gop-y')} title="8 ý kiến phản ánh từ người dân cần trả lời">
-              <div className="task-left">
-                <input type="checkbox" readOnly checked />
-                <span>Phản hồi phản ánh người dân</span>
-              </div>
-              <span className="task-badge task-badge--blue">8</span>
-            </div>
+            <span className="adm-pill adm-pill--blue">
+              {tasks.filter((t) => !t.done).length} việc mở
+            </span>
           </div>
 
-          <button type="button" className="dash-btn-full-outline" onClick={() => navigate('/gop-y')}>
-            Xem tất cả nhiệm vụ
-          </button>
+          <div className="dash-checklist">
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                className={`dash-check-row ${task.done ? "is-done" : ""}`}
+              >
+                <label className="dash-check-label">
+                  <input
+                    type="checkbox"
+                    checked={task.done}
+                    onChange={() => toggleTask(task.id)}
+                  />
+                  <span>{task.title}</span>
+                </label>
+                <button
+                  type="button"
+                  className={`adm-pill adm-pill--${task.tone}`}
+                  onClick={() => navigate(task.path)}
+                  style={{ cursor: "pointer" }}
+                >
+                  {task.badge}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* FOOTER BAR */}
+      {/* ── FOOTER ── */}
       <footer className="dash-footer">
-        <div>v1.0.0 — Hệ thống Quản trị UBND Xã Đăk Pxi</div>
-        <div>© 2026 UBND Xã Đăk Pxi. All rights reserved.</div>
+        <div>🏛️ Hệ thống Điều hành Chuyển đổi số — Phòng Văn hóa - Xã hội, UBND Xã Đăk Pxi</div>
+        <div>Đồng bộ trực tiếp với Cổng thông tin Nhân dân • © 2026</div>
       </footer>
     </div>
   );
