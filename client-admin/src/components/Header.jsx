@@ -1,108 +1,82 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import "./Header.css";
+import React, { useState, useRef, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import './Header.css';
 
 const PAGE_METADATA = {
-  "/dashboard": {
-    icon: "📊",
-    section: "Trung tâm Điều hành",
-    title: "Tổng quan Quản trị — UBND Xã Đăk Pxi",
-    sub: "Phân tích thời gian thực về BHYT, tuyên truyền số, lịch họp thôn và tương tác Nhân dân",
+  '/dashboard': {
+    icon: '📊',
+    title: 'TỔNG QUAN QUẢN TRỊ',
   },
-  "/admin/knowledge": {
-    icon: "🤖",
-    section: "Trí tuệ Nhân tạo",
-    title: "Trợ lý AI & Kho Tri thức Phòng VH-XH",
-    sub: "Huấn luyện dữ liệu thủ tục hành chính, BHYT và giám sát hội thoại người dân",
+  '/admin/knowledge': {
+    icon: '🤖',
+    title: 'TRỢ LÝ & TRI THỨC AI',
   },
-  "/thong-bao": {
-    icon: "📢",
-    section: "Truyền thông Xã",
-    title: "Quản lý Thông báo Chính thức",
-    sub: "Ban hành và đồng bộ thông báo trực tiếp lên Cổng thông tin người dân Đăk Pxi",
+  '/thong-bao': {
+    icon: '📢',
+    title: 'QUẢN LÝ THÔNG BÁO',
   },
-  "/bai-viet": {
-    icon: "✍️",
-    section: "Truyền thông Xã",
-    title: "Biên tập Bài viết Tuyên truyền",
-    sub: "Soạn thảo tin bài chính sách, y tế, nông nghiệp và chuyển đổi số cho bà con",
+  '/bai-viet': {
+    icon: '✍️',
+    title: 'BÀI VIẾT TUYÊN TRUYỀN',
   },
-  "/canh-bao": {
-    icon: "🚨",
-    section: "Ứng cứu & An toàn",
-    title: "Trung tâm Cảnh báo Khẩn cấp",
-    sub: "Phát cảnh báo thiên tai, cháy rừng, đuối nước và lừa đảo không gian mạng tới 10 thôn",
+  '/canh-bao': {
+    icon: '🚨',
+    title: 'CẢNH BÁO KHẨN CẤP',
   },
-  "/lich-hop": {
-    icon: "📅",
-    section: "Điều hành Cơ sở",
-    title: "Điều phối Lịch họp 10 Thôn",
-    sub: "Lập lịch họp dân, đối thoại chính sách BHYT và sinh hoạt cộng đồng tại xã Đăk Pxi",
+  '/lich-hop': {
+    icon: '📅',
+    title: 'LỊCH HỌP 10 THÔN',
   },
-  "/chuyen-muc": {
-    icon: "🗂️",
-    section: "Cấu trúc Cổng thông tin",
-    title: "Quản lý Chuyên mục Tuyên truyền",
-    sub: "Đồng bộ danh mục chủ đề hiển thị trên giao diện người dân",
+  '/chuyen-muc': {
+    icon: '🗂️',
+    title: 'QUẢN LÝ CHUYÊN MỤC',
   },
-  "/thu-vien": {
-    icon: "🖼️",
-    section: "Tài nguyên Số",
-    title: "Thư viện Hình ảnh & Tư liệu Xã",
-    sub: "Lưu trữ hình ảnh hoạt động địa phương, infographic BHYT và tài liệu biểu mẫu",
+  '/thu-vien': {
+    icon: '🖼️',
+    title: 'THƯ VIỆN TƯ LIỆU SỐ',
   },
-  "/gop-y": {
-    icon: "💬",
-    section: "Tương tác Nhân dân",
-    title: "Tiếp nhận Phản ánh & Hỏi đáp Bà con",
-    sub: "Theo dõi và giải đáp kịp thời tâm tư, kiến nghị từ người dân trên địa bàn",
+  '/gop-y': {
+    icon: '💬',
+    title: 'PHẢN ÁNH & HỎI ĐÁP',
   },
-  "/quan-ly-can-bo": {
-    icon: "🔑",
-    section: "Tổ chức & Bảo mật",
-    title: "Đội ngũ Cán bộ & Phân quyền Hệ thống",
-    sub: "Quản lý tài khoản Trưởng phòng, Phó phòng và Chuyên viên phụ trách",
+  '/quan-ly-can-bo': {
+    icon: '🔑',
+    title: 'CÁN BỘ & PHÂN QUYỀN',
   },
-  "/quan-ly-nguoi-dung": {
-    icon: "🛡️",
-    section: "An sinh Xã hội",
-    title: "Cơ sở dữ liệu Công dân & Thẻ BHYT",
-    sub: "Tra cứu, cấp mới và theo dõi hạn sử dụng thẻ BHYT của người dân xã Đăk Pxi",
+  '/quan-ly-nguoi-dung': {
+    icon: '🛡️',
+    title: 'HỒ SƠ & THẺ BHYT',
   },
-  "/quan-ly-atgt": {
-    icon: "🚦",
-    section: "Chuyên đề Pháp luật",
-    title: "Quản lý Chuyên trang An toàn Giao thông",
-    sub: "Cập nhật mức phạt, biển báo và tình huống tuyên truyền văn hóa giao thông",
+  '/quan-ly-atgt': {
+    icon: '🚦',
+    title: 'AN TOÀN GIAO THÔNG',
   },
-  "/quan-ly-quiz": {
-    icon: "🏅",
-    section: "Thi đua Tuyên truyền",
-    title: "Kết quả Cuộc thi Hiệp sĩ Số Đăk Pxi",
-    sub: "Thống kê bảng xếp hạng và lượt tham gia tìm hiểu pháp luật, BHYT trực tuyến",
+  '/quan-ly-quiz': {
+    icon: '🏅',
+    title: 'CUỘC THI HIỆP SĨ SỐ',
   },
 };
 
 const QUICK_MODULES = [
-  { label: "Tổng quan & Biểu đồ phân tích", path: "/dashboard", tag: "Dashboard" },
-  { label: "Trợ lý AI & Kho tri thức số", path: "/admin/knowledge", tag: "AI" },
-  { label: "Đăng thông báo UBND xã", path: "/thong-bao", tag: "Thông báo" },
-  { label: "Biên tập bài viết tuyên truyền", path: "/bai-viet", tag: "Bài viết" },
-  { label: "Phát cảnh báo khẩn cấp 10 thôn", path: "/canh-bao", tag: "Khẩn cấp" },
-  { label: "Quản lý lịch họp thôn", path: "/lich-hop", tag: "Lịch họp" },
-  { label: "Hồ sơ công dân & Thẻ BHYT", path: "/quan-ly-nguoi-dung", tag: "BHYT" },
-  { label: "Phản ánh & Hỏi đáp người dân", path: "/gop-y", tag: "Dân nguyện" },
-  { label: "Thư viện hình ảnh & tài liệu", path: "/thu-vien", tag: "Tư liệu" },
-  { label: "Quản lý An toàn giao thông", path: "/quan-ly-atgt", tag: "ATGT" },
-  { label: "Kết quả cuộc thi Hiệp sĩ", path: "/quan-ly-quiz", tag: "Cuộc thi" },
-  { label: "Đội ngũ cán bộ & phân quyền", path: "/quan-ly-can-bo", tag: "Hệ thống" },
+  { label: 'Tổng quan & Biểu đồ phân tích', path: '/dashboard', tag: 'Dashboard' },
+  { label: 'Trợ lý AI & Kho tri thức số', path: '/admin/knowledge', tag: 'AI' },
+  { label: 'Đăng thông báo UBND xã', path: '/thong-bao', tag: 'Thông báo' },
+  { label: 'Biên tập bài viết tuyên truyền', path: '/bai-viet', tag: 'Bài viết' },
+  { label: 'Phát cảnh báo khẩn cấp 10 thôn', path: '/canh-bao', tag: 'Khẩn cấp' },
+  { label: 'Quản lý lịch họp thôn', path: '/lich-hop', tag: 'Lịch họp' },
+  { label: 'Hồ sơ công dân & Thẻ BHYT', path: '/quan-ly-nguoi-dung', tag: 'BHYT' },
+  { label: 'Phản ánh & Hỏi đáp người dân', path: '/gop-y', tag: 'Dân nguyện' },
+  { label: 'Thư viện hình ảnh & tài liệu', path: '/thu-vien', tag: 'Tư liệu' },
+  { label: 'Quản lý An toàn giao thông', path: '/quan-ly-atgt', tag: 'ATGT' },
+  { label: 'Kết quả cuộc thi Hiệp sĩ', path: '/quan-ly-quiz', tag: 'Cuộc thi' },
+  { label: 'Đội ngũ cán bộ & phân quyền', path: '/quan-ly-can-bo', tag: 'Hệ thống' },
 ];
 
 export default function Header({ onToggleSidebar }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDrop, setShowSearchDrop] = useState(false);
   const [showNotifDrop, setShowNotifDrop] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -114,20 +88,20 @@ export default function Header({ onToggleSidebar }) {
   const notifRef = useRef(null);
 
   const [adminUser, setAdminUser] = useState(() => ({
-    fullName: localStorage.getItem("admin_fullname") || "Quản trị viên Hệ thống",
-    username: localStorage.getItem("admin_username") || "Vhxh",
+    fullName: localStorage.getItem('admin_fullname') || 'Quản trị viên Hệ thống',
+    username: localStorage.getItem('admin_username') || 'Vhxh',
     roleTitle:
-      localStorage.getItem("admin_role") === "truongphong"
-        ? "Trưởng phòng VH-XH"
-        : "Quản trị hệ thống",
-    phone: "0339.310.915",
-    email: "vhxh.dakpxi@quangngai.gov.vn",
+      localStorage.getItem('admin_role') === 'truongphong'
+        ? 'Trưởng phòng VH-XH'
+        : 'Quản trị hệ thống',
+    phone: '0339.310.915',
+    email: 'vhxh.dakpxi@quangngai.gov.vn',
   }));
 
   const [passForm, setPassForm] = useState({
-    oldPass: "",
-    newPass: "",
-    confirmPass: "",
+    oldPass: '',
+    newPass: '',
+    confirmPass: '',
   });
 
   useEffect(() => {
@@ -136,36 +110,34 @@ export default function Header({ onToggleSidebar }) {
       if (userRef.current && !userRef.current.contains(e.target)) setShowUserMenu(false);
       if (notifRef.current && !notifRef.current.contains(e.target)) setShowNotifDrop(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const pageMeta = PAGE_METADATA[location.pathname] || {
-    icon: "🏛️",
-    section: "Điều hành Số",
-    title: "Hệ thống Quản trị — Phòng Văn hóa - Xã hội",
-    sub: "UBND xã Đăk Pxi — Đồng bộ Cổng thông tin Nhân dân",
+    icon: '🏛️',
+    title: 'TỔNG QUAN QUẢN TRỊ',
   };
 
   const filteredModules = QUICK_MODULES.filter(
     (m) =>
       m.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.tag.toLowerCase().includes(searchQuery.toLowerCase())
+      m.tag.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const initials = (adminUser.fullName || "AD")
-    .split(" ")
+  const initials = (adminUser.fullName || 'AD')
+    .split(' ')
     .filter(Boolean)
     .slice(-2)
     .map((w) => w[0]?.toUpperCase())
-    .join("");
+    .join('');
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    localStorage.removeItem("admin_role");
-    localStorage.removeItem("admin_username");
-    localStorage.removeItem("admin_fullname");
-    navigate("/dang-nhap");
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_role');
+    localStorage.removeItem('admin_username');
+    localStorage.removeItem('admin_fullname');
+    navigate('/dang-nhap');
   };
 
   return (
@@ -178,30 +150,51 @@ export default function Header({ onToggleSidebar }) {
           onClick={onToggleSidebar}
           aria-label="Mở menu điều hướng"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
             <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         </button>
 
-        <div className="admin-header-logo-icon">{pageMeta.icon}</div>
-
-        <div className="admin-header-titles">
-          <div className="admin-header-breadcrumb">
-            <span>Đăk Pxi Gov</span>
-            <span>›</span>
-            <strong>{pageMeta.section}</strong>
+        {/* MULTI-COLOR RUNNING ELECTRIC LIGHT TITLE CAPSULE */}
+        <div className="admin-electric-frame">
+          <div className="admin-electric-inner">
+            <span className="admin-electric-sheen" aria-hidden="true" />
+            <span className="admin-electric-icon">{pageMeta.icon}</span>
+            <h2 className="admin-electric-title">{pageMeta.title}</h2>
+            <span className="admin-led-cluster" aria-hidden="true">
+              <i className="admin-led admin-led--1" />
+              <i className="admin-led admin-led--2" />
+              <i className="admin-led admin-led--3" />
+            </span>
           </div>
-          <h2 className="admin-header-main-title">{pageMeta.title}</h2>
         </div>
       </div>
+
+      {/* RUNNING MULTI-COLOR ELECTRIC RAIL UNDER HEADER */}
+      <div className="admin-header-electric-rail" aria-hidden="true" />
 
       {/* RIGHT: QUICK COMMAND SEARCH + SYNC STATUS + NOTIFICATIONS + PROFILE */}
       <div className="admin-header-controls">
         {/* QUICK SEARCH */}
         <div className="admin-cmd-search" ref={searchRef}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+          >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -228,7 +221,7 @@ export default function Header({ onToggleSidebar }) {
                     className="admin-cmd-item"
                     onClick={() => {
                       navigate(mod.path);
-                      setSearchQuery("");
+                      setSearchQuery('');
                       setShowSearchDrop(false);
                     }}
                   >
@@ -255,7 +248,14 @@ export default function Header({ onToggleSidebar }) {
             onClick={() => setShowNotifDrop(!showNotifDrop)}
             title="Thông báo điều hành"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
@@ -270,7 +270,10 @@ export default function Header({ onToggleSidebar }) {
               </div>
               <div
                 className="admin-notif-item"
-                onClick={() => { setShowNotifDrop(false); navigate("/quan-ly-nguoi-dung"); }}
+                onClick={() => {
+                  setShowNotifDrop(false);
+                  navigate('/quan-ly-nguoi-dung');
+                }}
               >
                 <span className="notif-dot notif-dot--emerald" />
                 <div>
@@ -280,7 +283,10 @@ export default function Header({ onToggleSidebar }) {
               </div>
               <div
                 className="admin-notif-item"
-                onClick={() => { setShowNotifDrop(false); navigate("/gop-y"); }}
+                onClick={() => {
+                  setShowNotifDrop(false);
+                  navigate('/gop-y');
+                }}
               >
                 <span className="notif-dot notif-dot--violet" />
                 <div>
@@ -290,7 +296,10 @@ export default function Header({ onToggleSidebar }) {
               </div>
               <div
                 className="admin-notif-item"
-                onClick={() => { setShowNotifDrop(false); navigate("/lich-hop"); }}
+                onClick={() => {
+                  setShowNotifDrop(false);
+                  navigate('/lich-hop');
+                }}
               >
                 <span className="notif-dot notif-dot--amber" />
                 <div>
@@ -313,7 +322,7 @@ export default function Header({ onToggleSidebar }) {
               <span className="admin-user-name">{adminUser.fullName}</span>
               <span className="admin-user-role">{adminUser.roleTitle}</span>
             </div>
-            <div className="admin-user-avatar">{initials || "AD"}</div>
+            <div className="admin-user-avatar">{initials || 'AD'}</div>
           </button>
 
           {showUserMenu && (
@@ -326,7 +335,10 @@ export default function Header({ onToggleSidebar }) {
               <div className="admin-user-drop-body">
                 <button
                   type="button"
-                  onClick={() => { setShowUserMenu(false); setShowProfileModal(true); }}
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    setShowProfileModal(true);
+                  }}
                   className="admin-user-drop-item"
                 >
                   <span>👤</span>
@@ -335,7 +347,10 @@ export default function Header({ onToggleSidebar }) {
 
                 <button
                   type="button"
-                  onClick={() => { setShowUserMenu(false); setShowPasswordModal(true); }}
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    setShowPasswordModal(true);
+                  }}
                   className="admin-user-drop-item"
                 >
                   <span>🔐</span>
@@ -344,7 +359,10 @@ export default function Header({ onToggleSidebar }) {
 
                 <button
                   type="button"
-                  onClick={() => { setShowUserMenu(false); navigate("/admin/knowledge"); }}
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    navigate('/admin/knowledge');
+                  }}
                   className="admin-user-drop-item"
                 >
                   <span>🤖</span>
@@ -370,10 +388,16 @@ export default function Header({ onToggleSidebar }) {
       {/* MODAL 1: PROFILE */}
       {showProfileModal && (
         <div className="admin-modal-overlay" onClick={() => setShowProfileModal(false)}>
-          <div className="admin-modal-content" style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="admin-modal-content"
+            style={{ maxWidth: '500px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-modal-head">
               <h3>👤 Hồ sơ Cán bộ Quản trị</h3>
-              <button className="admin-modal-close" onClick={() => setShowProfileModal(false)}>✕</button>
+              <button className="admin-modal-close" onClick={() => setShowProfileModal(false)}>
+                ✕
+              </button>
             </div>
             <div className="admin-modal-body">
               <div className="admin-form-group">
@@ -425,8 +449,8 @@ export default function Header({ onToggleSidebar }) {
                 type="button"
                 className="admin-submit-btn"
                 onClick={() => {
-                  localStorage.setItem("admin_fullname", adminUser.fullName);
-                  localStorage.setItem("admin_username", adminUser.username);
+                  localStorage.setItem('admin_fullname', adminUser.fullName);
+                  localStorage.setItem('admin_username', adminUser.username);
                   setShowProfileModal(false);
                 }}
               >
@@ -440,10 +464,16 @@ export default function Header({ onToggleSidebar }) {
       {/* MODAL 2: PASSWORD */}
       {showPasswordModal && (
         <div className="admin-modal-overlay" onClick={() => setShowPasswordModal(false)}>
-          <div className="admin-modal-content" style={{ maxWidth: "440px" }} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="admin-modal-content"
+            style={{ maxWidth: '440px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-modal-head">
               <h3>🔐 Đổi Mật khẩu Bảo mật</h3>
-              <button className="admin-modal-close" onClick={() => setShowPasswordModal(false)}>✕</button>
+              <button className="admin-modal-close" onClick={() => setShowPasswordModal(false)}>
+                ✕
+              </button>
             </div>
             <div className="admin-modal-body">
               <div className="admin-form-group">
@@ -481,16 +511,16 @@ export default function Header({ onToggleSidebar }) {
                 className="admin-submit-btn"
                 onClick={() => {
                   if (!passForm.oldPass || !passForm.newPass) {
-                    alert("Vui lòng nhập đầy đủ mật khẩu!");
+                    alert('Vui lòng nhập đầy đủ mật khẩu!');
                     return;
                   }
                   if (passForm.newPass !== passForm.confirmPass) {
-                    alert("Mật khẩu xác nhận chưa khớp!");
+                    alert('Mật khẩu xác nhận chưa khớp!');
                     return;
                   }
                   setShowPasswordModal(false);
-                  setPassForm({ oldPass: "", newPass: "", confirmPass: "" });
-                  alert("Đã cập nhật mật khẩu thành công!");
+                  setPassForm({ oldPass: '', newPass: '', confirmPass: '' });
+                  alert('Đã cập nhật mật khẩu thành công!');
                 }}
               >
                 🔒 Xác nhận đổi mật khẩu
