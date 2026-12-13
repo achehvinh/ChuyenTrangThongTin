@@ -1,0 +1,587 @@
+/* ════════════════════════════════════════════════════════════════════════
+   KHAOSATPAGE.CSS — GIAO DIỆN THAM GIA KHẢO SÁT CÔNG KHAI (CLIENT-USER)
+   Khung mở rộng • Font Times New Roman cỡ 14pt • Rõ ràng, căn lề chuẩn
+   ════════════════════════════════════════════════════════════════════════ */
+
+.ksu-page {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 36px 28px 80px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
+  line-height: 1.65;
+  box-sizing: border-box;
+}
+
+.ksu-page *,
+.ksu-page input,
+.ksu-page select,
+.ksu-page textarea,
+.ksu-page button {
+  font-family: "Times New Roman", Times, serif;
+  box-sizing: border-box;
+}
+
+.ksu-page--narrow {
+  max-width: 1080px;
+}
+
+.ksu-hero {
+  background: linear-gradient(120deg, #0d3b8e 0%, #1e3a8a 45%, #3730a3 100%);
+  color: #ffffff;
+  border-radius: 22px;
+  padding: clamp(28px, 4vw, 42px);
+  margin-bottom: 28px;
+  box-shadow: 0 18px 36px -14px rgba(13, 59, 142, 0.4);
+}
+
+.ksu-eyebrow {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 12.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e0f2fe;
+  margin-bottom: 12px;
+}
+
+.ksu-hero h1 {
+  color: #ffffff;
+  font-size: clamp(22pt, 3vw, 28pt);
+  font-weight: 700;
+  margin: 0 0 10px;
+  line-height: 1.3;
+}
+
+.ksu-hero p {
+  color: rgba(224, 231, 255, 0.94);
+  font-size: 14pt;
+  max-width: 820px;
+  margin: 0;
+}
+
+.ksu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.ksu-card {
+  background: #ffffff;
+  border: 1.5px solid #dbe3ef;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.16);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.ksu-card:hover {
+  transform: translateY(-4px);
+  border-color: #3b82f6;
+  box-shadow: 0 18px 34px -14px rgba(29, 78, 216, 0.26);
+}
+
+.ksu-card-cover {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.ksu-card-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.ksu-card-badges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ksu-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12.5pt;
+  font-weight: 700;
+}
+
+.ksu-pill--green { background: #ecfdf5; color: #047857; }
+.ksu-pill--blue  { background: #eff6ff; color: #1d4ed8; }
+
+.ksu-card-body h3 {
+  font-size: 16pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.38;
+}
+
+.ksu-card-body p {
+  font-size: 14pt;
+  color: #334155;
+  line-height: 1.55;
+  flex: 1;
+  margin: 0;
+}
+
+.ksu-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13pt;
+  font-weight: 600;
+  color: #475569;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ksu-cta-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f2d5e, #1d4ed8);
+  color: #ffffff;
+  font-size: 14pt;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── FORM VIEW (RỘNG RÃI, CHUẨN CĂN LỀ, TIMES NEW ROMAN 14PT) ── */
+.ksu-back-btn {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #0f172a;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14pt;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 22px;
+  transition: all 0.2s ease;
+}
+
+.ksu-back-btn:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.ksu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ksu-form-header {
+  background: #ffffff;
+  border: 1.5px solid #dbe3ef;
+  border-top: 6px solid #1d4ed8;
+  border-radius: 22px;
+  padding: 30px 34px;
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.16);
+}
+
+.ksu-form-cover {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.ksu-form-header h1 {
+  font-size: clamp(20pt, 2.6vw, 24pt);
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 10px;
+  line-height: 1.35;
+}
+
+.ksu-form-desc {
+  font-size: 14pt;
+  color: #334155;
+  line-height: 1.65;
+  margin: 0 0 14px;
+  text-align: justify;
+}
+
+.ksu-form-info-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13.5pt;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.ksu-q-block {
+  background: #ffffff;
+  border: 1.5px solid #dbe3ef;
+  border-radius: 20px;
+  padding: 28px 34px;
+  box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ksu-respondent-block {
+  border-left: 5px solid #2563eb;
+}
+
+.ksu-q-title {
+  font-size: 15.5pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.ksu-q-title span {
+  color: #1d4ed8;
+}
+
+.ksu-req {
+  color: #dc2626;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ksu-q-help {
+  font-size: 13.5pt;
+  color: #475569;
+  margin: -6px 0 2px;
+  line-height: 1.55;
+}
+
+.ksu-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.ksu-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ksu-field-label {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.ksu-input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 13px;
+  border: 1.5px solid #94a3b8;
+  font-size: 14pt;
+  line-height: 1.45;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ksu-input:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.16);
+}
+
+/* Dropdown chọn thôn có mũi tên sắc nét */
+.ksu-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.ksu-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 48px;
+  cursor: pointer;
+}
+
+.ksu-select-arrow {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ksu-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ksu-choice-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 13px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 14pt;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.45;
+  transition: all 0.18s ease;
+}
+
+.ksu-choice-item.is-selected {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.ksu-choice-item input {
+  width: 20px;
+  height: 20px;
+  accent-color: #1d4ed8;
+  flex-shrink: 0;
+}
+
+/* Stars */
+.ksu-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ksu-star-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #cbd5e1;
+  font-size: 28px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ksu-star-btn.is-active {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #f59e0b;
+  transform: scale(1.06);
+}
+
+.ksu-star-val {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #b45309;
+  margin-left: 8px;
+}
+
+/* Scale */
+.ksu-scale-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ksu-scale-btn {
+  min-width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14pt;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ksu-scale-btn.is-active {
+  background: linear-gradient(135deg, #0f2d5e, #1d4ed8);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 14px -4px rgba(29, 78, 216, 0.5);
+}
+
+.ksu-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 13pt;
+  font-weight: 600;
+  color: #475569;
+}
+
+.ksu-submit-btn {
+  width: 100%;
+  padding: 16px 26px;
+  border: none;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #0f2d5e 0%, #1d4ed8 65%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 15pt;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -8px rgba(29, 78, 216, 0.52);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ksu-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.ksu-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ksu-alert--error {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1.5px solid #fda4af;
+  border-radius: 14px;
+  padding: 16px 20px;
+  font-size: 14pt;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.ksu-empty-box,
+.ksu-success-card {
+  background: #ffffff;
+  border: 1.5px solid #dbe3ef;
+  border-radius: 22px;
+  padding: 44px 32px;
+  text-align: center;
+  color: #334155;
+  font-size: 14pt;
+  font-weight: 600;
+}
+
+.ksu-success-icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+}
+
+.ksu-success-card h2 {
+  font-size: 22pt;
+  font-weight: 700;
+  color: #059669;
+  margin-bottom: 12px;
+}
+
+.ksu-success-card p {
+  max-width: 640px;
+  margin: 0 auto 24px;
+  line-height: 1.65;
+}
+
+/* ── CHẾ ĐỘ TỐI (DARK MODE MẶC ĐỊNH CỦA USER PORTAL) ── */
+[data-theme="dark"] .ksu-card,
+[data-theme="dark"] .ksu-form-header,
+[data-theme="dark"] .ksu-q-block,
+[data-theme="dark"] .ksu-empty-box,
+[data-theme="dark"] .ksu-success-card {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .ksu-back-btn {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .ksu-card-body h3,
+[data-theme="dark"] .ksu-form-header h1,
+[data-theme="dark"] .ksu-q-title,
+[data-theme="dark"] .ksu-field-label {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .ksu-card-body p,
+[data-theme="dark"] .ksu-form-desc,
+[data-theme="dark"] .ksu-q-help,
+[data-theme="dark"] .ksu-card-meta,
+[data-theme="dark"] .ksu-scale-labels {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .ksu-q-title span,
+[data-theme="dark"] .ksu-form-info-row,
+[data-theme="dark"] .ksu-select-arrow {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .ksu-input,
+[data-theme="dark"] .ksu-scale-btn {
+  background: #0b1326;
+  border-color: rgba(148, 163, 184, 0.36);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ksu-input::placeholder {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .ksu-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .ksu-choice-item {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .ksu-choice-item.is-selected {
+  background: rgba(37, 99, 235, 0.24);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .ksu-star-btn {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+@media (max-width: 768px) {
+  .ksu-page {
+    padding: 22px 14px 64px;
+  }
+
+  .ksu-form-header,
+  .ksu-q-block {
+    padding: 20px 18px;
+  }
+
+  .ksu-two-cols {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { ArrowRight, Film, Play, Sparkles, Volume2 } from 'lucide-react';
+import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import './HomeVideoShowcase.css';
 
-const FEATURED_VIDEOS = [
+const FALLBACK_VIDEOS = [
   {
     id: 'vid-hero',
     title: 'Giới thiệu Chuyên trang Văn hóa – Xã hội xã Đăk Pxi',
@@ -54,13 +56,60 @@ const FEATURED_VIDEOS = [
   },
 ];
 
+function getYouTubeEmbedUrl(url = '') {
+  const m = String(url).match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+  );
+  return m ? `https://www.youtube.com/embed/${m[1]}?rel=0` : null;
+}
+
 export default function HomeVideoShowcase() {
   const navigate = useNavigate();
   const videoRef = useRef(null);
+  const viewedIdsRef = useRef(new Set());
+
+  const [videos, setVideos] = useState(FALLBACK_VIDEOS);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const current = FEATURED_VIDEOS[activeIndex];
+  const loadVideos = useCallback(async () => {
+    try {
+      const apiBase = getApiUrl();
+      const res = await axios.get(`${apiBase}/videos/public?featured=true`, {
+        timeout: 8000,
+      });
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        const synced = res.data.data.map((v) => ({
+          id: v._id,
+          _id: v._id,
+          title: v.title,
+          desc: v.desc || '',
+          tag: v.tag || 'Tuyên truyền',
+          src: v.src,
+          poster: v.poster || '/huong-dan/suckhoe_step2.jpg',
+        }));
+        setVideos(synced);
+        setActiveIndex((prev) => (prev >= synced.length ? 0 : prev));
+      }
+    } catch {
+      // Giữ FALLBACK_VIDEOS nếu backend chưa sẵn sàng
+    }
+  }, []);
+
+  useEffect(() => {
+    loadVideos();
+  }, [loadVideos]);
+
+  // Đồng bộ Realtime ngay khi Admin thêm, sửa, tạm ẩn hoặc xóa video
+  useRealtimeSync('videos', loadVideos);
+
+  const current = videos[activeIndex] || videos[0];
+
+  const trackView = (vid) => {
+    if (!vid?._id || viewedIdsRef.current.has(vid._id)) return;
+    viewedIdsRef.current.add(vid._id);
+    axios.post(`${getApiUrl()}/videos/public/${vid._id}/view`).catch(() => {});
+  };
 
   const handlePlayClick = () => {
     const el = videoRef.current;
@@ -71,6 +120,11 @@ export default function HomeVideoShowcase() {
   const handleSelectVideo = (idx) => {
     setActiveIndex(idx);
     setIsPlaying(false);
+    const chosen = videos[idx];
+    if (chosen && getYouTubeEmbedUrl(chosen.src)) {
+      trackView(chosen);
+      return;
+    }
     setTimeout(() => {
       if (videoRef.current) {
         videoRef.current.load();
@@ -78,6 +132,10 @@ export default function HomeVideoShowcase() {
       }
     }, 60);
   };
+
+  if (!current) return null;
+
+  const ytEmbed = getYouTubeEmbedUrl(current.src);
 
   return (
     <section id="video-huong-dan" className="hvs-section" aria-labelledby="hvs-heading">
@@ -108,31 +166,48 @@ export default function HomeVideoShowcase() {
           {/* Left: Cinema Player */}
           <div className="hvs-player-col">
             <div className="hvs-video-frame">
-              <video
-                ref={videoRef}
-                key={current.id}
-                src={current.src}
-                poster={current.poster}
-                controls
-                playsInline
-                preload="metadata"
-                className="hvs-video-el"
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
-              />
+              {ytEmbed ? (
+                <iframe
+                  key={current.id}
+                  src={ytEmbed}
+                  title={current.title}
+                  className="hvs-video-el"
+                  style={{ border: 0 }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <>
+                  <video
+                    ref={videoRef}
+                    key={current.id}
+                    src={current.src}
+                    poster={current.poster}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="hvs-video-el"
+                    onPlay={() => {
+                      setIsPlaying(true);
+                      trackView(current);
+                    }}
+                    onPause={() => setIsPlaying(false)}
+                    onEnded={() => setIsPlaying(false)}
+                  />
 
-              {!isPlaying && (
-                <button
-                  type="button"
-                  className="hvs-play-overlay"
-                  onClick={handlePlayClick}
-                  aria-label={`Phát video: ${current.title}`}
-                >
-                  <span className="hvs-play-circle">
-                    <Play size={30} fill="#ffffff" color="#ffffff" className="hvs-play-tri" />
-                  </span>
-                </button>
+                  {!isPlaying && (
+                    <button
+                      type="button"
+                      className="hvs-play-overlay"
+                      onClick={handlePlayClick}
+                      aria-label={`Phát video: ${current.title}`}
+                    >
+                      <span className="hvs-play-circle">
+                        <Play size={30} fill="#ffffff" color="#ffffff" className="hvs-play-tri" />
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
 
@@ -152,11 +227,11 @@ export default function HomeVideoShowcase() {
           <aside className="hvs-playlist-col" aria-label="Danh sách video">
             <div className="hvs-playlist-head">
               <Film size={17} />
-              <span>Danh sách phát ({FEATURED_VIDEOS.length})</span>
+              <span>Danh sách phát ({videos.length})</span>
             </div>
 
             <div className="hvs-playlist-list">
-              {FEATURED_VIDEOS.map((vid, idx) => {
+              {videos.map((vid, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <button

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import {
   Building2,
@@ -21,11 +21,8 @@ import {
   X,
 } from 'lucide-react';
 import HomePowerGridBg from '../components/HomePowerGridBg';
+import { getApiUrl, getBackendServerUrl, useRealtimeSync } from '../utils/apiConfig';
 import './Thuvienanh.css';
-
-const API =
-  import.meta.env.VITE_API_BASE_URL ||
-  'https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1';
 
 const CATEGORIES = [
   { id: 'Tất cả', label: 'Tất cả', Icon: Sparkles, color: '#22d3ee' },
@@ -167,43 +164,87 @@ export default function ThuVienAnh() {
   const [articlesList, setArticlesList] = useState(HARDCODED_ARTICLE_PHOTOS);
   const [speaking, setSpeaking] = useState(false);
 
-  // Tải danh sách bài viết từ backend API nếu có
-  useEffect(() => {
-    let cancelled = false;
-    async function fetchApiArticles() {
-      try {
-        const res = await axios.get(`${API}/bai-viet`);
-        if (!cancelled && res.data && Array.isArray(res.data) && res.data.length > 0) {
-          const apiPhotos = res.data
-            .filter((item) => item.anh_dai_dien)
-            .map((item, idx) => ({
-              id: `api-post-${item._id || idx}`,
-              articleId: item._id,
-              url: item.anh_dai_dien.startsWith('http')
-                ? item.anh_dai_dien
-                : `${API.replace('/api/v1', '')}${item.anh_dai_dien}`,
-              title: item.tieu_de || 'Bài viết quan trọng UBND Xã Đăk Pxi',
-              danh_muc: normalizeCategory(item.danh_muc),
-              unit: item.tac_gia || 'UBND Xã Đăk Pxi',
-              date: item.createdAt
-                ? new Date(item.createdAt).toLocaleDateString('vi-VN')
-                : '2026',
-              summary: item.mo_ta || item.tieu_de,
-              content: item.noi_dung || item.mo_ta || item.tieu_de,
-            }));
-          if (apiPhotos.length > 0) {
-            setArticlesList([...apiPhotos, ...HARDCODED_ARTICLE_PHOTOS]);
-          }
-        }
-      } catch {
-        // Fallback giữ nguyên HARDCODED_ARTICLE_PHOTOS
+  // Đồng bộ trực tiếp danh sách tư liệu từ MongoDB (/api/v1/media/public) + Realtime
+  const fetchSyncedGallery = useCallback(async () => {
+    const apiBase = getApiUrl();
+    const serverOrigin = getBackendServerUrl();
+
+    try {
+      const mediaRes = await axios.get(`${apiBase}/media/public`, { timeout: 8000 });
+      if (mediaRes.data?.success && Array.isArray(mediaRes.data.data)) {
+        const localByUrl = new Map(HARDCODED_ARTICLE_PHOTOS.map((p) => [p.url, p]));
+        const dbPhotos = mediaRes.data.data.map((item) => {
+          const fallbackMeta = localByUrl.get(item.url);
+          const resolvedUrl =
+            item.url && item.url.startsWith('/uploads')
+              ? `${serverOrigin}${item.url}`
+              : item.url || '/images/thuvien/giai-bong-da-dak-pxi.jpg';
+
+          return {
+            id: item._id,
+            mediaId: item._id,
+            articleId: fallbackMeta?.articleId || item._id,
+            url: resolvedUrl,
+            title: item.title || fallbackMeta?.title || 'Tư liệu truyền thông xã Đăk Pxi',
+            danh_muc: normalizeCategory(item.category),
+            unit: fallbackMeta?.unit || 'Chuyên trang Văn hóa - Xã hội Đăk Pxi',
+            date: item.createdAt
+              ? new Date(item.createdAt).toLocaleDateString('vi-VN')
+              : fallbackMeta?.date || '2026',
+            summary: item.description || fallbackMeta?.summary || item.title,
+            content: fallbackMeta?.content || item.description || item.title,
+            views: item.views || 0,
+          };
+        });
+        setArticlesList(dbPhotos);
+        return;
       }
+    } catch {
+      // Fallback sang /bai-viet hoặc dữ liệu mặc định nếu backend chưa phản hồi
     }
-    fetchApiArticles();
-    return () => {
-      cancelled = true;
-    };
+
+    try {
+      const res = await axios.get(`${apiBase}/bai-viet`, { timeout: 6000 });
+      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        const apiPhotos = res.data
+          .filter((item) => item.anh_dai_dien)
+          .map((item, idx) => ({
+            id: `api-post-${item._id || idx}`,
+            articleId: item._id,
+            url: item.anh_dai_dien.startsWith('http')
+              ? item.anh_dai_dien
+              : `${serverOrigin}${item.anh_dai_dien}`,
+            title: item.tieu_de || 'Bài viết quan trọng xã Đăk Pxi',
+            danh_muc: normalizeCategory(item.danh_muc),
+            unit: item.tac_gia || 'Chuyên trang Văn hóa - Xã hội Đăk Pxi',
+            date: item.createdAt
+              ? new Date(item.createdAt).toLocaleDateString('vi-VN')
+              : '2026',
+            summary: item.mo_ta || item.tieu_de,
+            content: item.noi_dung || item.mo_ta || item.tieu_de,
+          }));
+        if (apiPhotos.length > 0) {
+          setArticlesList([...apiPhotos, ...HARDCODED_ARTICLE_PHOTOS]);
+        }
+      }
+    } catch {
+      // Giữ HARDCODED_ARTICLE_PHOTOS
+    }
   }, []);
+
+  useEffect(() => {
+    fetchSyncedGallery();
+  }, [fetchSyncedGallery]);
+
+  // Tự động cập nhật ngay khi Admin thêm, sửa, tạm ẩn hoặc xóa ảnh
+  useRealtimeSync('media', fetchSyncedGallery);
+
+  // Ghi nhận lượt xem thực tế (USER → ADMIN) mỗi khi người dân mở xem ảnh
+  useEffect(() => {
+    if (!anhPhongTo?.mediaId) return;
+    const apiBase = getApiUrl();
+    axios.post(`${apiBase}/media/public/${anhPhongTo.mediaId}/view`).catch(() => {});
+  }, [anhPhongTo?.mediaId]);
 
   // Đóng Lightbox bằng phím ESC + tắt TTS khi đóng popup
   useEffect(() => {

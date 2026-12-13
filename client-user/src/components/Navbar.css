@@ -1218,6 +1218,90 @@
   .nvx-brand-text { display: none; }
 }
 
+/* ── 3D GLOSSY DARK / LIGHT MODE TOGGLE (SYNCED WITH ADMIN) ── */
+.nvx-theme-toggle {
+  position: relative;
+  width: 64px;
+  height: 34px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.nvx-theme-toggle.is-dark {
+  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 52%, #9333ea 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.35),
+    0 6px 18px -4px rgba(124, 58, 237, 0.65),
+    0 0 0 1.5px rgba(192, 132, 252, 0.45);
+}
+
+.nvx-theme-toggle.is-light {
+  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 60%, #8b5cf6 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.18),
+    0 6px 18px -4px rgba(56, 189, 248, 0.58),
+    0 0 0 1.5px rgba(255, 255, 255, 0.72);
+}
+
+.nvx-theme-toggle:hover {
+  transform: translateY(-1.5px) scale(1.04);
+}
+
+.nvx-theme-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.nvx-theme-icon--moon {
+  color: #e0e7ff;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.65));
+}
+
+.nvx-theme-icon--sun {
+  color: #fef08a;
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.9));
+}
+
+.nvx-theme-toggle.is-dark .nvx-theme-icon--sun {
+  opacity: 0.25;
+  transform: scale(0.75);
+}
+
+.nvx-theme-toggle.is-light .nvx-theme-icon--moon {
+  opacity: 0.25;
+  transform: scale(0.75);
+}
+
+.nvx-theme-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f1f5f9 68%, #dbe4f0 100%);
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.35),
+    inset 0 1.5px 2px #ffffff;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 2;
+}
+
+.nvx-theme-toggle.is-dark .nvx-theme-knob {
+  transform: translateX(30px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nvx-header *,
   .nvx-header *::before,

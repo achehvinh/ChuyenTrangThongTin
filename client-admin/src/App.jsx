@@ -3,22 +3,19 @@ import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
+import AdminFloatingAI from "./components/AdminFloatingAI";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
-import ThongBao from "./pages/ThongBao";
 import DangNhap from "./pages/DangNhap";
-import CanhBao from "./pages/CanhBao";
-import LichHop from "./pages/LichHop";
 import ChuyenMuc from "./pages/ChuyenMuc";
 import ThuVien from "./pages/ThuVien";
-import BaiVietPage from "./pages/BaiVietPage";
-import GopY from "./pages/GopY";
 import UserApp from "./user-app/App.jsx";
 import KnowledgeManager from "./pages/KnowledgeManager";
-import QuanLyCanBo from "./pages/QuanLyCanBo";
-import QuanLyNguoiDung from "./pages/QuanLyNguoiDung";
-import QuanLyATGT from "./pages/QuanLyATGT";
 import QuanLyQuiz from "./pages/QuanLyQuiz";
+import QuanLyKhaoSat from "./pages/QuanLyKhaoSat";
+import QuanLyTTHC from "./pages/QuanLyTTHC";
+import QuanLyVideo from "./pages/QuanLyVideo";
+import TaiKhoanQuanTri from "./pages/TaiKhoanQuanTri";
 
 function Layout() {
   const location = useLocation();
@@ -42,23 +39,20 @@ function Layout() {
             <Route path="/" element={<DangNhap />} />
             <Route path="/dang-nhap" element={<DangNhap />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/thong-bao" element={<ProtectedRoute><ThongBao /></ProtectedRoute>} />
-            <Route path="/bai-viet" element={<ProtectedRoute><BaiVietPage /></ProtectedRoute>} />
-            <Route path="/canh-bao" element={<ProtectedRoute><CanhBao /></ProtectedRoute>} />
-            <Route path="/lich-hop" element={<ProtectedRoute><LichHop /></ProtectedRoute>} />
             <Route path="/chuyen-muc" element={<ProtectedRoute><ChuyenMuc /></ProtectedRoute>} />
             <Route path="/thu-vien" element={<ProtectedRoute><ThuVien /></ProtectedRoute>} />
-            <Route path="/gop-y" element={<ProtectedRoute><GopY /></ProtectedRoute>} />
-            <Route path="/quan-ly-can-bo" element={<ProtectedRoute><QuanLyCanBo /></ProtectedRoute>} />
-            <Route path="/quan-ly-nguoi-dung" element={<ProtectedRoute><QuanLyNguoiDung /></ProtectedRoute>} />
-            <Route path="/quan-ly-atgt" element={<ProtectedRoute><QuanLyATGT /></ProtectedRoute>} />
             <Route path="/quan-ly-quiz" element={<ProtectedRoute><QuanLyQuiz /></ProtectedRoute>} />
+            <Route path="/quan-ly-khao-sat" element={<ProtectedRoute><QuanLyKhaoSat /></ProtectedRoute>} />
+            <Route path="/quan-ly-tthc" element={<ProtectedRoute><QuanLyTTHC /></ProtectedRoute>} />
+            <Route path="/quan-ly-video" element={<ProtectedRoute><QuanLyVideo /></ProtectedRoute>} />
+            <Route path="/tai-khoan-quan-tri" element={<ProtectedRoute><TaiKhoanQuanTri /></ProtectedRoute>} />
             <Route path="/admin/knowledge" element={<ProtectedRoute><KnowledgeManager /></ProtectedRoute>} />
             <Route path="/user/*" element={<ProtectedRoute><UserApp basename="/user" /></ProtectedRoute>} />
             <Route path="/KnowledgeManager" element={<KnowledgeManager />} />
           </Routes>
         </div>
       </main>
+      {!isLoginPage && <AdminFloatingAI />}
     </div>
   );
 }

@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import './VideoPage.css';
-
-const API = import.meta.env.VITE_API_BASE_URL || 'https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1';
 
 const SvgIcons = {
   Building: () => (
@@ -61,25 +60,57 @@ export default function VideoPage() {
   const [copied, setCopied] = useState(false);
   const videoRef = useRef(null);
 
-  // Fetch danh sách video từ API backend
-  useEffect(() => {
-    axios.get(`${API}/bai-viet`, { params: { limit: 50, page: 1 } })
-      .then(r => {
-        const items = r.data.data || [];
-        const filtered = items.filter(bv => bv.video && bv.video.trim() !== '');
-        setVideoList(filtered);
-        
-        const stateVideoId = location.state?.activeVideoId;
-        const matched = filtered.find(v => v._id === stateVideoId);
-        if (matched) {
-          setActiveVideo(matched);
-        } else if (filtered.length > 0) {
-          setActiveVideo(filtered[0]);
-        }
-      })
-      .catch(err => console.error("Lỗi tải video tuyên truyền:", err))
-      .finally(() => setLoading(false));
+  // Đồng bộ danh sách video từ MongoDB (/api/v1/videos/public) + Realtime
+  const fetchVideos = useCallback(async () => {
+    const apiBase = getApiUrl();
+    try {
+      const res = await axios.get(`${apiBase}/videos/public`, { timeout: 8000 });
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        const mapped = res.data.data.map((v) => ({
+          _id: v._id,
+          tieu_de: v.title,
+          mo_ta: v.desc,
+          danh_muc: v.tag,
+          video: v.src,
+          anh_dai_dien: v.poster || '/huong-dan/suckhoe_step2.jpg',
+          luot_xem: v.views || 0,
+          createdAt: v.createdAt,
+        }));
+        setVideoList(mapped);
+        setActiveVideo((prev) => {
+          const stateVideoId = location.state?.activeVideoId;
+          const byState = stateVideoId && mapped.find((v) => v._id === stateVideoId);
+          if (byState) return byState;
+          const keepCurrent = prev && mapped.find((v) => v._id === prev._id);
+          return keepCurrent || mapped[0];
+        });
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // Fallback sang /bai-viet nếu chưa có /videos/public
+    }
+
+    try {
+      const r = await axios.get(`${apiBase}/bai-viet`, { params: { limit: 50, page: 1 } });
+      const items = r.data?.data || [];
+      const filtered = items.filter((bv) => bv.video && bv.video.trim() !== '');
+      setVideoList(filtered);
+      const stateVideoId = location.state?.activeVideoId;
+      const matched = filtered.find((v) => v._id === stateVideoId);
+      setActiveVideo(matched || filtered[0] || null);
+    } catch (err) {
+      console.error('Lỗi tải video tuyên truyền:', err);
+    } finally {
+      setLoading(false);
+    }
   }, [location.state?.activeVideoId]);
+
+  useEffect(() => {
+    fetchVideos();
+  }, [fetchVideos]);
+
+  useRealtimeSync('videos', fetchVideos);
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);

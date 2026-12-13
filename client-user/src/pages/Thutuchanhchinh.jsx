@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -28,11 +28,13 @@ import {
   PAGE_SIZE,
   MOCK_PROCEDURES,
   getCatalogProcedures,
+  fetchCatalogFromBackend,
   USE_MOCK_FALLBACK,
   normalizeList,
   formatFileSize,
   filterMockProcedures,
 } from "../utils/procedureUtils";
+import { useRealtimeSync } from "../utils/apiConfig";
 
 // ── BỘ ICON SVG CHUẨN HTML5 ──
 const SvgIcons = {
@@ -785,6 +787,18 @@ export default function Thutuchanhchinh() {
   const [sortBy, setSortBy] = useState("stt");
   const [expandedId, setExpandedId] = useState(null);
   const [statFilter, setStatFilter] = useState("all");
+  const [syncTick, setSyncTick] = useState(0);
+
+  const syncFromBackend = useCallback(async () => {
+    const fresh = await fetchCatalogFromBackend();
+    if (fresh) setSyncTick((t) => t + 1);
+  }, []);
+
+  useEffect(() => {
+    syncFromBackend();
+  }, [syncFromBackend]);
+
+  useRealtimeSync("tthc", syncFromBackend);
 
   // TOAST NOTIFICATION STATE (5 GIÂY TỰ ĐỘNG MẤT - DƯỚI PHẢI GIAO DIỆN)
   const [toast, setToast] = useState(null);
@@ -898,7 +912,7 @@ export default function Thutuchanhchinh() {
     setProcedures(filteredList);
     setTotalCount(filteredList.length);
     setLoading(false);
-  }, [keyword, groupId, page]);
+  }, [keyword, groupId, page, syncTick]);
 
 
 

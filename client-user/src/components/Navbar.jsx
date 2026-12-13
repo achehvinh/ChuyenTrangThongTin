@@ -159,8 +159,14 @@ export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openAccordions, setOpenAccordions] = useState({});
   const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('user_theme') || 'dark');
   const navListRef = useRef(null);
   const pillRef = useRef(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('user_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -234,7 +240,7 @@ export default function Navbar() {
     '/phong-chong-lua-dao',
   ];
   const isCyberDark =
-    pathLower === '/' || darkCyberPrefixes.some((prefix) => pathLower.startsWith(prefix));
+    theme === 'dark' || darkCyberPrefixes.some((prefix) => pathLower.startsWith(prefix));
 
   return (
     <header className={`nvx-header ${scrolled ? 'is-scrolled' : ''} ${isCyberDark ? 'nvx-header--cyber' : ''}`}>
@@ -313,8 +319,37 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        {/* ── RIGHT CONTROLS (MOBILE MENU TOGGLE) ── */}
+        {/* ── RIGHT CONTROLS (THEME TOGGLE + MOBILE MENU TOGGLE) ── */}
         <div className="nvx-actions">
+          {/* 3D GLOSSY DARK / LIGHT MODE TOGGLE (SYNCED WITH ADMIN) */}
+          <button
+            type="button"
+            className={`nvx-theme-toggle ${theme === 'dark' ? 'is-dark' : 'is-light'}`}
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            title={theme === 'dark' ? 'Chế độ tối đang bật — bấm để chuyển sáng' : 'Chế độ sáng đang bật — bấm để chuyển tối'}
+          >
+            <span className="nvx-theme-icon nvx-theme-icon--moon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
+            <span className="nvx-theme-icon nvx-theme-icon--sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+                <circle cx="12" cy="12" r="4" fill="currentColor" />
+                <line x1="12" y1="2" x2="12" y2="4.2" />
+                <line x1="12" y1="19.8" x2="12" y2="22" />
+                <line x1="4.93" y1="4.93" x2="6.5" y2="6.5" />
+                <line x1="17.5" y1="17.5" x2="19.07" y2="19.07" />
+                <line x1="2" y1="12" x2="4.2" y2="12" />
+                <line x1="19.8" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.5" y2="17.5" />
+                <line x1="17.5" y1="6.5" x2="19.07" y2="4.93" />
+              </svg>
+            </span>
+            <span className="nvx-theme-knob" />
+          </button>
+
           {/* MOBILE TOGGLE */}
           <button
             type="button"

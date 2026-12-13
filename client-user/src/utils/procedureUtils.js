@@ -15,8 +15,8 @@ let inMemoryCatalogCache = null;
 // Tải danh mục vĩnh viễn từ MongoDB Backend Server
 export async function fetchCatalogFromBackend() {
   try {
-    const res = await axios.get(`${getApiUrl()}/tthc-catalog`);
-    if (res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length >= 417) {
+    const res = await axios.get(`${getApiUrl()}/tthc-catalog`, { timeout: 12000 });
+    if (res.data && res.data.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
       inMemoryCatalogCache = res.data.data;
       try {
         localStorage.setItem("DAK_PXI_TTHC_CATALOG", JSON.stringify(res.data.data));
@@ -82,21 +82,15 @@ export function buildSpeakText(p) {
 }
 
 export function getCatalogProcedures() {
-  if (Array.isArray(inMemoryCatalogCache) && inMemoryCatalogCache.length >= 417) {
-    const p271 = inMemoryCatalogCache.find((p) => p.stt === 271);
-    if (p271 && p271.code === "1.014259.01") {
-      return inMemoryCatalogCache;
-    }
+  if (Array.isArray(inMemoryCatalogCache) && inMemoryCatalogCache.length > 0) {
+    return inMemoryCatalogCache;
   }
   try {
     const saved = localStorage.getItem("DAK_PXI_TTHC_CATALOG");
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length >= 417) {
-        const p271 = parsed.find((p) => p.stt === 271);
-        if (p271 && p271.code === "1.014259.01") {
-          return parsed;
-        }
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
       }
     }
   } catch (e) {}

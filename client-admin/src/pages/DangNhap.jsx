@@ -2,11 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import BrandMark from "../components/BrandMark";
+import { getApiUrl, PROD_API_URL } from "../utils/apiConfig";
 import "./DangNhap.css";
-
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1";
 
 export default function DangNhap() {
   const navigate = useNavigate();
@@ -22,10 +19,25 @@ export default function DangNhap() {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/auth/login`, {
-        username: username.trim(),
-        password,
-      });
+      let currentApi = getApiUrl();
+      let response;
+      try {
+        response = await axios.post(`${currentApi}/auth/login`, {
+          username: username.trim(),
+          password,
+        });
+      } catch (firstErr) {
+        // Nếu chạy local mà chưa bật server backend cổng 5000 → tự động chuyển sang API Cloud Vercel
+        if (!firstErr.response && currentApi !== PROD_API_URL) {
+          window.sessionStorage?.setItem("admin_use_cloud_api", "1");
+          response = await axios.post(`${PROD_API_URL}/auth/login`, {
+            username: username.trim(),
+            password,
+          });
+        } else {
+          throw firstErr;
+        }
+      }
 
       const token = response.data.token;
       localStorage.setItem("admin_token", token);
@@ -68,7 +80,7 @@ export default function DangNhap() {
 
           <h1 className="login-hero-title">
             Trung tâm Điều hành Số
-            <span>UBND Xã Đăk Pxi</span>
+            <span>Hệ thống Quản trị Cá nhân</span>
           </h1>
 
           <p className="login-hero-desc">
@@ -185,7 +197,7 @@ export default function DangNhap() {
           </form>
 
           <div className="login-footer">
-            <span>🏛️ UBND Xã Đăk Pxi — Tỉnh Quảng Ngãi © 2026</span>
+            <span>🏛️ Hệ thống Quản trị Số © 2026</span>
             <span>Kết nối mã hóa JWT • SSL</span>
           </div>
         </section>

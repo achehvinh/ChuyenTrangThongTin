@@ -22,6 +22,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/video', express.static(path.join(__dirname, '../client-user/public/video')));
 
 // ── Routes ──
 const citizenRoutes   = require("./routes/citizenRoutes");
@@ -42,6 +43,12 @@ const subscriberRoutes = require("./routes/subscriberRoutes");
 const quizRoutes = require("./routes/quizRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const tthcCatalogRoutes = require("./routes/tthcCatalogRoutes");
+const surveyRoutes = require("./routes/surveyRoutes");
+const chuyenMucRoutes = require("./routes/chuyenMucRoutes");
+const mediaRoutes = require("./routes/mediaRoutes");
+const videoRoutes = require("./routes/videoRoutes");
+const feedbackRoutes = require("./routes/feedbackRoutes");
+const syncRoutes = require("./routes/syncRoutes");
 
 app.use("/api/citizens",          citizenRoutes);
 app.use("/api/insurances",        insuranceRoutes);
@@ -69,6 +76,15 @@ app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/v1/tasks", taskRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/v1/surveys", surveyRoutes);
+app.use("/api/surveys", surveyRoutes);
+app.use("/api/v1/chuyen-muc", chuyenMucRoutes);
+app.use("/api/chuyen-muc", chuyenMucRoutes);
+app.use("/api/v1/media", mediaRoutes);
+app.use("/api/v1/videos", videoRoutes);
+app.use("/api/videos", videoRoutes);
+app.use("/api/v1/feedbacks", feedbackRoutes);
+app.use("/api/v1/sync", syncRoutes);
 app.get("/api/users/staff", require("./controllers/taskController").getStaffList);
 
 app.get("/api/v1", (req, res) => {

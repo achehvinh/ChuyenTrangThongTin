@@ -211,3 +211,156 @@ body { top: 0 !important; }
   background-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* ── USER PORTAL MANUAL DARK / LIGHT MODE TOGGLE (SYNCED WITH ADMIN) ── */
+.homepage-redesign,
+.hvs-shell,
+.qax-card,
+.plx-tile {
+  transition: background 0.35s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ═══ LIGHT MODE (SÁNG) FOR HOMEPAGE ═══ */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="light"] body {
+  background: #f4f7fe !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .homepage-redesign {
+  background:
+    radial-gradient(920px 460px at 12% 20%, rgba(56, 189, 248, 0.14), transparent 65%),
+    radial-gradient(880px 460px at 88% 40%, rgba(168, 85, 247, 0.12), transparent 65%),
+    linear-gradient(180deg, #f4f7fe 0%, #eef4ff 48%, #f8faff 100%) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .homepage-redesign .hpg-root {
+  opacity: 0.28 !important;
+}
+
+[data-theme="light"] .plx-eyebrow {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.12)) !important;
+  border-color: rgba(99, 102, 241, 0.24) !important;
+  color: #3730a3 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .plx-title {
+  background: linear-gradient(90deg, #1e3a8a 0%, #3730a3 50%, #6d28d9 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+[data-theme="light"] .plx-tile {
+  background: linear-gradient(160deg, #ffffff 0%, #f8faff 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.26) !important;
+  box-shadow: 0 12px 28px -16px rgba(30, 41, 59, 0.18) !important;
+}
+
+[data-theme="light"] .plx-tile-name,
+[data-theme="light"] .plx-tile h3,
+[data-theme="light"] .plx-tile strong {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .plx-tile-sub,
+[data-theme="light"] .plx-tile p,
+[data-theme="light"] .plx-tile span {
+  color: #475569 !important;
+}
+
+/* ═══ DARK MODE (TỐI) FOR HOMEPAGE & PAGES ═══ */
+[data-theme="dark"] {
+  --text: #cbd5e1;
+  --text-h: #f8fafc;
+  --bg: #050b18;
+  --border: rgba(125, 211, 252, 0.2);
+  --code-bg: #0f1a33;
+  --shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+  background:
+    radial-gradient(920px 480px at 14% 4%, rgba(0, 242, 254, 0.15), transparent 64%),
+    radial-gradient(900px 460px at 88% 10%, rgba(168, 85, 247, 0.18), transparent 64%),
+    #050b18 !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .homepage-redesign {
+  background:
+    radial-gradient(920px 460px at 12% 24%, rgb(0 242 254 / 0.1), transparent 65%),
+    radial-gradient(880px 460px at 88% 42%, rgb(168 85 247 / 0.14), transparent 65%),
+    linear-gradient(180deg, #050b18 0%, #071024 45%, #0a1229 100%) !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .homepage-redesign .hpg-root {
+  opacity: 1 !important;
+}
+
+[data-theme="dark"] .hvs-shell,
+[data-theme="dark"] .qax-card,
+[data-theme="dark"] .ksu-card,
+[data-theme="dark"] .ksu-form-header,
+[data-theme="dark"] .ksu-q-block,
+[data-theme="dark"] .ksu-empty-box,
+[data-theme="dark"] .ksu-success-card,
+[data-theme="dark"] .mobile-card-item,
+[data-theme="dark"] .gov-notice-wrapper {
+  background: linear-gradient(160deg, rgba(14, 24, 52, 0.92), rgba(9, 16, 36, 0.96)) !important;
+  border-color: rgba(125, 211, 252, 0.24) !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-theme="dark"] .hvs-eyebrow,
+[data-theme="dark"] .qax-eyebrow {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(56, 189, 248, 0.38) !important;
+  color: #67e8f9 !important;
+}
+
+[data-theme="dark"] .hvs-heading,
+[data-theme="dark"] .qax-title {
+  background: linear-gradient(90deg, #ffffff 0%, #67e8f9 50%, #c084fc 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+[data-theme="dark"] .qax-card-title,
+[data-theme="dark"] .ksu-card-body h3,
+[data-theme="dark"] .ksu-form-header h1,
+[data-theme="dark"] .ksu-q-title,
+[data-theme="dark"] .gov-notice-text {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .qax-subtitle,
+[data-theme="dark"] .qax-card-desc,
+[data-theme="dark"] .ksu-card-body p,
+[data-theme="dark"] .ksu-form-desc,
+[data-theme="dark"] .ksu-q-help {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .ksu-input,
+[data-theme="dark"] .ksu-choice-item,
+[data-theme="dark"] .ksu-scale-btn,
+[data-theme="dark"] .ksu-back-btn {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(125, 211, 252, 0.24) !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .ksu-choice-item.is-selected {
+  background: rgba(37, 99, 235, 0.28) !important;
+  border-color: #38bdf8 !important;
+}

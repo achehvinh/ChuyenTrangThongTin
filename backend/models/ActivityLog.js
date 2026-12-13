@@ -12,6 +12,17 @@ const activityLogSchema = new mongoose.Schema(
       required: true,
     },
 
+    actorRole: {
+      type: String,
+      default: "admin",
+    },
+
+    entity: {
+      type: String,
+      default: "system",
+      index: true,
+    },
+
     action: {
       type: String,
       required: true, // "CREATE", "UPDATE_PROGRESS", "SUBMIT", "APPROVE", "REVISION", "ASSIGN", "EXTEND", "CANCEL"

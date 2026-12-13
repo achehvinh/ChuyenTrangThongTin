@@ -123,7 +123,7 @@ export default function QuanLyQuiz() {
             <span>Quản Lý Thành Tích Cuộc Thi Hiệp Sĩ An Toàn Nguồn Nước</span>
           </h2>
           <p>
-            Danh sách chi tiết trẻ em & người dân tham gia thi trắc nghiệm kiến thức phòng chống đuối nước (UBND Xã Đăk Pxi)
+            Danh sách chi tiết người tham gia thi trắc nghiệm kiến thức trực tuyến
           </p>
         </div>
         <div className="header-actions-box">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ClipboardCheck,
   LayoutGrid,
   Monitor,
   ShieldCheck,
@@ -42,6 +43,17 @@ const QUICK_ITEMS = [
     cta: 'Khám phá ngay',
     path: '/chuyen-muc',
     Icon: LayoutGrid,
+  },
+  {
+    id: 'khao-sat',
+    side: 'left',
+    theme: 'blue',
+    badge: 'Ý kiến người dân',
+    title: 'Khảo sát trực tuyến',
+    desc: 'Tham gia trả lời các phiếu khảo sát công khai và đóng góp ý kiến nâng cao chất lượng phục vụ tại xã.',
+    cta: 'Tham gia ngay',
+    path: '/khao-sat',
+    Icon: ClipboardCheck,
   },
 ];
 

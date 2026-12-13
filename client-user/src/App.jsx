@@ -41,6 +41,7 @@ import ThienTaiPage from './pages/ThienTaiPage';
 import ThuTucChiTiet from "./pages/ThuTucChiTiet";
 import VideoPage from './pages/VideoPage';
 import DakPxiTodayPage from './pages/DakPxiTodayPage';
+import KhaoSatPage from './pages/KhaoSatPage';
 
 function AppLayout() {
   const location = useLocation();
@@ -89,6 +90,8 @@ function AppLayout() {
           <Route path="/quiz/:topic" element={<QuizGame />} />
           <Route path="/bau-cu" element={<Baucu />} />
           <Route path="/te-nan" element={<TeNanXaHoiPage />} />
+          <Route path="/khao-sat" element={<KhaoSatPage />} />
+          <Route path="/khao-sat/:id" element={<KhaoSatPage />} />
           <Route path="/:category" element={<AllFeaturesPage />} />
           <Route path="/alert" element={<TTSButton />} />
           <Route path="/drag-drop" element={<DragDrop />} />

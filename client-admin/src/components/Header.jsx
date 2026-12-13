@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './Header.css';
 
@@ -11,22 +11,6 @@ const PAGE_METADATA = {
     icon: '🤖',
     title: 'TRỢ LÝ & TRI THỨC AI',
   },
-  '/thong-bao': {
-    icon: '📢',
-    title: 'QUẢN LÝ THÔNG BÁO',
-  },
-  '/bai-viet': {
-    icon: '✍️',
-    title: 'BÀI VIẾT TUYÊN TRUYỀN',
-  },
-  '/canh-bao': {
-    icon: '🚨',
-    title: 'CẢNH BÁO KHẨN CẤP',
-  },
-  '/lich-hop': {
-    icon: '📅',
-    title: 'LỊCH HỌP 10 THÔN',
-  },
   '/chuyen-muc': {
     icon: '🗂️',
     title: 'QUẢN LÝ CHUYÊN MỤC',
@@ -35,41 +19,38 @@ const PAGE_METADATA = {
     icon: '🖼️',
     title: 'THƯ VIỆN TƯ LIỆU SỐ',
   },
-  '/gop-y': {
-    icon: '💬',
-    title: 'PHẢN ÁNH & HỎI ĐÁP',
-  },
-  '/quan-ly-can-bo': {
-    icon: '🔑',
-    title: 'CÁN BỘ & PHÂN QUYỀN',
-  },
-  '/quan-ly-nguoi-dung': {
-    icon: '🛡️',
-    title: 'HỒ SƠ & THẺ BHYT',
-  },
-  '/quan-ly-atgt': {
-    icon: '🚦',
-    title: 'AN TOÀN GIAO THÔNG',
-  },
   '/quan-ly-quiz': {
     icon: '🏅',
     title: 'CUỘC THI HIỆP SĨ SỐ',
+  },
+  '/quan-ly-khao-sat': {
+    icon: '📋',
+    title: 'QUẢN LÝ KHẢO SÁT',
+  },
+  '/quan-ly-tthc': {
+    icon: '📑',
+    title: 'DANH MỤC THỦ TỤC HÀNH CHÍNH',
+  },
+  '/quan-ly-video': {
+    icon: '🎬',
+    title: 'QUẢN LÝ KÊNH VIDEO',
+  },
+  '/tai-khoan-quan-tri': {
+    icon: '🪪',
+    title: 'TÀI KHOẢN QUẢN TRỊ',
   },
 };
 
 const QUICK_MODULES = [
   { label: 'Tổng quan & Biểu đồ phân tích', path: '/dashboard', tag: 'Dashboard' },
   { label: 'Trợ lý AI & Kho tri thức số', path: '/admin/knowledge', tag: 'AI' },
-  { label: 'Đăng thông báo UBND xã', path: '/thong-bao', tag: 'Thông báo' },
-  { label: 'Biên tập bài viết tuyên truyền', path: '/bai-viet', tag: 'Bài viết' },
-  { label: 'Phát cảnh báo khẩn cấp 10 thôn', path: '/canh-bao', tag: 'Khẩn cấp' },
-  { label: 'Quản lý lịch họp thôn', path: '/lich-hop', tag: 'Lịch họp' },
-  { label: 'Hồ sơ công dân & Thẻ BHYT', path: '/quan-ly-nguoi-dung', tag: 'BHYT' },
-  { label: 'Phản ánh & Hỏi đáp người dân', path: '/gop-y', tag: 'Dân nguyện' },
   { label: 'Thư viện hình ảnh & tài liệu', path: '/thu-vien', tag: 'Tư liệu' },
-  { label: 'Quản lý An toàn giao thông', path: '/quan-ly-atgt', tag: 'ATGT' },
+  { label: 'Quản lý Chuyên mục', path: '/chuyen-muc', tag: 'Chuyên mục' },
   { label: 'Kết quả cuộc thi Hiệp sĩ', path: '/quan-ly-quiz', tag: 'Cuộc thi' },
-  { label: 'Đội ngũ cán bộ & phân quyền', path: '/quan-ly-can-bo', tag: 'Hệ thống' },
+  { label: 'Quản lý khảo sát trực tuyến', path: '/quan-ly-khao-sat', tag: 'Khảo sát' },
+  { label: 'Danh mục Thủ tục Hành chính (417)', path: '/quan-ly-tthc', tag: 'TTHC' },
+  { label: 'Quản lý Kênh Video hướng dẫn & tuyên truyền', path: '/quan-ly-video', tag: 'Video' },
+  { label: 'Quản lý Tài khoản Quản trị', path: '/tai-khoan-quan-tri', tag: 'Bảo mật' },
 ];
 
 export default function Header({ onToggleSidebar }) {
@@ -79,35 +60,32 @@ export default function Header({ onToggleSidebar }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDrop, setShowSearchDrop] = useState(false);
   const [showNotifDrop, setShowNotifDrop] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('admin_theme') || 'light');
 
   const searchRef = useRef(null);
-  const userRef = useRef(null);
+  const searchInputRef = useRef(null);
   const notifRef = useRef(null);
 
-  const [adminUser, setAdminUser] = useState(() => ({
-    fullName: localStorage.getItem('admin_fullname') || 'Quản trị viên Hệ thống',
-    username: localStorage.getItem('admin_username') || 'Vhxh',
-    roleTitle:
-      localStorage.getItem('admin_role') === 'truongphong'
-        ? 'Trưởng phòng VH-XH'
-        : 'Quản trị hệ thống',
-    phone: '0339.310.915',
-    email: 'vhxh.dakpxi@quangngai.gov.vn',
-  }));
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('admin_theme', theme);
+  }, [theme]);
 
-  const [passForm, setPassForm] = useState({
-    oldPass: '',
-    newPass: '',
-    confirmPass: '',
-  });
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setShowSearchDrop(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (searchRef.current && !searchRef.current.contains(e.target)) setShowSearchDrop(false);
-      if (userRef.current && !userRef.current.contains(e.target)) setShowUserMenu(false);
       if (notifRef.current && !notifRef.current.contains(e.target)) setShowNotifDrop(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -125,23 +103,11 @@ export default function Header({ onToggleSidebar }) {
       m.tag.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const initials = (adminUser.fullName || 'AD')
-    .split(' ')
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
-  const handleLogout = () => {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_role');
-    localStorage.removeItem('admin_username');
-    localStorage.removeItem('admin_fullname');
-    navigate('/dang-nhap');
-  };
-
   return (
     <header className="admin-header-bar">
+      {/* ANIMATED MULTI-COLOR LED AURORA BACKGROUND */}
+      <div className="admin-header-led-bg" aria-hidden="true" />
+
       {/* LEFT: MOBILE MENU + BREADCRUMB + PAGE TITLE */}
       <div className="admin-header-left">
         <button
@@ -205,15 +171,74 @@ export default function Header({ onToggleSidebar }) {
                 </defs>
 
                 {/* Cyber HUD subtle grid */}
-                <line x1="6" y1="39" x2="78" y2="39" stroke="rgba(125,211,252,0.28)" strokeWidth="1" />
-                <line x1="6" y1="26" x2="78" y2="26" stroke="rgba(125,211,252,0.12)" strokeWidth="1" strokeDasharray="3 3" />
-                <line x1="6" y1="14" x2="78" y2="14" stroke="rgba(125,211,252,0.12)" strokeWidth="1" strokeDasharray="3 3" />
+                <line
+                  x1="6"
+                  y1="39"
+                  x2="78"
+                  y2="39"
+                  stroke="rgba(125,211,252,0.28)"
+                  strokeWidth="1"
+                />
+                <line
+                  x1="6"
+                  y1="26"
+                  x2="78"
+                  y2="26"
+                  stroke="rgba(125,211,252,0.12)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <line
+                  x1="6"
+                  y1="14"
+                  x2="78"
+                  y2="14"
+                  stroke="rgba(125,211,252,0.12)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
 
                 {/* 4 Live Animated Neon Equalizer / Analytics Bars */}
-                <rect x="12" y="18" width="11" height="21" rx="3.5" fill="url(#cyBar1)" className="cy-bar cy-bar--1" filter="url(#cyGlow)" />
-                <rect x="28" y="11" width="11" height="28" rx="3.5" fill="url(#cyBar2)" className="cy-bar cy-bar--2" filter="url(#cyGlow)" />
-                <rect x="44" y="15" width="11" height="24" rx="3.5" fill="url(#cyBar3)" className="cy-bar cy-bar--3" filter="url(#cyGlow)" />
-                <rect x="60" y="8" width="11" height="31" rx="3.5" fill="url(#cyBar4)" className="cy-bar cy-bar--4" filter="url(#cyGlow)" />
+                <rect
+                  x="12"
+                  y="18"
+                  width="11"
+                  height="21"
+                  rx="3.5"
+                  fill="url(#cyBar1)"
+                  className="cy-bar cy-bar--1"
+                  filter="url(#cyGlow)"
+                />
+                <rect
+                  x="28"
+                  y="11"
+                  width="11"
+                  height="28"
+                  rx="3.5"
+                  fill="url(#cyBar2)"
+                  className="cy-bar cy-bar--2"
+                  filter="url(#cyGlow)"
+                />
+                <rect
+                  x="44"
+                  y="15"
+                  width="11"
+                  height="24"
+                  rx="3.5"
+                  fill="url(#cyBar3)"
+                  className="cy-bar cy-bar--3"
+                  filter="url(#cyGlow)"
+                />
+                <rect
+                  x="60"
+                  y="8"
+                  width="11"
+                  height="31"
+                  rx="3.5"
+                  fill="url(#cyBar4)"
+                  className="cy-bar cy-bar--4"
+                  filter="url(#cyGlow)"
+                />
 
                 {/* Live Electric Pulse Wave shooting across the bars */}
                 <path
@@ -248,20 +273,21 @@ export default function Header({ onToggleSidebar }) {
 
       {/* RIGHT: QUICK COMMAND SEARCH + SYNC STATUS + NOTIFICATIONS + PROFILE */}
       <div className="admin-header-controls">
-        {/* QUICK SEARCH */}
+        {/* QUICK SEARCH — iOS LIQUID GLASS DEPTH */}
         <div className="admin-cmd-search" ref={searchRef}>
           <svg
-            width="15"
-            height="15"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth="2.3"
           >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <input
+            ref={searchInputRef}
             type="text"
             placeholder="Tìm nhanh nghiệp vụ..."
             value={searchQuery}
@@ -271,6 +297,7 @@ export default function Header({ onToggleSidebar }) {
               setShowSearchDrop(true);
             }}
           />
+          <kbd className="admin-cmd-kbd">⌘K</kbd>
           {showSearchDrop && (
             <div className="admin-cmd-dropdown">
               <div className="admin-cmd-head">Chuyển nhanh phân hệ</div>
@@ -303,24 +330,51 @@ export default function Header({ onToggleSidebar }) {
           <span>Đồng bộ User Portal</span>
         </div>
 
-        {/* NOTIFICATIONS */}
+        {/* 3D GLOSSY VIOLET NOTIFICATION BELL */}
         <div className="admin-notif-wrap" ref={notifRef}>
           <button
             type="button"
-            className="admin-notif-bell"
+            className="admin-notif-bell admin-notif-bell--3d"
             onClick={() => setShowNotifDrop(!showNotifDrop)}
             title="Thông báo điều hành"
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            <svg viewBox="0 0 44 44" className="admin-bell-3d-svg" fill="none">
+              <defs>
+                <radialGradient id="bell3dBody" cx="35%" cy="25%" r="75%">
+                  <stop offset="0%" stopColor="#d8b4fe" />
+                  <stop offset="42%" stopColor="#8b5cf6" />
+                  <stop offset="85%" stopColor="#6d28d9" />
+                  <stop offset="100%" stopColor="#4c1d95" />
+                </radialGradient>
+                <linearGradient id="bell3dShine" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.75)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                </linearGradient>
+                <filter id="bell3dGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow
+                    dx="0"
+                    dy="3"
+                    stdDeviation="3.2"
+                    floodColor="#7c3aed"
+                    floodOpacity="0.65"
+                  />
+                </filter>
+              </defs>
+              {/* Clapper */}
+              <circle cx="22" cy="34.5" r="3.6" fill="url(#bell3dBody)" filter="url(#bell3dGlow)" />
+              {/* Bell Dome */}
+              <path
+                d="M22 6.5C20.5 6.5 19.4 7.5 19.3 8.9C14.1 10.2 10.8 14.9 10.8 20.6V25.5C10.8 27.1 9.8 28.5 8.5 29.3C7.4 30 7.9 31.8 9.2 31.8H34.8C36.1 31.8 36.6 30 35.5 29.3C34.2 28.5 33.2 27.1 33.2 25.5V20.6C33.2 14.9 29.9 10.2 24.7 8.9C24.6 7.5 23.5 6.5 22 6.5Z"
+                fill="url(#bell3dBody)"
+                filter="url(#bell3dGlow)"
+              />
+              {/* 3D Specular Highlight */}
+              <path
+                d="M15.4 15.2C14.1 17 13.7 19.4 13.7 22.2"
+                stroke="url(#bell3dShine)"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
             </svg>
             <span className="admin-notif-badge">3</span>
           </button>
@@ -335,263 +389,86 @@ export default function Header({ onToggleSidebar }) {
                 className="admin-notif-item"
                 onClick={() => {
                   setShowNotifDrop(false);
-                  navigate('/quan-ly-nguoi-dung');
+                  navigate('/admin/knowledge');
                 }}
               >
                 <span className="notif-dot notif-dot--emerald" />
                 <div>
-                  <p>12 hồ sơ BHYT hộ gia đình vừa đồng bộ lên hệ thống</p>
-                  <small>10 phút trước • Quản lý BHYT</small>
+                  <p>Kho tri thức Trợ lý AI vừa đồng bộ dữ liệu thủ tục mới</p>
+                  <small>10 phút trước • Tri thức AI</small>
                 </div>
               </div>
               <div
                 className="admin-notif-item"
                 onClick={() => {
                   setShowNotifDrop(false);
-                  navigate('/gop-y');
+                  navigate('/quan-ly-quiz');
                 }}
               >
                 <span className="notif-dot notif-dot--violet" />
                 <div>
-                  <p>Người dân thôn Đăk Wek gửi câu hỏi về gia hạn thẻ BHYT</p>
-                  <small>35 phút trước • Phản ánh & Hỏi đáp</small>
+                  <p>Có lượt tham gia mới tại Cuộc thi Hiệp sĩ số Đăk Pxi</p>
+                  <small>35 phút trước • Cuộc thi Hiệp sĩ</small>
                 </div>
               </div>
               <div
                 className="admin-notif-item"
                 onClick={() => {
                   setShowNotifDrop(false);
-                  navigate('/lich-hop');
+                  navigate('/quan-ly-atgt');
                 }}
               >
                 <span className="notif-dot notif-dot--amber" />
                 <div>
-                  <p>Lịch họp thôn Đăk Xế Kơ Ne sắp diễn ra cuối tuần này</p>
-                  <small>2 giờ trước • Lịch họp thôn</small>
+                  <p>Chuyên mục An toàn giao thông đã cập nhật dữ liệu mới</p>
+                  <small>2 giờ trước • An toàn giao thông</small>
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* USER PROFILE PILL */}
-        <div className="admin-user-pill-wrapper" ref={userRef}>
-          <button
-            type="button"
-            className="admin-user-pill"
-            onClick={() => setShowUserMenu(!showUserMenu)}
-          >
-            <div className="admin-user-text">
-              <span className="admin-user-name">{adminUser.fullName}</span>
-              <span className="admin-user-role">{adminUser.roleTitle}</span>
-            </div>
-            <div className="admin-user-avatar">{initials || 'AD'}</div>
-          </button>
-
-          {showUserMenu && (
-            <div className="admin-user-dropdown">
-              <div className="admin-user-drop-head">
-                <div className="admin-user-drop-name">{adminUser.fullName}</div>
-                <div className="admin-user-drop-sub">🏛️ Phòng Văn hóa - Xã hội • Xã Đăk Pxi</div>
-              </div>
-
-              <div className="admin-user-drop-body">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    setShowProfileModal(true);
-                  }}
-                  className="admin-user-drop-item"
-                >
-                  <span>👤</span>
-                  <span>Thông tin hồ sơ cán bộ</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    setShowPasswordModal(true);
-                  }}
-                  className="admin-user-drop-item"
-                >
-                  <span>🔐</span>
-                  <span>Đổi mật khẩu bảo mật</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    navigate('/admin/knowledge');
-                  }}
-                  className="admin-user-drop-item"
-                >
-                  <span>🤖</span>
-                  <span>Cấu hình Trợ lý AI</span>
-                </button>
-
-                <div className="admin-user-drop-divider" />
-
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="admin-user-drop-item admin-user-drop-item--logout"
-                >
-                  <span>🚪</span>
-                  <span>Đăng xuất phiên làm việc</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        {/* DARK / LIGHT MODE TOGGLE SWITCH (NEXT TO BELL) */}
+        <button
+          type="button"
+          className={`admin-theme-toggle ${theme === 'dark' ? 'is-dark' : 'is-light'}`}
+          onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+          title={
+            theme === 'dark'
+              ? 'Chế độ tối đang bật — bấm để chuyển sáng'
+              : 'Chế độ sáng đang bật — bấm để chuyển tối'
+          }
+        >
+          <span className="admin-theme-icon admin-theme-icon--moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
+          <span className="admin-theme-icon admin-theme-icon--sun" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+              <line x1="12" y1="2" x2="12" y2="4.2" />
+              <line x1="12" y1="19.8" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="6.5" y2="6.5" />
+              <line x1="17.5" y1="17.5" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="4.2" y2="12" />
+              <line x1="19.8" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="6.5" y2="17.5" />
+              <line x1="17.5" y1="6.5" x2="19.07" y2="4.93" />
+            </svg>
+          </span>
+          <span className="admin-theme-knob" />
+        </button>
       </div>
-
-      {/* MODAL 1: PROFILE */}
-      {showProfileModal && (
-        <div className="admin-modal-overlay" onClick={() => setShowProfileModal(false)}>
-          <div
-            className="admin-modal-content"
-            style={{ maxWidth: '500px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="admin-modal-head">
-              <h3>👤 Hồ sơ Cán bộ Quản trị</h3>
-              <button className="admin-modal-close" onClick={() => setShowProfileModal(false)}>
-                ✕
-              </button>
-            </div>
-            <div className="admin-modal-body">
-              <div className="admin-form-group">
-                <label>Họ và tên cán bộ</label>
-                <input
-                  type="text"
-                  value={adminUser.fullName}
-                  onChange={(e) => setAdminUser({ ...adminUser, fullName: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Tên tài khoản</label>
-                <input
-                  type="text"
-                  value={adminUser.username}
-                  onChange={(e) => setAdminUser({ ...adminUser, username: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Chức danh nghiệp vụ</label>
-                <input
-                  type="text"
-                  value={adminUser.roleTitle}
-                  onChange={(e) => setAdminUser({ ...adminUser, roleTitle: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Điện thoại công vụ</label>
-                <input
-                  type="text"
-                  value={adminUser.phone}
-                  onChange={(e) => setAdminUser({ ...adminUser, phone: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Email công vụ</label>
-                <input
-                  type="email"
-                  value={adminUser.email}
-                  onChange={(e) => setAdminUser({ ...adminUser, email: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <button
-                type="button"
-                className="admin-submit-btn"
-                onClick={() => {
-                  localStorage.setItem('admin_fullname', adminUser.fullName);
-                  localStorage.setItem('admin_username', adminUser.username);
-                  setShowProfileModal(false);
-                }}
-              >
-                💾 Lưu thay đổi hồ sơ
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 2: PASSWORD */}
-      {showPasswordModal && (
-        <div className="admin-modal-overlay" onClick={() => setShowPasswordModal(false)}>
-          <div
-            className="admin-modal-content"
-            style={{ maxWidth: '440px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="admin-modal-head">
-              <h3>🔐 Đổi Mật khẩu Bảo mật</h3>
-              <button className="admin-modal-close" onClick={() => setShowPasswordModal(false)}>
-                ✕
-              </button>
-            </div>
-            <div className="admin-modal-body">
-              <div className="admin-form-group">
-                <label>Mật khẩu hiện tại</label>
-                <input
-                  type="password"
-                  placeholder="Nhập mật khẩu hiện tại..."
-                  value={passForm.oldPass}
-                  onChange={(e) => setPassForm({ ...passForm, oldPass: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Mật khẩu mới</label>
-                <input
-                  type="password"
-                  placeholder="Tối thiểu 8 ký tự..."
-                  value={passForm.newPass}
-                  onChange={(e) => setPassForm({ ...passForm, newPass: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <div className="admin-form-group">
-                <label>Xác nhận mật khẩu mới</label>
-                <input
-                  type="password"
-                  placeholder="Nhập lại mật khẩu mới..."
-                  value={passForm.confirmPass}
-                  onChange={(e) => setPassForm({ ...passForm, confirmPass: e.target.value })}
-                  className="admin-input"
-                />
-              </div>
-              <button
-                type="button"
-                className="admin-submit-btn"
-                onClick={() => {
-                  if (!passForm.oldPass || !passForm.newPass) {
-                    alert('Vui lòng nhập đầy đủ mật khẩu!');
-                    return;
-                  }
-                  if (passForm.newPass !== passForm.confirmPass) {
-                    alert('Mật khẩu xác nhận chưa khớp!');
-                    return;
-                  }
-                  setShowPasswordModal(false);
-                  setPassForm({ oldPass: '', newPass: '', confirmPass: '' });
-                  alert('Đã cập nhật mật khẩu thành công!');
-                }}
-              >
-                🔒 Xác nhận đổi mật khẩu
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
