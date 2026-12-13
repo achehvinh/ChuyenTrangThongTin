@@ -207,8 +207,8 @@ router.put("/account", authAdmin, async (req, res) => {
   }
 });
 
-// Vô hiệu hóa hoàn toàn các endpoint tạo/quản lý nhiều cán bộ cũ
-router.all("/users*", authAdmin, (req, res) => {
+// Vô hiệu hóa hoàn toàn các endpoint tạo/quản lý nhiều cán bộ cũ (tương thích Express 5)
+router.use("/users", authAdmin, (req, res) => {
   return res.status(403).json({
     success: false,
     message: "Hệ thống chỉ sử dụng duy nhất 1 tài khoản Quản trị viên.",
