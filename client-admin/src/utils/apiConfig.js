@@ -6,7 +6,7 @@ import axios from "axios";
  * Cả hai luôn trỏ về cùng 1 Backend & MongoDB duy nhất ở cả môi trường Local lẫn Production
  */
 export const PROD_API_URL = "https://chuyen-trang-thong-tin-6os5.vercel.app/api/v1";
-export const PROD_USER_PORTAL_URL = "https://chuyen-trang-thong-tin.vercel.app";
+export const PROD_USER_PORTAL_URL = "https://chuyentrangvanhoaxahoi-xadakpxi.vercel.app";
 
 export const getLocalApiUrl = () => {
   if (typeof window !== "undefined" && window.location) {

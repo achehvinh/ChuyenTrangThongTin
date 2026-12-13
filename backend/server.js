@@ -8,7 +8,9 @@ const http = require("http");
 dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const connectDB = require("./config/db");
-connectDB();
+if (!process.env.VERCEL) {
+  connectDB();
+}
 
 const app = express();
 const server = http.createServer(app);
@@ -23,6 +25,20 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/video', express.static(path.join(__dirname, '../client-user/public/video')));
+
+// Đảm bảo MongoDB đã kết nối trước mọi API trên môi trường Serverless (Vercel)
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      message: "Máy chủ chưa kết nối được MongoDB. Vui lòng kiểm tra biến MONGO_URI trên Vercel và IP Whitelist (0.0.0.0/0) trên MongoDB Atlas.",
+      detail: err.message,
+    });
+  }
+});
 
 // ── Routes ──
 const citizenRoutes   = require("./routes/citizenRoutes");
