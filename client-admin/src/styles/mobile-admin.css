@@ -1,0 +1,149 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE POLISH — CLIENT ADMIN (ĐIỆN THOẠI & TABLET)
+   Giao diện quản trị rõ ràng, mượt mà, dễ bấm trên màn hình điện thoại
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root,
+.app-shell,
+.app-main,
+.app-content-area {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* ── TABLET & MOBILE (<= 768px) ── */
+@media (max-width: 768px) {
+  /* Ngăn iOS Safari tự phóng to khi bấm vào ô nhập liệu */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .app-content-area {
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ── HEADER GỌN GÀNG TRÊN ĐIỆN THOẠI ── */
+  .admin-header,
+  .topbar,
+  header {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    gap: 8px !important;
+  }
+
+  /* ── DASHBOARD TỔNG QUAN ── */
+  .dash-kpi-grid,
+  .ks-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .dash-grid-2,
+  .dash-main-grid,
+  .dash-charts-grid,
+  .ks-overview-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── QUẢN LÝ KHẢO SÁT (TABS CUỘN NGANG MƯỢT + FORM 1 CỘT) ── */
+  .ks-header-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .ks-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .ks-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ks-tabs > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
+  }
+
+  .ks-table-wrap,
+  .table-responsive,
+  .tthc-admin-table-wrap {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ks-form-grid,
+  .ks-q-grid,
+  .ks-builder-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* ── QUẢN LÝ CHUYÊN MỤC / VIDEO / THƯ VIỆN / TTHC ── */
+  .cm-admin-grid,
+  .vid-admin-grid,
+  .tv-admin-grid,
+  .tthc-bento-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── MODAL GỌN TRONG KHUNG MÀN HÌNH ĐIỆN THOẠI ── */
+  .qr-modal-card,
+  .cm-modal-card,
+  .vid-modal-card,
+  .tthc-modal-card {
+    width: calc(100vw - 24px) !important;
+    max-width: 460px !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    padding: 18px 14px !important;
+    border-radius: 18px !important;
+  }
+
+  /* ── ROBOT AI ADMIN GỌN GÀNG TRÊN ĐIỆN THOẠI ── */
+  .afa-root {
+    right: 10px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .afa-panel {
+    width: calc(100vw - 20px) !important;
+    max-width: 400px !important;
+    height: min(76dvh, 560px) !important;
+    right: 0 !important;
+  }
+
+  .afa-fab {
+    transform: scale(0.84);
+    transform-origin: bottom right;
+  }
+}
+
+/* ── ĐIỆN THOẠI MÀN HÌNH HẸP (<= 420px) ── */
+@media (max-width: 420px) {
+  .dash-kpi-grid,
+  .ks-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

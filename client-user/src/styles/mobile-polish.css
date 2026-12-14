@@ -1,0 +1,258 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE POLISH — CLIENT USER (ĐIỆN THOẠI & TABLET)
+   Đảm bảo hiển thị rõ ràng, sắc nét, không tràn ngang, không đè nút
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root,
+.app-content {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+/* ── TABLET & MOBILE (<= 768px) ── */
+@media (max-width: 768px) {
+  /* Ngăn iOS Safari tự phóng to khi bấm vào ô nhập liệu */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Vùng chạm thoải mái cho bà con trên màn hình cảm ứng */
+  button,
+  .ksu-cta-btn,
+  .ksu-back-btn,
+  .ksu-submit-btn {
+    min-height: 42px;
+  }
+
+  /* Chừa khoảng trống cuối trang để không bị nút nổi che nội dung */
+  .app-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ── CHUYÊN MỤC (ChuyenMucPage) ── */
+  .cmz-page {
+    padding: 18px 12px 48px !important;
+  }
+
+  .cmz-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .cmz-card {
+    border-radius: 18px !important;
+  }
+
+  .cmz-media {
+    height: 190px !important;
+  }
+
+  .cmz-body {
+    padding: 16px !important;
+    gap: 12px !important;
+  }
+
+  .cmz-card-title {
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+  }
+
+  .cmz-card-desc {
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+  }
+
+  /* ── KHẢO SÁT TRỰC TUYẾN (KhaoSatPage) ── */
+  .ksu-page,
+  .ksu-page--narrow {
+    padding: 16px 12px 48px !important;
+    max-width: 100% !important;
+  }
+
+  .ksu-hero {
+    padding: 22px 16px !important;
+    border-radius: 20px !important;
+  }
+
+  .ksu-hero h1 {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+  }
+
+  .ksu-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .ksu-form {
+    padding: 18px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  .ksu-form-header h1 {
+    font-size: 21px !important;
+    line-height: 1.35 !important;
+  }
+
+  .ksu-form-desc,
+  .ksu-q-help {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+
+  .ksu-form-info-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .ksu-two-cols {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .ksu-q-block {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  .ksu-q-title {
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+  }
+
+  .ksu-option-item {
+    padding: 12px 14px !important;
+    font-size: 15.5px !important;
+  }
+
+  .ksu-submit-btn,
+  .ksu-cta-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* ── THỦ TỤC HÀNH CHÍNH (Thutuchanhchinh & ThuTucChiTiet) ── */
+  .tthc-quick-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .tthc-chip-filter {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 6px !important;
+  }
+
+  .tthc-chip-filter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tthc-chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  .tthc-card-main {
+    padding: 14px !important;
+    gap: 14px !important;
+  }
+
+  .tthc-card-left {
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+
+  .tthc-card-title {
+    font-size: 15.5px !important;
+  }
+
+  .tthc-qr-link-wrap {
+    width: 100% !important;
+  }
+
+  .tthc-qr-glass-box {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+
+  /* ── BẢNG XẾP HẠNG 10 THÔN ── */
+  .vlb-wrap {
+    padding: 18px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  .vlb-podium {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* ── MODAL QR & CHỨNG NHẬN (KHÔNG TRÀN MÀN HÌNH) ── */
+  .qr-modal-card,
+  .cert-modal-card {
+    width: calc(100vw - 24px) !important;
+    max-width: 440px !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    padding: 18px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  /* ── SẮP XẾP GỌN CÁC NÚT NỔI GÓC DƯỚI (KHÔNG ĐÈ LÊN NHAU) ── */
+  .px-pwa-banner {
+    left: 10px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+    max-width: calc(100vw - 110px) !important;
+  }
+
+  .scroll-to-top,
+  .scroll-top-btn {
+    right: 14px !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* ── ĐIỆN THOẠI MÀN HÌNH NHỎ (<= 430px) ── */
+@media (max-width: 430px) {
+  .cmz-media {
+    height: 170px !important;
+  }
+
+  .ksu-hero h1 {
+    font-size: 20px !important;
+  }
+
+  .vr-btn--sm {
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+
+  .vr-btn--md {
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+  }
+}
