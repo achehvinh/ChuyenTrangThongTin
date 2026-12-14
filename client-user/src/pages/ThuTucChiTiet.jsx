@@ -11,6 +11,7 @@ import {
   getCitizenSessionId,
 } from "../utils/procedureUtils";
 import { StepGuide, FormDownloadList, QuestionBox, RatingBox } from "./Thutuchanhchinh";
+import VoiceReaderButton from "../components/VoiceReaderButton";
 
 // ── BỘ ICON VECTOR SVG CHUẨN HTML5 ──
 const SvgIcons = {
@@ -87,41 +88,17 @@ const SvgIcons = {
   )
 };
 
-// ── NÚT PHÁT GIỌNG NÓI HƯỚNG DẪN ──
+// ── NÚT PHÁT GIỌNG NÓI HƯỚNG DẪN (NÂNG CẤP GIỌNG TIẾNG VIỆT RÕ RÀNG) ──
 function SpeakButton({ procedure }) {
-  const [speaking, setSpeaking] = useState(false);
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
-
-  useEffect(() => {
-    return () => {
-      if (supported) window.speechSynthesis.cancel();
-    };
-  }, [supported]);
-
-  function toggleSpeak() {
-    if (!supported) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const utter = new SpeechSynthesisUtterance(buildSpeakText(procedure));
-    utter.lang = "vi-VN";
-    utter.rate = 0.95;
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
-    setSpeaking(true);
-  }
-
-  if (!supported) return null;
-
+  if (!procedure) return null;
   return (
-    <button type="button" className="tthc-speak-btn" onClick={toggleSpeak}>
-      {speaking ? <SvgIcons.Stop /> : <SvgIcons.Volume />}
-      <span>{speaking ? "Dừng đọc" : "Nghe hướng dẫn giọng nói"}</span>
-    </button>
+    <VoiceReaderButton
+      id={`tthc-detail-${procedure.slug || procedure.id || procedure.code}`}
+      title={procedure.title}
+      text={buildSpeakText(procedure)}
+      label="Nghe hướng dẫn giọng nói"
+      size="md"
+    />
   );
 }
 

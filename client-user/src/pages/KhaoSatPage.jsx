@@ -7,6 +7,7 @@ import NeonLoader from '../components/NeonLoader';
 import QrShareModal from '../components/QrShareModal';
 import CertificateBadgeModal from '../components/CertificateBadgeModal';
 import VillageLeaderboard from '../components/VillageLeaderboard';
+import VoiceReaderButton from '../components/VoiceReaderButton';
 import './KhaoSatPage.css';
 
 // Âm thanh chuông chúc mừng nhẹ nhàng bằng Web Audio API
@@ -251,9 +252,18 @@ export default function KhaoSatPage() {
                   <img src={s.coverImage} alt={s.title} className="ksu-card-cover" />
                 )}
                 <div className="ksu-card-body">
-                  <div className="ksu-card-badges">
-                    <span className="ksu-pill ksu-pill--green">● Đang mở</span>
-                    <span className="ksu-pill ksu-pill--blue">{s.questionCount} câu hỏi</span>
+                  <div className="ksu-card-badges" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="ksu-pill ksu-pill--green">● Đang mở</span>
+                      <span className="ksu-pill ksu-pill--blue">{s.questionCount} câu hỏi</span>
+                    </div>
+                    <VoiceReaderButton
+                      id={`ks-card-${s._id}`}
+                      title={s.title}
+                      text={`Khảo sát: ${s.title}. ${s.description || ''}. Gồm ${s.questionCount} câu hỏi. Đối tượng: ${s.targetAudience || 'Toàn thể nhân dân'}.`}
+                      label="Nghe đọc"
+                      size="sm"
+                    />
                   </div>
                   <h3>{s.title}</h3>
                   {s.description && <p>{s.description}</p>}
@@ -376,6 +386,22 @@ export default function KhaoSatPage() {
             <div className="ksu-form-info-row">
               <span>🎯 Đối tượng: {survey.targetAudience}</span>
               <span>📅 Thời hạn: {formatDate(survey.startDate)} → {formatDate(survey.endDate)}</span>
+              <VoiceReaderButton
+                id={`ks-full-${survey._id}`}
+                title={survey.title}
+                text={`Khảo sát trực tuyến: ${survey.title}. ${survey.description || ''}. Gồm ${(survey.questions || []).length} câu hỏi. ${(survey.questions || [])
+                  .map(
+                    (q, i) =>
+                      `Câu ${i + 1}: ${q.title}. ${
+                        Array.isArray(q.options) && q.options.length > 0
+                          ? `Các lựa chọn gồm: ${q.options.join(', ')}.`
+                          : ''
+                      }`
+                  )
+                  .join(' ')}`}
+                label="Nghe đọc toàn bộ khảo sát"
+                size="md"
+              />
             </div>
           </div>
 
@@ -437,10 +463,29 @@ export default function KhaoSatPage() {
           {/* Dynamic questions */}
           {(survey.questions || []).map((q, idx) => (
             <div className="ksu-q-block" key={q.questionId}>
-              <h3 className="ksu-q-title">
-                <span>Câu {idx + 1}:</span> {q.title}
-                {q.required && <em className="ksu-req"> *</em>}
-              </h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
+                <h3 className="ksu-q-title" style={{ flex: 1, margin: 0 }}>
+                  <span>Câu {idx + 1}:</span> {q.title}
+                  {q.required && <em className="ksu-req"> *</em>}
+                </h3>
+                <VoiceReaderButton
+                  id={`ks-q-${survey._id}-${q.questionId}`}
+                  title={`Câu ${idx + 1}: ${q.title}`}
+                  text={`Câu ${idx + 1}: ${q.title}. ${q.description || ''} ${
+                    Array.isArray(q.options) && q.options.length > 0
+                      ? `Các phương án trả lời gồm: ${q.options
+                          .map((opt, oIdx) => `Phương án ${oIdx + 1}: ${opt}`)
+                          .join('. ')}.`
+                      : q.type === 'star_rating'
+                      ? 'Vui lòng chọn số sao đánh giá từ 1 đến 5 sao.'
+                      : q.type === 'scale_rating'
+                      ? `Vui lòng chọn điểm từ ${q.scaleMin ?? 1} đến ${q.scaleMax ?? 10}.`
+                      : 'Vui lòng nhập câu trả lời của bạn vào ô bên dưới.'
+                  }`}
+                  label="Nghe câu hỏi"
+                  size="sm"
+                />
+              </div>
               {q.description && <p className="ksu-q-help">{q.description}</p>}
 
               {q.type === 'single_choice' && (

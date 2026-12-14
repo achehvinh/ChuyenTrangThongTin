@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import axios from "axios";
 import {
   ResponsiveContainer,
@@ -12,6 +12,7 @@ import {
   Tooltip,
 } from "recharts";
 import { getApiUrl, getUserPortalUrl, useRealtimeSync } from "../utils/apiConfig";
+import { parseWordFileLocallyToSurveyDraft } from "../utils/wordSurveyParser";
 import QrShareModal from "../components/QrShareModal";
 import "./QuanLyKhaoSat.css";
 
@@ -108,6 +109,8 @@ export default function QuanLyKhaoSat() {
   const [form, setForm] = useState(createEmptySurveyForm);
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [importingWord, setImportingWord] = useState(false);
+  const wordInputRef = useRef(null);
 
   // ── TAB 4: ANALYTICS STATE ──
   const [selectedSurveyId, setSelectedSurveyId] = useState("");
@@ -117,6 +120,88 @@ export default function QuanLyKhaoSat() {
   const notify = (type, text) => {
     setToast({ type, text });
     setTimeout(() => setToast({ type: "", text: "" }), 4200);
+  };
+
+  const handleImportWordToBuilder = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".docx") && !lower.endsWith(".txt")) {
+      notify("error", "Chỉ hỗ trợ file Word (.docx) hoặc văn bản (.txt).");
+      return;
+    }
+
+    setImportingWord(true);
+    try {
+      let draft = null;
+      let usedFallback = false;
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("autoSave", "preview");
+
+        const res = await axios.post(`${API_URL}/surveys/admin/generate-from-docx`, formData, {
+          headers: { ...authHeaders },
+          timeout: 65000,
+        });
+
+        if (res.data?.success && res.data?.draft) {
+          draft = res.data.draft;
+        }
+      } catch {
+        // Tự động chuyển sang đọc trực tiếp file Word trên trình duyệt nếu Backend chưa nạp API mới hoặc AI bận
+        draft = await parseWordFileLocallyToSurveyDraft(file);
+        usedFallback = true;
+      }
+
+      if (!draft) {
+        draft = await parseWordFileLocallyToSurveyDraft(file);
+        usedFallback = true;
+      }
+
+      const normalizedQuestions = (draft.questions || []).map((q, idx) => ({
+        questionId: q.questionId || `q_${Date.now()}_${idx}`,
+        type: q.type || "single_choice",
+        title: q.title || `Câu hỏi ${idx + 1}`,
+        description: q.description || "",
+        options: Array.isArray(q.options) && q.options.length > 0 ? q.options : ["Phương án 1", "Phương án 2"],
+        scaleMin: Number(q.scaleMin ?? 1),
+        scaleMax: Number(q.scaleMax ?? 10),
+        scaleMinLabel: q.scaleMinLabel || "Rất không hài lòng",
+        scaleMaxLabel: q.scaleMaxLabel || "Rất hài lòng",
+        required: q.required !== false,
+        order: idx,
+      }));
+
+      setEditingId(null);
+      setShowPreview(false);
+      setForm({
+        ...createEmptySurveyForm(),
+        title: draft.title || file.name.replace(/\.[^.]+$/, ""),
+        description: draft.description || "",
+        targetAudience: draft.targetAudience || "Toàn thể người dân xã Đăk Pxi",
+        status: "active",
+        allowDuplicate: Boolean(draft.allowDuplicate),
+        questions: normalizedQuestions.length > 0 ? normalizedQuestions : [createEmptyQuestion(0)],
+      });
+      setActiveTab("builder");
+      notify(
+        "success",
+        usedFallback
+          ? `Đã tự động tách "${file.name}" thành ${normalizedQuestions.length} câu hỏi chuẩn! Kiểm tra lại và nhấn Xuất bản.`
+          : `AI đã chuyển đổi "${file.name}" thành ${normalizedQuestions.length} câu hỏi. Kiểm tra lại và nhấn Xuất bản!`
+      );
+    } catch (err) {
+      notify(
+        "error",
+        err?.message || err?.response?.data?.message || "Không thể đọc file Word này. Hãy đảm bảo file có đuôi .docx chuẩn."
+      );
+    } finally {
+      setImportingWord(false);
+    }
   };
 
   const fetchOverview = useCallback(async () => {
@@ -473,6 +558,26 @@ export default function QuanLyKhaoSat() {
             onClick={handleStartCreate}
           >
             {editingId && activeTab === "builder" ? "✏️ Đang chỉnh sửa" : "➕ Tạo khảo sát mới"}
+          </button>
+          <input
+            ref={wordInputRef}
+            type="file"
+            accept=".docx,.txt"
+            style={{ display: "none" }}
+            onChange={handleImportWordToBuilder}
+          />
+          <button
+            type="button"
+            className="ks-tab-ai-word"
+            disabled={importingWord}
+            onClick={() => wordInputRef.current?.click()}
+            title="Tải file Word (.docx) để AI tự động sinh bộ câu hỏi khảo sát"
+            style={{
+              background: "linear-gradient(135deg, rgba(16,185,129,0.16), rgba(14,165,233,0.18))",
+              borderColor: "rgba(16,185,129,0.4)",
+            }}
+          >
+            {importingWord ? "⏳ AI đang đọc Word..." : "📄 Tạo từ Word (AI)"}
           </button>
           <button
             type="button"

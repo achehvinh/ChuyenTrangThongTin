@@ -65,6 +65,7 @@ const mediaRoutes = require("./routes/mediaRoutes");
 const videoRoutes = require("./routes/videoRoutes");
 const feedbackRoutes = require("./routes/feedbackRoutes");
 const syncRoutes = require("./routes/syncRoutes");
+const ttsRoutes = require("./routes/ttsRoutes");
 
 app.use("/api/citizens",          citizenRoutes);
 app.use("/api/insurances",        insuranceRoutes);
@@ -101,6 +102,8 @@ app.use("/api/v1/videos", videoRoutes);
 app.use("/api/videos", videoRoutes);
 app.use("/api/v1/feedbacks", feedbackRoutes);
 app.use("/api/v1/sync", syncRoutes);
+app.use("/api/v1/tts", ttsRoutes);
+app.use("/api/tts", ttsRoutes);
 app.get("/api/users/staff", require("./controllers/taskController").getStaffList);
 
 app.get("/api/v1", (req, res) => {

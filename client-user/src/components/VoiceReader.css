@@ -1,0 +1,332 @@
+/* ═══════════════════════════════════════════════════════════════
+   VOICE READER — NGHE ĐỌC GIỌNG TIẾNG VIỆT RÕ RÀNG (USER PORTAL)
+   ═══════════════════════════════════════════════════════════════ */
+
+.vr-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+.vr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 165, 233, 0.36);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.14));
+  color: #0369a1;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .vr-btn,
+.dark .vr-btn {
+  color: #7dd3fc;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.18));
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+.vr-btn--sm {
+  padding: 5px 11px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.vr-btn--md {
+  padding: 8px 15px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.vr-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.24);
+  border-color: rgba(14, 165, 233, 0.65);
+}
+
+.vr-btn.is-playing {
+  background: linear-gradient(135deg, #0284c7, #10b981);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.34);
+}
+
+.vr-btn.is-paused {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.vr-btn.is-loading {
+  opacity: 0.88;
+}
+
+.vr-stop-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 68, 68, 0.38);
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+[data-theme="dark"] .vr-stop-mini,
+.dark .vr-stop-mini {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.vr-stop-mini--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.vr-stop-mini--md {
+  width: 34px;
+  height: 34px;
+}
+
+.vr-stop-mini:hover {
+  transform: scale(1.06);
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* Sóng âm chuyển động */
+.vr-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.vr-eq i {
+  display: block;
+  width: 2.5px;
+  background: currentColor;
+  border-radius: 2px;
+  animation: vrEqBounce 0.85s ease-in-out infinite;
+}
+
+.vr-eq i:nth-child(1) {
+  height: 55%;
+  animation-delay: 0s;
+}
+.vr-eq i:nth-child(2) {
+  height: 100%;
+  animation-delay: 0.16s;
+}
+.vr-eq i:nth-child(3) {
+  height: 68%;
+  animation-delay: 0.32s;
+}
+.vr-eq i:nth-child(4) {
+  height: 85%;
+  animation-delay: 0.48s;
+}
+
+.vr-eq--lg {
+  height: 16px;
+  gap: 2.5px;
+}
+
+.vr-eq--lg i {
+  width: 3px;
+}
+
+@keyframes vrEqBounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.vr-dot-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: vrDotPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes vrDotPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* ── THANH ĐIỀU KHIỂN GIỌNG ĐỌC NỔI (TOP-CENTER, KHÔNG ĐÈ CHỨC NĂNG KHÁC) ── */
+.vr-dock {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: min(560px, calc(100vw - 24px));
+  pointer-events: none;
+  animation: vrDockDrop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vrDockDrop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.vr-dock-inner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.42), 0 0 0 1px rgba(16, 185, 129, 0.18) inset;
+  color: #f8fafc;
+}
+
+.vr-dock-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0284c7, #10b981);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+}
+
+.vr-dock-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vr-dock-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vr-dock-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.vr-dock-progress {
+  flex: 1;
+  max-width: 110px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+}
+
+.vr-dock-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 0.3s ease;
+}
+
+.vr-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.vr-dock-speed {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.vr-dock-speed:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.vr-dock-ctrl {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.vr-dock-ctrl:hover {
+  transform: scale(1.07);
+  filter: brightness(1.08);
+}
+
+.vr-dock-ctrl--primary {
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  color: #ffffff;
+}
+
+.vr-dock-ctrl--stop {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+
+@media (max-width: 600px) {
+  .vr-dock {
+    top: 68px;
+  }
+  .vr-dock-inner {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .vr-dock-progress {
+    display: none;
+  }
+  .vr-dock-speed {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

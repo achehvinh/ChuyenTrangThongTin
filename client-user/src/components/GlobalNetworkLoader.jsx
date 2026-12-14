@@ -13,7 +13,8 @@ function isBackgroundPolling(config) {
     url.includes("/view") ||
     url.includes("/chat") ||
     url.includes("/api/v1/ai") ||
-    url.includes("/knowledge/")
+    url.includes("/knowledge/") ||
+    url.includes("/tts/")
   );
 }
 

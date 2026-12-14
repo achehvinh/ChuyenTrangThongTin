@@ -13,7 +13,9 @@ import { FontSizeProvider } from './FontSizeContext';
 
 import FloatingChatBot from './components/FloatingChatBot';
 import GlobalNetworkLoader from './components/GlobalNetworkLoader';
+import GlobalVoicePlayer from './components/GlobalVoicePlayer';
 import PremiumExperience from './components/PremiumExperience';
+import { voiceReaderEngine } from './utils/voiceReaderEngine';
 import AllFeaturesPage from './pages/AllFeaturesPage';
 import ChuyenDoiSoPage from './pages/ChuyenDoiSoPage';
 import ChuyenMucPage from './pages/ChuyenMucPage';
@@ -45,6 +47,10 @@ import KhaoSatPage from './pages/KhaoSatPage';
 
 function AppLayout() {
   const location = useLocation();
+
+  useEffect(() => {
+    voiceReaderEngine.stop();
+  }, [location.pathname]);
 
   useEffect(() => {
     const sendVisitorHit = async () => {
@@ -107,6 +113,7 @@ function AppLayout() {
         </Routes>
       </main>
 
+      <GlobalVoicePlayer />
       <FloatingChatBot />
       <ScrollToTop />
     </>

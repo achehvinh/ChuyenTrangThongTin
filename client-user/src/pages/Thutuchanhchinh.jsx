@@ -35,6 +35,7 @@ import {
   filterMockProcedures,
 } from "../utils/procedureUtils";
 import { useRealtimeSync } from "../utils/apiConfig";
+import VoiceReaderButton from "../components/VoiceReaderButton";
 
 // ── BỘ ICON SVG CHUẨN HTML5 ──
 const SvgIcons = {
@@ -413,6 +414,19 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
             {item.online_type === "mot-phan" && (
               <span className="tthc-badge mot-phan">Dịch vụ công Trực tuyến một phần (Mức 3)</span>
             )}
+            <VoiceReaderButton
+              id={`tthc-card-${item.id || item.code}`}
+              title={item.title}
+              text={`Thủ tục: ${item.title}. Lĩnh vực: ${item.group_name || "Hành chính xã"}. Nơi xử lý: ${
+                item.agency && !item.agency.includes("UBND xã")
+                  ? item.agency
+                  : "Cổng Dịch vụ công Quốc gia"
+              }. Thời gian giải quyết: ${
+                item.processing_time || "Theo quy định hiện hành"
+              }. ${item.summary || ""}`}
+              label="Nghe đọc"
+              size="sm"
+            />
           </div>
 
           <h3 className="tthc-card-title" style={{ fontSize: "16.5px", fontWeight: "800", color: "#0f172a", margin: "0 0 8px", lineHeight: "1.4" }}>

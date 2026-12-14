@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { getApiUrl, getLocalApiUrl } from "../utils/apiConfig";
+import { parseWordFileLocallyToSurveyDraft } from "../utils/wordSurveyParser";
 import "./AdminFloatingAI.css";
 
 // Hướng dẫn theo ngữ cảnh từng màn hình Admin
@@ -97,6 +98,7 @@ const formatTime = () =>
 
 export default function AdminFloatingAI() {
   const location = useLocation();
+  const navigate = useNavigate();
   const guide = ADMIN_PAGE_GUIDES[location.pathname] || DEFAULT_GUIDE;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -106,6 +108,9 @@ export default function AdminFloatingAI() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [attachedFile, setAttachedFile] = useState(null);
+  const [savingDraftMsgId, setSavingDraftMsgId] = useState(null);
+  const fileInputRef = useRef(null);
 
   const [messages, setMessages] = useState([
     {
@@ -123,10 +128,137 @@ export default function AdminFloatingAI() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending, isOpen]);
 
+  const handleSaveAiSurvey = async (msgId, draft, targetStatus) => {
+    setSavingDraftMsgId(msgId);
+    try {
+      const token = localStorage.getItem("admin_token");
+      const res = await axios.post(
+        `${getApiUrl()}/surveys/admin`,
+        {
+          ...draft,
+          status: targetStatus,
+          startDate: new Date().toISOString(),
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.data?.success) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msgId
+              ? {
+                  ...m,
+                  savedStatus: targetStatus,
+                }
+              : m
+          )
+        );
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `saved-${Date.now()}`,
+            role: "model",
+            text:
+              targetStatus === "active"
+                ? `✅ Đã xuất bản khảo sát "${draft.title}" (${draft.questions.length} câu hỏi) lên trang Người dân ngay lập tức!`
+                : `📝 Đã lưu bản nháp "${draft.title}" vào mục Quản lý Khảo sát.`,
+            time: formatTime(),
+          },
+        ]);
+      }
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `saveerr-${Date.now()}`,
+          role: "model",
+          text: `⚠️ ${err.response?.data?.message || "Không thể lưu khảo sát lúc này."}`,
+          time: formatTime(),
+        },
+      ]);
+    } finally {
+      setSavingDraftMsgId(null);
+    }
+  };
+
   const sendMessage = async (customText) => {
     const text = (typeof customText === "string" ? customText : input).trim();
-    if (!text || sending) return;
+    const fileToProcess = typeof customText === "string" ? null : attachedFile;
 
+    if (!text && !fileToProcess) return;
+    if (sending) return;
+
+    // ── NHÁNH 1: GỬI FILE WORD (.DOCX / .TXT) → AI TỰ TẠO KHẢO SÁT ──
+    if (fileToProcess) {
+      const userMsg = {
+        id: `u-${Date.now()}`,
+        role: "user",
+        text: `📎 ${fileToProcess.name}${text ? `\n${text}` : "\nTạo khảo sát từ file Word này giúp tôi"}`,
+        time: formatTime(),
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput("");
+      setAttachedFile(null);
+      setSending(true);
+
+      try {
+        let draft = null;
+
+        try {
+          const token = localStorage.getItem("admin_token");
+          const fd = new FormData();
+          fd.append("file", fileToProcess);
+          fd.append("instruction", text || "Tạo khảo sát đầy đủ từ file Word này");
+          fd.append("autoSave", "preview");
+
+          const res = await axios.post(
+            `${getApiUrl()}/surveys/admin/generate-from-docx`,
+            fd,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              timeout: 45000,
+            }
+          );
+          if (res.data?.success && res.data.draft) {
+            draft = res.data.draft;
+          }
+        } catch {
+          // Dự phòng tự động đọc trực tiếp file Word trên trình duyệt
+          draft = await parseWordFileLocallyToSurveyDraft(fileToProcess);
+        }
+
+        if (!draft) {
+          draft = await parseWordFileLocallyToSurveyDraft(fileToProcess);
+        }
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `draft-${Date.now()}`,
+            role: "model",
+            text: `✨ Đã phân tích xong file "${fileToProcess.name}" thành phiếu khảo sát gồm ${draft.questions.length} câu hỏi. Chọn thao tác bên dưới:`,
+            surveyDraft: draft,
+            time: formatTime(),
+          },
+        ]);
+      } catch (err) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}`,
+            role: "model",
+            text: `⚠️ ${err?.message || err?.response?.data?.message || "Không thể đọc file Word này."}`,
+            time: formatTime(),
+          },
+        ]);
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
+    // ── NHÁNH 2: CHAT HƯỚNG DẪN BÌNH THƯỜNG ──
     const userMsg = { id: `u-${Date.now()}`, role: "user", text, time: formatTime() };
     const history = messages
       .filter((m) => m.id !== "welcome")
@@ -302,6 +434,50 @@ export default function AdminFloatingAI() {
                 >
                   <div className={`afa-msg ${isUser ? "afa-msg--user" : "afa-msg--ai"}`}>
                     <div>{m.text}</div>
+                    {m.surveyDraft && (
+                      <div className="afa-draft-card">
+                        <div className="afa-draft-title">📋 {m.surveyDraft.title}</div>
+                        <ol className="afa-draft-list">
+                          {m.surveyDraft.questions.slice(0, 4).map((q) => (
+                            <li key={q.questionId}>{q.title}</li>
+                          ))}
+                          {m.surveyDraft.questions.length > 4 && (
+                            <li>... và {m.surveyDraft.questions.length - 4} câu hỏi khác</li>
+                          )}
+                        </ol>
+                        {m.savedStatus ? (
+                          <button
+                            type="button"
+                            className="afa-draft-btn"
+                            onClick={() => {
+                              setIsOpen(false);
+                              navigate("/quan-ly-khao-sat");
+                            }}
+                          >
+                            ✅ {m.savedStatus === "active" ? "Đã xuất bản" : "Đã lưu nháp"} • Mở Quản lý Khảo sát →
+                          </button>
+                        ) : (
+                          <div className="afa-draft-btns">
+                            <button
+                              type="button"
+                              className="afa-draft-btn"
+                              disabled={savingDraftMsgId === m.id}
+                              onClick={() => handleSaveAiSurvey(m.id, m.surveyDraft, "draft")}
+                            >
+                              📝 Lưu nháp
+                            </button>
+                            <button
+                              type="button"
+                              className="afa-draft-btn afa-draft-btn--pub"
+                              disabled={savingDraftMsgId === m.id}
+                              onClick={() => handleSaveAiSurvey(m.id, m.surveyDraft, "active")}
+                            >
+                              🚀 Xuất bản ngay
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="afa-msg-foot">
                       <span>{m.time}</span>
                       {!isUser && (
@@ -329,6 +505,19 @@ export default function AdminFloatingAI() {
             <div ref={endRef} />
           </div>
 
+          {attachedFile && (
+            <div className="afa-attach-chip">
+              <span>📄 {attachedFile.name}</span>
+              <button
+                type="button"
+                onClick={() => setAttachedFile(null)}
+                title="Bỏ chọn file"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           <form
             className="afa-footer"
             onSubmit={(e) => {
@@ -337,9 +526,32 @@ export default function AdminFloatingAI() {
             }}
           >
             <input
+              ref={fileInputRef}
+              type="file"
+              accept=".docx,.txt"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setAttachedFile(f);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="afa-mic"
+              onClick={() => fileInputRef.current?.click()}
+              title="Đính kèm file Word (.docx) để AI tạo khảo sát"
+            >
+              📎
+            </button>
+            <input
               type="text"
               className="afa-input"
-              placeholder="Hỏi AI cách cập nhật, sửa chức năng..."
+              placeholder={
+                attachedFile
+                  ? "Nhắn thêm yêu cầu (hoặc bấm Gửi ngay)..."
+                  : "Hỏi AI hoặc đính kèm file Word (.docx)..."
+              }
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={sending}
@@ -355,7 +567,7 @@ export default function AdminFloatingAI() {
             <button
               type="submit"
               className="afa-send"
-              disabled={sending || !input.trim()}
+              disabled={sending || (!input.trim() && !attachedFile)}
             >
               Gửi
             </button>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FEATURES } from '../data';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
+import VoiceReaderButton from '../components/VoiceReaderButton';
 import './ChuyenMucPage.css';
 
 const CARD_ACCENTS = [
@@ -295,11 +296,18 @@ export default function ChuyenMucPage() {
                       <p className="cmz-card-desc">{feature.desc}</p>
                     </div>
 
-                    <div className="cmz-footer">
+                    <div className="cmz-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                       <span className="cmz-cta">
                         <span>Xem chi tiết chuyên mục</span>
                         <ArrowRight size={16} className="cmz-cta-arrow" />
                       </span>
+                      <VoiceReaderButton
+                        id={`cmz-${feature.path || idx}`}
+                        title={feature.title}
+                        text={`Chuyên mục ${feature.title}. ${feature.desc || ''}`}
+                        label="Nghe đọc"
+                        size="sm"
+                      />
                     </div>
                   </div>
                 </motion.article>
