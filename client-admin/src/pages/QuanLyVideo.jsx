@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import { getApiUrl, getUserPortalUrl, useRealtimeSync } from "../utils/apiConfig";
+import NeonLoader from "../components/NeonLoader";
+import QrShareModal from "../components/QrShareModal";
 import "./Subpages.css";
 import "./ChuyenMucAdmin.css";
 import "./QuanLyVideo.css";
@@ -118,6 +120,7 @@ export default function QuanLyVideo() {
   const [toast, setToast] = useState({ type: "", text: "" });
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [qrTarget, setQrTarget] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -511,9 +514,7 @@ export default function QuanLyVideo() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: 44, color: "var(--text-muted)" }}>
-            ⏳ Đang tải danh sách video từ MongoDB...
-          </div>
+          <NeonLoader text="Đang tải danh sách kênh Video từ MongoDB..." />
         ) : filtered.length === 0 ? (
           <div style={{ textAlign: "center", padding: 44, color: "var(--text-muted)" }}>
             Chưa có video nào phù hợp bộ lọc.
@@ -579,13 +580,29 @@ export default function QuanLyVideo() {
                   <p className="v5-card-desc">{vid.desc}</p>
 
                   <div className="v5-card-actions">
-                    <button
-                      type="button"
-                      className="v5-icon-btn"
-                      onClick={() => openEditModal(vid)}
-                    >
-                      <Icons5.Edit /> Sửa
-                    </button>
+                    <div className="v5-action-group">
+                      <button
+                        type="button"
+                        className="v5-icon-btn"
+                        onClick={() => openEditModal(vid)}
+                      >
+                        <Icons5.Edit /> Sửa
+                      </button>
+                      <button
+                        type="button"
+                        className="v5-icon-btn"
+                        title="Tạo mã QR chia sẻ Video"
+                        onClick={() =>
+                          setQrTarget({
+                            url: `${userPortalUrl}/video`,
+                            title: vid.title,
+                            badge: "KÊNH VIDEO TUYÊN TRUYỀN",
+                          })
+                        }
+                      >
+                        📱 QR
+                      </button>
+                    </div>
                     <div className="v5-action-group">
                       <button
                         type="button"
@@ -784,6 +801,13 @@ export default function QuanLyVideo() {
           </form>
         </div>
       )}
+      <QrShareModal
+        open={Boolean(qrTarget)}
+        onClose={() => setQrTarget(null)}
+        url={qrTarget?.url || ""}
+        title={qrTarget?.title || ""}
+        badge={qrTarget?.badge || "KÊNH VIDEO"}
+      />
     </div>
   );
 }

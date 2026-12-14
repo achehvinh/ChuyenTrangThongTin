@@ -150,6 +150,183 @@ router.get("/dashboard", requireEditorOrAdmin, async (req, res) => {
   }
 });
 
+const OFFICIAL_VILLAGES = [
+  "THÔN ĐĂK RƠ WANG",
+  "THÔN ĐĂK WEK",
+  "THÔN ĐĂK KƠ ĐƯƠNG",
+  "THÔN KON PAO KƠ LA",
+  "THÔN KRONG ĐUÂN",
+  "Thôn Kon Teo Đăk Lấp",
+  "Thôn Đăk Xế Kơ Ne",
+  "Thôn Kon Đao Yốp",
+  "Thôn Tua Team",
+  "Thôn Pacheng",
+];
+
+function normalizeVN(str = "") {
+  return String(str)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchOfficialVillage(raw = "") {
+  const n = normalizeVN(raw);
+  if (!n) return null;
+  for (const v of OFFICIAL_VILLAGES) {
+    const nv = normalizeVN(v);
+    const core = nv.replace(/^thon\s+/, "");
+    if (n === nv || n === core || n.includes(core) || core.includes(n)) {
+      return v;
+    }
+  }
+  // Khớp linh hoạt cho cách viết tắt/phiên âm phổ biến
+  if (n.includes("xe") && (n.includes("ne") || n.includes("ke"))) return "Thôn Đăk Xế Kơ Ne";
+  if (n.includes("wang")) return "THÔN ĐĂK RƠ WANG";
+  if (n.includes("wek") || n.includes("wak")) return "THÔN ĐĂK WEK";
+  if (n.includes("duong")) return "THÔN ĐĂK KƠ ĐƯƠNG";
+  if (n.includes("pao")) return "THÔN KON PAO KƠ LA";
+  if (n.includes("krong") || n.includes("duan")) return "THÔN KRONG ĐUÂN";
+  if (n.includes("teo") || n.includes("lap")) return "Thôn Kon Teo Đăk Lấp";
+  if (n.includes("dao") || n.includes("yop")) return "Thôn Kon Đao Yốp";
+  if (n.includes("tua") || n.includes("team")) return "Thôn Tua Team";
+  if (n.includes("pacheng") || n.includes("pa cheng")) return "Thôn Pacheng";
+  return null;
+}
+
+// ── PUBLIC: Bảng xếp hạng 10 Thôn tích cực nhất (Khảo sát + Cuộc thi Hiệp sĩ) ──
+router.get("/village-leaderboard", async (req, res) => {
+  try {
+    const [surveyDocs, quizDocs] = await Promise.all([
+      SurveyResponse.find({}, { respondentVillage: 1 }).lean().catch(() => []),
+      QuizResult.find({}, { village: 1, thon: 1, address: 1 }).lean().catch(() => []),
+    ]);
+
+    const statsMap = new Map(
+      OFFICIAL_VILLAGES.map((name) => [
+        name,
+        { village: name, surveyCount: 0, quizCount: 0, totalCount: 0 },
+      ])
+    );
+
+    for (const s of surveyDocs) {
+      const matched = matchOfficialVillage(s.respondentVillage);
+      if (matched && statsMap.has(matched)) {
+        const entry = statsMap.get(matched);
+        entry.surveyCount += 1;
+        entry.totalCount += 1;
+      }
+    }
+
+    for (const q of quizDocs) {
+      const matched = matchOfficialVillage(q.village || q.thon || q.address || "");
+      if (matched && statsMap.has(matched)) {
+        const entry = statsMap.get(matched);
+        entry.quizCount += 1;
+        entry.totalCount += 1;
+      }
+    }
+
+    const totalSurveys = surveyDocs.length;
+    const totalQuizzes = quizDocs.length;
+    const ranked = Array.from(statsMap.values())
+      .sort((a, b) => b.totalCount - a.totalCount || b.surveyCount - a.surveyCount)
+      .map((item, idx) => ({
+        ...item,
+        rank: idx + 1,
+      }));
+
+    const maxTotal = Math.max(1, ranked[0]?.totalCount || 1);
+    const enriched = ranked.map((item) => ({
+      ...item,
+      ratio: Math.round((item.totalCount / maxTotal) * 100),
+      status:
+        item.totalCount === 0
+          ? "need_push"
+          : item.rank <= 3
+          ? "leading"
+          : "active",
+    }));
+
+    return res.json({
+      success: true,
+      totalSurveys,
+      totalQuizzes,
+      totalParticipants: totalSurveys + totalQuizzes,
+      villages: enriched,
+    });
+  } catch (err) {
+    console.error("GET /sync/village-leaderboard error:", err);
+    return res.status(500).json({ success: false, message: "Không thể tải bảng xếp hạng 10 thôn" });
+  }
+});
+
+// ── ADMIN: Thông báo thực tế từ tương tác bên User (Hoàn thành khảo sát, Cuộc thi...) ──
+router.get("/notifications", requireEditorOrAdmin, async (req, res) => {
+  try {
+    const [recentSurveys, recentQuizzes] = await Promise.all([
+      SurveyResponse.find()
+        .sort({ submittedAt: -1, createdAt: -1 })
+        .limit(12)
+        .populate("surveyId", "title")
+        .lean()
+        .catch(() => []),
+      QuizResult.find()
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .lean()
+        .catch(() => []),
+    ]);
+
+    const surveyNotifs = recentSurveys.map((r) => {
+      const name = r.respondentName || "Người dân";
+      const village = r.respondentVillage ? ` (${r.respondentVillage})` : "";
+      const surveyTitle = r.surveyId?.title || "Khảo sát trực tuyến";
+      return {
+        id: `survey-${r._id}`,
+        type: "survey",
+        tone: "emerald",
+        title: `${name}${village} vừa hoàn thành khảo sát "${surveyTitle}"`,
+        category: "Khảo sát trực tuyến",
+        path: "/quan-ly-khao-sat",
+        createdAt: r.submittedAt || r.createdAt || new Date(),
+      };
+    });
+
+    const quizNotifs = recentQuizzes.map((q) => {
+      const name = q.fullName || q.playerName || q.name || "Người dân";
+      const scoreText =
+        typeof q.score === "number" ? ` (${q.score} điểm)` : "";
+      return {
+        id: `quiz-${q._id}`,
+        type: "quiz",
+        tone: "violet",
+        title: `${name} vừa hoàn thành Cuộc thi Hiệp sĩ số${scoreText}`,
+        category: "Cuộc thi Hiệp sĩ",
+        path: "/quan-ly-quiz",
+        createdAt: q.createdAt || new Date(),
+      };
+    });
+
+    const combined = [...surveyNotifs, ...quizNotifs]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 15);
+
+    return res.json({
+      success: true,
+      count: combined.length,
+      data: combined,
+    });
+  } catch (err) {
+    console.error("GET /sync/notifications error:", err);
+    return res.status(500).json({ success: false, message: "Không thể tải thông báo thực tế" });
+  }
+});
+
 // ── ADMIN: Lịch sử thao tác toàn hệ thống ──
 router.get("/activity-logs", requireEditorOrAdmin, async (req, res) => {
   try {

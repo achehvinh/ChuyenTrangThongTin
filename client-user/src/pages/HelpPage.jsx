@@ -126,16 +126,6 @@ export default function HelpPage() {
               </div>
             </Link>
 
-            <Link to="/gia-nong-san" className="guide-card">
-              <div className="guide-icon orange">
-                <SvgIcons.Sprout />
-              </div>
-              <div className="guide-info">
-                <h3>Tra cứu giá nông sản</h3>
-                <p>Cập nhật giá tham khảo hằng ngày các mặt hàng Cà phê, Tiêu, Mì (Sắn), Lúa rẫy trên địa bàn xã Đăk Pxi.</p>
-              </div>
-            </Link>
-
             <Link to="/chuyen-muc" className="guide-card">
               <div className="guide-icon purple">
                 <SvgIcons.Megaphone />

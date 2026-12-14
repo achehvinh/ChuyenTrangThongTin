@@ -1,0 +1,218 @@
+/* ============================================================================
+   NEON LOADER 2026 — HIỆU ỨNG ĐANG TẢI 3 GIAI ĐOẠN (BLUE → INDIGO → VIOLET)
+   1. Vòng 8 hạt sáng xoay • 2. Sóng âm thanh 7 cột • 3. Quả cầu Plasma 3D
+   ============================================================================ */
+
+.nld-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 42px 24px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(11, 16, 36, 0.94) 0%, rgba(17, 25, 54, 0.94) 55%, rgba(28, 19, 64, 0.94) 100%);
+  border: 1.5px solid rgba(129, 140, 248, 0.34);
+  box-shadow:
+    0 24px 54px -22px rgba(15, 23, 42, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  text-align: center;
+  isolation: isolate;
+}
+
+.nld-wrap--compact {
+  padding: 26px 18px;
+  gap: 14px;
+  border-radius: 18px;
+}
+
+.nld-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 25% 35%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(circle at 75% 60%, rgba(168, 85, 247, 0.2), transparent 44%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.nld-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.nld-arrow {
+  color: rgba(148, 163, 184, 0.68);
+  font-size: 18px;
+  font-weight: 700;
+  animation: nldArrowPulse 1.8s ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes nldArrowPulse {
+  0%, 100% { opacity: 0.35; transform: translateX(0); }
+  50% { opacity: 0.95; transform: translateX(4px); }
+}
+
+.nld-ring {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  animation: nldRingSpin 2.2s linear infinite;
+}
+
+.nld-ring-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  transform: rotate(calc(var(--i) * 45deg)) translateY(-23px) scale(calc(0.55 + var(--i) * 0.085));
+  opacity: calc(0.28 + var(--i) * 0.09);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.65);
+}
+
+.nld-ring-dot:last-child {
+  width: 13px;
+  height: 13px;
+  margin: -6.5px;
+  background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #38bdf8 48%, #6366f1 100%);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 28px rgba(99, 102, 241, 0.65);
+}
+
+@keyframes nldRingSpin {
+  to { transform: rotate(360deg); }
+}
+
+.nld-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 62px;
+}
+
+.nld-bar {
+  width: 6.5px;
+  height: var(--h, 28px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #6366f1 52%, #c084fc 100%);
+  box-shadow: 0 0 14px rgba(129, 140, 248, 0.72);
+  animation: nldWaveBounce 1.25s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * 0.11s);
+}
+
+@keyframes nldWaveBounce {
+  0%, 100% {
+    transform: scaleY(0.45);
+    filter: brightness(0.92);
+  }
+  50% {
+    transform: scaleY(1.18);
+    filter: brightness(1.22);
+  }
+}
+
+.nld-orb {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.92) 0%, rgba(216, 180, 254, 0.68) 18%, rgba(124, 58, 237, 0.82) 50%, rgba(30, 27, 75, 0.96) 84%, rgba(56, 189, 248, 0.85) 100%);
+  box-shadow:
+    0 0 28px rgba(139, 92, 246, 0.78),
+    0 0 46px rgba(56, 189, 248, 0.42),
+    inset -8px -10px 20px rgba(37, 99, 235, 0.65),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.48);
+  animation: nldOrbPulse 2.4s ease-in-out infinite;
+  overflow: hidden;
+}
+
+.nld-orb::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  border-bottom-color: rgba(56, 189, 248, 0.85);
+  animation: nldRingSpin 4s linear infinite;
+}
+
+.nld-orb::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  width: 16px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  filter: blur(1.5px);
+  transform: rotate(-32deg);
+}
+
+@keyframes nldOrbPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.72), 0 0 40px rgba(56, 189, 248, 0.36);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 36px rgba(168, 85, 247, 0.92), 0 0 56px rgba(56, 189, 248, 0.58);
+  }
+}
+
+.nld-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nld-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #e0f2fe 0%, #c4b5fd 50%, #38bdf8 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nldTextFlow 3.5s linear infinite;
+}
+
+.nld-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+@keyframes nldTextFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@media (max-width: 520px) {
+  .nld-stage {
+    gap: 14px;
+  }
+  .nld-ring {
+    width: 48px;
+    height: 48px;
+  }
+  .nld-orb {
+    width: 54px;
+    height: 54px;
+  }
+}

@@ -4,6 +4,7 @@ import "./App.css";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import AdminFloatingAI from "./components/AdminFloatingAI";
+import GlobalNetworkLoader from "./components/GlobalNetworkLoader";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import DangNhap from "./pages/DangNhap";
@@ -53,6 +54,7 @@ function Layout() {
         </div>
       </main>
       {!isLoginPage && <AdminFloatingAI />}
+      <GlobalNetworkLoader />
     </div>
   );
 }

@@ -1,6 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import './Header.css';
+
+function formatRelativeTime(dateVal) {
+  if (!dateVal) return 'Vừa xong';
+  const ts = new Date(dateVal).getTime();
+  if (Number.isNaN(ts)) return 'Vừa xong';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Vừa xong';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} phút trước`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `${diffHour} giờ trước`;
+  return new Date(ts).toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 const PAGE_METADATA = {
   '/dashboard': {
@@ -60,7 +80,43 @@ export default function Header({ onToggleSidebar }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDrop, setShowSearchDrop] = useState(false);
   const [showNotifDrop, setShowNotifDrop] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [seenAt, setSeenAt] = useState(
+    () => Number(localStorage.getItem('admin_notif_seen_at') || 0)
+  );
   const [theme, setTheme] = useState(() => localStorage.getItem('admin_theme') || 'light');
+
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('admin_token');
+      if (!token) return;
+      const res = await axios.get(`${getApiUrl()}/sync/notifications`, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 8000,
+      });
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        setNotifications(res.data.data);
+      }
+    } catch {
+      // Bỏ qua lỗi thoáng qua
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  useRealtimeSync(['surveys', 'activity'], fetchNotifications, 8000);
+
+  const unreadCount = notifications.filter(
+    (n) => new Date(n.createdAt).getTime() > seenAt
+  ).length;
+
+  const markAllRead = () => {
+    const now = Date.now();
+    setSeenAt(now);
+    localStorage.setItem('admin_notif_seen_at', String(now));
+  };
 
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -335,8 +391,14 @@ export default function Header({ onToggleSidebar }) {
           <button
             type="button"
             className="admin-notif-bell admin-notif-bell--3d"
-            onClick={() => setShowNotifDrop(!showNotifDrop)}
-            title="Thông báo điều hành"
+            onClick={() => {
+              const next = !showNotifDrop;
+              setShowNotifDrop(next);
+              if (next) {
+                fetchNotifications();
+              }
+            }}
+            title="Thông báo tương tác thực tế từ Người dân"
           >
             <svg viewBox="0 0 44 44" className="admin-bell-3d-svg" fill="none">
               <defs>
@@ -376,54 +438,74 @@ export default function Header({ onToggleSidebar }) {
                 strokeLinecap="round"
               />
             </svg>
-            <span className="admin-notif-badge">3</span>
+            {unreadCount > 0 && (
+              <span className="admin-notif-badge">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
 
           {showNotifDrop && (
             <div className="admin-notif-dropdown">
               <div className="admin-notif-head">
-                <strong>Thông báo điều hành</strong>
-                <span>3 mới</span>
-              </div>
-              <div
-                className="admin-notif-item"
-                onClick={() => {
-                  setShowNotifDrop(false);
-                  navigate('/admin/knowledge');
-                }}
-              >
-                <span className="notif-dot notif-dot--emerald" />
-                <div>
-                  <p>Kho tri thức Trợ lý AI vừa đồng bộ dữ liệu thủ tục mới</p>
-                  <small>10 phút trước • Tri thức AI</small>
+                <strong>Thông báo từ Người dân</strong>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span>{unreadCount > 0 ? `${unreadCount} mới` : 'Đã xem hết'}</span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#2563eb',
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      Đọc hết
+                    </button>
+                  )}
                 </div>
               </div>
-              <div
-                className="admin-notif-item"
-                onClick={() => {
-                  setShowNotifDrop(false);
-                  navigate('/quan-ly-quiz');
-                }}
-              >
-                <span className="notif-dot notif-dot--violet" />
-                <div>
-                  <p>Có lượt tham gia mới tại Cuộc thi Hiệp sĩ số Đăk Pxi</p>
-                  <small>35 phút trước • Cuộc thi Hiệp sĩ</small>
+
+              {notifications.length === 0 ? (
+                <div style={{ padding: '20px 16px', textAlign: 'center', fontSize: 13, color: '#64748b' }}>
+                  Chưa có tương tác mới nào từ trang Người dân.
                 </div>
-              </div>
-              <div
-                className="admin-notif-item"
-                onClick={() => {
-                  setShowNotifDrop(false);
-                  navigate('/quan-ly-atgt');
-                }}
-              >
-                <span className="notif-dot notif-dot--amber" />
-                <div>
-                  <p>Chuyên mục An toàn giao thông đã cập nhật dữ liệu mới</p>
-                  <small>2 giờ trước • An toàn giao thông</small>
+              ) : (
+                <div style={{ maxHeight: 340, overflowY: 'auto' }}>
+                  {notifications.map((n) => {
+                    const isUnread = new Date(n.createdAt).getTime() > seenAt;
+                    return (
+                      <div
+                        key={n.id}
+                        className="admin-notif-item"
+                        style={{
+                          background: isUnread ? 'rgba(59, 130, 246, 0.06)' : undefined,
+                        }}
+                        onClick={() => {
+                          markAllRead();
+                          setShowNotifDrop(false);
+                          navigate(n.path || '/quan-ly-khao-sat');
+                        }}
+                      >
+                        <span
+                          className={`notif-dot notif-dot--${n.tone || 'emerald'}`}
+                        />
+                        <div>
+                          <p style={{ fontWeight: isUnread ? 700 : 500 }}>{n.title}</p>
+                          <small>
+                            {formatRelativeTime(n.createdAt)} • {n.category}
+                          </small>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              )}
             </div>
           )}
         </div>

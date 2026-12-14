@@ -97,9 +97,6 @@ export default function HomeHero() {
 
       <div className="hh-inner">
         <div className="hh-copy">
-          <span className="hh-eyebrow">
-            <Sparkles size={14} /> Chuyển đổi số xã Đăk Pxi
-          </span>
           <h1 id="hh-title" className="hh-title">
             Hướng dẫn thủ <span className="hh-title-grad">tục số</span>
             <br />

@@ -12,6 +12,8 @@ import TTSButton from './components/TTSButton';
 import { FontSizeProvider } from './FontSizeContext';
 
 import FloatingChatBot from './components/FloatingChatBot';
+import GlobalNetworkLoader from './components/GlobalNetworkLoader';
+import PremiumExperience from './components/PremiumExperience';
 import AllFeaturesPage from './pages/AllFeaturesPage';
 import ChuyenDoiSoPage from './pages/ChuyenDoiSoPage';
 import ChuyenMucPage from './pages/ChuyenMucPage';
@@ -19,8 +21,7 @@ import CoCauToChucPage from './pages/CoCauToChucPage';
 import HomePage from './pages/HomePage';
 import HuongDanBHXHPage from './pages/HuongDanBHXHPage';
 import HuongDanVNeIDPage from './pages/HuongDanVNeIDPage';
-import { ThongBaoPage, ThongTinPage } from './pages/InfoPages';
-import LichHopPage from './pages/LichHopPage';
+import { ThongTinPage } from './pages/InfoPages';
 import Thutuchanhchinh from './pages/Thutuchanhchinh';
 import ThuVienAnh from './pages/Thuvienanh.jsx';
 import TraCuuPage from './pages/TraCuuPage';
@@ -32,7 +33,6 @@ import Bando from './pages/Bando';
 import Baucu from './pages/Baucu';
 import ChayRungPage from './pages/ChayRungPage';
 import DuoiNuocPage from './pages/DuoiNuocPage';
-import Gianongsan from './pages/Gianongsan';
 import HelpPage from './pages/HelpPage';
 import PhongChongLuaDaoPage from './pages/PhongChongLuaDaoPage';
 import QuizGame from './pages/QuizGame';
@@ -71,7 +71,6 @@ function AppLayout() {
       <main className="app-content">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/thong-bao" element={<ThongBaoPage />} />
           <Route path="/thong-tin" element={<ThongTinPage />} />
           <Route path="/tong-quan" element={<ThongTinPage />} />
           <Route path="/tong-quan-xa-dak-pxi" element={<ThongTinPage />} />
@@ -81,7 +80,6 @@ function AppLayout() {
           <Route path="/huong-dan-vneid" element={<HuongDanVNeIDPage />} />
           <Route path="/huong-dan" element={<HelpPage />} />
           <Route path="/tro-giup" element={<HelpPage />} />
-          <Route path="/lich-hop" element={<LichHopPage />} />
           <Route path="/chuyen-doi-so" element={<ChuyenDoiSoPage />} />
           <Route path="/thu-vien-anh" element={<ThuVienAnh />} />
           <Route path="/duoi-nuoc" element={<DuoiNuocPage />} />
@@ -99,7 +97,6 @@ function AppLayout() {
           <Route path="/thu-tuc-hanh-chinh/:slug" element={<ThuTucChiTiet />} />
           <Route path="/Ban-do" element={<Bando />} />
           <Route path="/ban-do" element={<Bando />} />
-          <Route path="/gia-nong-san" element={<Gianongsan />} />
           <Route path="/chuyen-muc" element={<ChuyenMucPage />} />
           <Route path="/video" element={<VideoPage />} />
           <Route path="/chat" element={<ChatWindow />} />
@@ -155,6 +152,8 @@ function App() {
     <LanguageProvider>
       <FontSizeProvider>
         <div className="app-shell">
+          <PremiumExperience />
+          <GlobalNetworkLoader />
           <Router>
             <AppLayout />
           </Router>

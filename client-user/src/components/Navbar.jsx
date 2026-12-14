@@ -223,7 +223,7 @@ export default function Navbar() {
     return false;
   };
 
-  const otherPaths = ['/gia-nong-san', '/lich-hop', '/bau-cu', '/video', '/chuyen-muc'];
+  const otherPaths = ['/bau-cu', '/video', '/chuyen-muc'];
   const isOtherActive = otherPaths.some(p => location.pathname.startsWith(p));
   const pathLower = location.pathname.toLowerCase();
   const darkCyberPrefixes = [
@@ -278,20 +278,6 @@ export default function Navbar() {
               </button>
               {showOtherMenu && (
                 <ul className="nvx-dropdown nvx-dropdown--right" onClick={closeAllMenus}>
-                  <li>
-                    <Link to="/gia-nong-san" className={isActive('/gia-nong-san') ? 'is-current' : ''}>
-                      <span className="nvx-dd-ico nvx-dd-ico--green"><Sprout size={16} /></span>
-                      <span className="nvx-dd-text">Giá nông sản hôm nay</span>
-                      <ChevronRight size={14} className="nvx-dd-arrow" />
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/lich-hop" className={isActive('/lich-hop') ? 'is-current' : ''}>
-                      <span className="nvx-dd-ico nvx-dd-ico--cyan"><Calendar size={16} /></span>
-                      <span className="nvx-dd-text">Lịch họp Ủy ban</span>
-                      <ChevronRight size={14} className="nvx-dd-arrow" />
-                    </Link>
-                  </li>
                   <li>
                     <Link to="/bau-cu" className={isActive('/bau-cu') ? 'is-current' : ''}>
                       <span className="nvx-dd-ico nvx-dd-ico--amber"><Vote size={16} /></span>
@@ -398,8 +384,6 @@ export default function Navbar() {
                 </button>
                 {openAccordions['other'] && (
                   <ul className="nvx-acc-sub">
-                    <li><Link to="/gia-nong-san" onClick={closeDrawer}>Giá nông sản hôm nay</Link></li>
-                    <li><Link to="/lich-hop" onClick={closeDrawer}>Lịch họp Ủy ban</Link></li>
                     <li><Link to="/bau-cu" onClick={closeDrawer}>Tuyên truyền Bầu cử</Link></li>
                     <li><Link to="/video" onClick={closeDrawer}>Kênh Video</Link></li>
                     <li><Link to="/chuyen-muc" onClick={closeDrawer}>Tất cả Chuyên mục</Link></li>

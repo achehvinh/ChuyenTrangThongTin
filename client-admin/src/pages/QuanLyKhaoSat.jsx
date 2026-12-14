@@ -11,7 +11,8 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import { getApiUrl, useRealtimeSync } from "../utils/apiConfig";
+import { getApiUrl, getUserPortalUrl, useRealtimeSync } from "../utils/apiConfig";
+import QrShareModal from "../components/QrShareModal";
 import "./QuanLyKhaoSat.css";
 
 const API_URL = getApiUrl();
@@ -83,6 +84,8 @@ export default function QuanLyKhaoSat() {
 
   const [activeTab, setActiveTab] = useState("overview"); // overview | list | builder | analytics
   const [toast, setToast] = useState({ type: "", text: "" });
+  const [qrTarget, setQrTarget] = useState(null);
+  const userPortalUrl = getUserPortalUrl();
 
   // ── TAB 1: OVERVIEW STATE ──
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -710,6 +713,20 @@ export default function QuanLyKhaoSat() {
                             <button
                               type="button"
                               className="ks-act-btn"
+                              title="Tạo mã QR & Chia sẻ 1 chạm cho bà con"
+                              onClick={() =>
+                                setQrTarget({
+                                  url: `${userPortalUrl}/khao-sat/${s._id}`,
+                                  title: s.title,
+                                  badge: "KHẢO SÁT TRỰC TUYẾN",
+                                })
+                              }
+                            >
+                              📱
+                            </button>
+                            <button
+                              type="button"
+                              className="ks-act-btn"
                               title="Chỉnh sửa"
                               onClick={() => handleEditSurvey(s)}
                             >
@@ -1307,6 +1324,13 @@ export default function QuanLyKhaoSat() {
           </div>
         </div>
       )}
+      <QrShareModal
+        open={Boolean(qrTarget)}
+        onClose={() => setQrTarget(null)}
+        url={qrTarget?.url || ""}
+        title={qrTarget?.title || ""}
+        badge={qrTarget?.badge || "KHẢO SÁT TRỰC TUYẾN"}
+      />
     </div>
   );
 }

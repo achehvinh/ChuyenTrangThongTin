@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { getApiUrl, getUserPortalUrl, useRealtimeSync } from "../utils/apiConfig";
+import NeonLoader from "../components/NeonLoader";
 import "./Subpages.css";
 import "./ChuyenMucAdmin.css";
 
@@ -386,15 +387,7 @@ export default function ThuVien() {
         </div>
 
         {loading ? (
-          <div
-            style={{
-              textAlign: "center",
-              padding: 36,
-              color: "var(--text-muted)",
-            }}
-          >
-            ⏳ Đang tải thư viện tư liệu từ cơ sở dữ liệu MongoDB...
-          </div>
+          <NeonLoader text="Đang tải thư viện ảnh & tư liệu từ MongoDB..." />
         ) : filtered.length === 0 ? (
           <div
             style={{

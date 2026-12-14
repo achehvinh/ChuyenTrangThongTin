@@ -100,6 +100,9 @@ export default function AdminFloatingAI() {
   const guide = ADMIN_PAGE_GUIDES[location.pathname] || DEFAULT_GUIDE;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => localStorage.getItem("admin_ai_dock_collapsed") === "1"
+  );
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -218,9 +221,21 @@ export default function AdminFloatingAI() {
     ]);
   };
 
+  const collapseDock = (e) => {
+    e.stopPropagation();
+    setIsOpen(false);
+    setIsCollapsed(true);
+    localStorage.setItem("admin_ai_dock_collapsed", "1");
+  };
+
+  const expandDock = () => {
+    setIsCollapsed(false);
+    localStorage.removeItem("admin_ai_dock_collapsed");
+  };
+
   return (
-    <div className="afa-wrapper">
-      {isOpen && (
+    <div className={`afa-wrapper ${isCollapsed ? "is-dock-hidden" : ""}`}>
+      {!isCollapsed && isOpen && (
         <section className="afa-popup" aria-label="Trợ lý AI hỗ trợ Quản trị viên">
           <header className="afa-header">
             <div className="afa-header-left">
@@ -348,14 +363,59 @@ export default function AdminFloatingAI() {
         </section>
       )}
 
-      {/* NÚT ROBOT 3D HOLOGRAM GÓC DƯỚI PHẢI GIỐNG USER */}
-      <button
-        type="button"
-        className="afa-fab"
-        onClick={() => setIsOpen((v) => !v)}
-        title="Mở Trợ lý AI hướng dẫn quản trị 24/7"
-        aria-label="Mở Trợ lý AI hướng dẫn quản trị 24/7"
-      >
+      {/* KHI ĐÃ THU VÀO: CHỈ HIỆN MŨI TÊN MÉP PHẢI, BẤM ĐỂ HIỆN LẠI ROBOT */}
+      {isCollapsed ? (
+        <button
+          type="button"
+          className="afa-edge-tab"
+          onClick={expandDock}
+          title="Hiện lại Trợ lý AI Admin"
+          aria-label="Hiện lại Trợ lý AI Admin"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      ) : (
+        <div className="afa-dock-stage">
+          <button
+            type="button"
+            className="afa-collapse-btn"
+            onClick={collapseDock}
+            title="Thu gọn Trợ lý AI vào mép phải"
+            aria-label="Thu gọn Trợ lý AI vào mép phải"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          {/* NÚT ROBOT 3D HOLOGRAM GÓC DƯỚI PHẢI */}
+          <button
+            type="button"
+            className="afa-fab"
+            onClick={() => setIsOpen((v) => !v)}
+            title="Mở Trợ lý AI hướng dẫn quản trị 24/7"
+            aria-label="Mở Trợ lý AI hướng dẫn quản trị 24/7"
+          >
         {!isOpen && (
           <span className="afa-bubble-tag" aria-hidden="true">
             <strong>AI Admin</strong>
@@ -472,6 +532,8 @@ export default function AdminFloatingAI() {
           <circle cx="65" cy="112" r="13" stroke="#67E8F9" strokeWidth="1.6" strokeOpacity="0.6" />
         </svg>
       </button>
+        </div>
+      )}
     </div>
   );
 }

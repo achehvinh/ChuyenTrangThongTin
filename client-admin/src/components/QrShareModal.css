@@ -1,0 +1,257 @@
+/* ============================================================================
+   QR SHARE MODAL — TẠO MÃ QR TỰ ĐỘNG & CHIA SẺ 1 CHẠM (HOLOGRAM 2026)
+   Gọn gàng • Không đè chức năng chính • Hiệu ứng tia quét laser mượt mà
+   ============================================================================ */
+
+.qrm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(6, 10, 26, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: qrmFade 0.22s ease;
+}
+
+@keyframes qrmFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.qrm-modal {
+  position: relative;
+  width: min(440px, calc(100vw - 28px));
+  border-radius: 28px;
+  padding: 24px 24px 22px;
+  background: linear-gradient(155deg, #0b1126 0%, #111b3a 55%, #191542 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.36);
+  box-shadow:
+    0 32px 72px -20px rgba(2, 6, 23, 0.88),
+    0 0 42px -14px rgba(99, 102, 241, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  animation: qrmPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes qrmPop {
+  from { opacity: 0; transform: scale(0.92) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.qrm-modal::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
+    radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.2), transparent 44%);
+  pointer-events: none;
+}
+
+.qrm-top {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qrm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.2px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+}
+
+.qrm-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.qrm-close:hover {
+  background: rgba(244, 63, 94, 0.24);
+  border-color: rgba(251, 113, 133, 0.55);
+  color: #ffffff;
+}
+
+.qrm-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+/* Khung QR phát sáng với 4 góc định vị & tia laser quét */
+.qrm-qr-stage {
+  position: relative;
+  z-index: 2;
+  padding: 14px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow:
+    0 18px 40px -12px rgba(6, 182, 212, 0.45),
+    0 0 0 2px rgba(56, 189, 248, 0.45);
+  overflow: hidden;
+}
+
+.qrm-qr-img {
+  width: 210px;
+  height: 210px;
+  display: block;
+  border-radius: 10px;
+}
+
+.qrm-laser {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #06b6d4, #6366f1, #a855f7, transparent);
+  box-shadow: 0 0 14px #38bdf8, 0 0 22px #8b5cf6;
+  animation: qrmLaserScan 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes qrmLaserScan {
+  0%, 100% { top: 14px; opacity: 0.75; }
+  50% { top: calc(100% - 17px); opacity: 1; }
+}
+
+.qrm-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #06b6d4;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.qrm-corner--tl { top: 6px; left: 6px; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+.qrm-corner--tr { top: 6px; right: 6px; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+.qrm-corner--bl { bottom: 6px; left: 6px; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+.qrm-corner--br { bottom: 6px; right: 6px; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+.qrm-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 12.2px;
+  color: #94a3b8;
+  text-align: center;
+  margin: -4px 0 0;
+}
+
+/* Hộp link rút gọn có nút copy nhanh */
+.qrm-url-box {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.qrm-url-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3 nút thao tác 1 chạm gọn gàng */
+.qrm-actions {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.qrm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.8);
+  color: #f1f5f9;
+  font-size: 12.4px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.qrm-btn:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.qrm-btn--primary {
+  border: none;
+  background: linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed);
+  background-size: 200% 100%;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -8px rgba(56, 189, 248, 0.65);
+}
+
+.qrm-btn--primary:hover {
+  background-position: 100% 50%;
+  filter: brightness(1.08);
+}
+
+.qrm-btn--ok {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+@media (max-width: 480px) {
+  .qrm-actions {
+    grid-template-columns: 1fr;
+  }
+}

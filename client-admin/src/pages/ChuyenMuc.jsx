@@ -7,6 +7,8 @@ import {
   getUserPortalUrl,
   useRealtimeSync,
 } from "../utils/apiConfig";
+import NeonLoader from "../components/NeonLoader";
+import QrShareModal from "../components/QrShareModal";
 import "./Subpages.css";
 import "./ChuyenMucAdmin.css";
 
@@ -68,6 +70,7 @@ export default function ChuyenMuc() {
 
   // Modal chỉnh sửa chuyên mục đồng bộ trực tiếp sang User
   const [editing, setEditing] = useState(null);
+  const [qrTarget, setQrTarget] = useState(null);
   const [editForm, setEditForm] = useState({ title: "", desc: "", image: "", order: 1 });
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -339,9 +342,7 @@ export default function ChuyenMuc() {
       </div>
 
       {loading ? (
-        <div className="adm-bento-card" style={{ textAlign: "center", padding: 40 }}>
-          ⏳ Đang tải danh sách chuyên mục đồng bộ từ cơ sở dữ liệu MongoDB...
-        </div>
+        <NeonLoader text="Đang tải danh sách chuyên mục đồng bộ từ MongoDB..." />
       ) : filteredTopics.length === 0 ? (
         <div className="adm-bento-card" style={{ textAlign: "center", padding: 40 }}>
           Không có chuyên mục nào trong bộ lọc này.
@@ -415,6 +416,20 @@ export default function ChuyenMuc() {
                     </a>
 
                     <div className="acmz-actions">
+                      <button
+                        type="button"
+                        className="acmz-btn-edit"
+                        title="Tạo mã QR & Chia sẻ 1 chạm"
+                        onClick={() =>
+                          setQrTarget({
+                            url: `${userPortalUrl}${tp.path}`,
+                            title: tp.title,
+                            badge: "CHUYÊN MỤC TUYÊN TRUYỀN",
+                          })
+                        }
+                      >
+                        📱 QR
+                      </button>
                       <button
                         type="button"
                         className="acmz-btn-edit"
@@ -526,6 +541,13 @@ export default function ChuyenMuc() {
           </form>
         </div>
       )}
+      <QrShareModal
+        open={Boolean(qrTarget)}
+        onClose={() => setQrTarget(null)}
+        url={qrTarget?.url || ""}
+        title={qrTarget?.title || ""}
+        badge={qrTarget?.badge || "CHUYÊN MỤC"}
+      />
     </div>
   );
 }

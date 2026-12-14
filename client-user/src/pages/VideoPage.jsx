@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
+import NeonLoader from '../components/NeonLoader';
 import './VideoPage.css';
 
 const SvgIcons = {
@@ -120,9 +121,8 @@ export default function VideoPage() {
 
   if (loading) {
     return (
-      <div className="video-loading-container">
-        <div className="video-loader"></div>
-        <p>Đang tải Kênh Video Tuyên truyền Đăk Pxi...</p>
+      <div className="video-loading-container" style={{ maxWidth: 680, margin: '48px auto', padding: '0 16px' }}>
+        <NeonLoader text="Đang tải Kênh Video Tuyên truyền Đăk Pxi..." />
       </div>
     );
   }

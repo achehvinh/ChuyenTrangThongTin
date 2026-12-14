@@ -15,6 +15,89 @@
   font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 }
 
+.afa-wrapper.is-dock-hidden {
+  right: 0;
+  bottom: 34px;
+}
+
+/* Container bọc Robot + nút mũi tên thu gọn */
+.afa-dock-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  animation: afaDockSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes afaDockSlideIn {
+  from { opacity: 0; transform: translateX(48px) scale(0.88); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Nút mũi tên (›) để thụt Robot vào mép phải */
+.afa-collapse-btn {
+  position: absolute;
+  top: 2px;
+  right: -12px;
+  z-index: 8;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  background: rgba(15, 23, 42, 0.92);
+  color: #7dd3fc;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(6, 182, 212, 0.45);
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.afa-collapse-btn:hover {
+  background: linear-gradient(135deg, #06b6d4, #10b981);
+  color: #ffffff;
+  border-color: transparent;
+  transform: translateX(3px) scale(1.08);
+}
+
+/* Tai mũi tên (‹) dính mép phải khi Robot đã thu gọn */
+.afa-edge-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 58px;
+  border: 1.5px solid rgba(52, 211, 153, 0.65);
+  border-right: none;
+  border-radius: 18px 0 0 18px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.94));
+  color: #67e8f9;
+  cursor: pointer;
+  box-shadow:
+    -6px 8px 24px -4px rgba(6, 182, 212, 0.55),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.22);
+  transition: width 0.24s ease, background 0.24s ease, color 0.24s ease;
+  animation: afaEdgePulse 2.6s ease-in-out infinite;
+}
+
+.afa-edge-tab:hover {
+  width: 44px;
+  background: linear-gradient(135deg, #06b6d4, #10b981);
+  color: #ffffff;
+}
+
+.afa-edge-tab svg {
+  transition: transform 0.24s ease;
+}
+
+.afa-edge-tab:hover svg {
+  transform: translateX(-3px);
+}
+
+@keyframes afaEdgePulse {
+  0%, 100% { box-shadow: -4px 6px 18px -4px rgba(6, 182, 212, 0.48); }
+  50% { box-shadow: -8px 10px 28px -2px rgba(16, 185, 129, 0.72); }
+}
+
 /* ── NÚT ROBOT 3D HOLOGRAM TO HƠN, ĐỔI MÀU AURORA & CHUYỂN ĐỘNG SỐNG ĐỘNG ── */
 .afa-fab {
   position: relative;

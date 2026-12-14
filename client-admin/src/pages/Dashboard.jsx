@@ -60,15 +60,21 @@ export default function Dashboard() {
   });
 
   const [timeline, setTimeline] = useState([]);
+  const [villageBoard, setVillageBoard] = useState([]);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('admin_token');
-      const res = await axios.get(`${getApiUrl()}/sync/dashboard`, {
-        headers: { Authorization: `Bearer ${token}` },
-        timeout: 12000,
-      });
+      const [res, lbRes] = await Promise.all([
+        axios.get(`${getApiUrl()}/sync/dashboard`, {
+          headers: { Authorization: `Bearer ${token}` },
+          timeout: 12000,
+        }),
+        axios
+          .get(`${getApiUrl()}/sync/village-leaderboard`, { timeout: 8000 })
+          .catch(() => null),
+      ]);
       if (res.data?.success) {
         if (res.data.metrics) {
           setMetrics((prev) => ({ ...prev, ...res.data.metrics }));
@@ -81,6 +87,9 @@ export default function Dashboard() {
             second: '2-digit',
           }),
         );
+      }
+      if (lbRes?.data?.success && Array.isArray(lbRes.data.villages)) {
+        setVillageBoard(lbRes.data.villages);
       }
     } catch {
       // Giữ trạng thái hiện tại nếu backend tạm gián đoạn
@@ -503,6 +512,74 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {/* ── BẢNG XẾP HẠNG & ĐÔN ĐỐC 10 THÔN (REALTIME) ── */}
+      {villageBoard.length > 0 && (
+        <section className="dsh-card" aria-label="Theo dõi và đôn đốc 10 thôn">
+          <div className="dsh-card-head">
+            <div>
+              <div className="dsh-card-eyebrow">🏆 XẾP HẠNG & ĐÔN ĐỐC 10 THÔN (REALTIME)</div>
+              <h2 className="dsh-card-title">Mức độ Tham gia Khảo sát & Cuộc thi theo Thôn</h2>
+            </div>
+            <button
+              type="button"
+              className="adm-btn adm-btn-outline"
+              style={{ padding: "6px 12px", fontSize: 12.2 }}
+              onClick={() => navigate("/quan-ly-khao-sat")}
+            >
+              Xem thống kê chi tiết →
+            </button>
+          </div>
+
+          <div className="dsh-village-grid">
+            {villageBoard.map((v) => {
+              const medal = v.rank === 1 ? "🥇" : v.rank === 2 ? "🥈" : v.rank === 3 ? "🥉" : `#${v.rank}`;
+              return (
+                <div
+                  key={v.village}
+                  className={`dsh-village-row ${v.totalCount === 0 ? "is-low" : v.rank <= 3 ? "is-top" : ""}`}
+                >
+                  <div className="dsh-village-top">
+                    <span className="dsh-village-name">
+                      <span className="dsh-village-rank">{medal}</span>
+                      {v.village}
+                    </span>
+                    <span
+                      className={`adm-pill ${
+                        v.totalCount === 0
+                          ? "adm-pill--amber"
+                          : v.rank <= 3
+                          ? "adm-pill--emerald"
+                          : "adm-pill--blue"
+                      }`}
+                    >
+                      {v.totalCount === 0
+                        ? "⚡ Cần đôn đốc (0)"
+                        : v.rank <= 3
+                        ? `🔥 Dẫn đầu (${v.totalCount})`
+                        : `${v.totalCount} lượt`}
+                    </span>
+                  </div>
+                  <div className="dsh-sync-track">
+                    <div
+                      className="dsh-sync-fill"
+                      style={{
+                        width: `${Math.max(v.totalCount > 0 ? 8 : 0, v.ratio)}%`,
+                        backgroundImage:
+                          v.totalCount === 0
+                            ? "linear-gradient(90deg, #f59e0b, #ef4444)"
+                            : v.rank <= 3
+                            ? "linear-gradient(90deg, #10b981, #06b6d4, #10b981)"
+                            : "linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6)",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ── TRUY CẬP NHANH 4 STUDIO CHÍNH ── */}
       <section className="dsh-quick-grid" aria-label="Điều hướng nhanh">

@@ -1,8 +1,38 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
+import Confetti from 'react-confetti';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
+import NeonLoader from '../components/NeonLoader';
+import QrShareModal from '../components/QrShareModal';
+import CertificateBadgeModal from '../components/CertificateBadgeModal';
+import VillageLeaderboard from '../components/VillageLeaderboard';
 import './KhaoSatPage.css';
+
+// Âm thanh chuông chúc mừng nhẹ nhàng bằng Web Audio API
+function playSuccessChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + idx * 0.09 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.09 + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.09);
+      osc.stop(ctx.currentTime + idx * 0.09 + 0.4);
+    });
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn audio
+  }
+}
 
 const VILLAGE_OPTIONS = [
   'THÔN ĐĂK RƠ WANG',
@@ -49,6 +79,10 @@ export default function KhaoSatPage() {
   const [respondentVillage, setRespondentVillage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [certOpen, setCertOpen] = useState(false);
   const [error, setError] = useState('');
 
   const loadPublicList = useCallback(() => {
@@ -171,6 +205,9 @@ export default function KhaoSatPage() {
         })),
       });
       setSubmitted(true);
+      setShowConfetti(true);
+      if (soundEnabled) playSuccessChime();
+      setTimeout(() => setShowConfetti(false), 5200);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(
@@ -197,7 +234,7 @@ export default function KhaoSatPage() {
         {error && <div className="ksu-alert ksu-alert--error">⚠️ {error}</div>}
 
         {loadingList ? (
-          <div className="ksu-empty-box">⏳ Đang tải các khảo sát đang mở...</div>
+          <NeonLoader text="Đang tải các khảo sát đang mở..." />
         ) : surveys.length === 0 ? (
           <div className="ksu-empty-box">
             Hiện chưa có khảo sát nào đang mở tiếp nhận. Bà con vui lòng quay lại sau!
@@ -232,6 +269,9 @@ export default function KhaoSatPage() {
             ))}
           </div>
         )}
+
+        {/* Bảng xếp hạng Top 10 Thôn tích cực nhất */}
+        <VillageLeaderboard />
       </div>
     );
   }
@@ -239,28 +279,86 @@ export default function KhaoSatPage() {
   // ── VIEW 2: SURVEY RESPONSE FORM ──
   return (
     <div className="ksu-page ksu-page--narrow">
-      <button type="button" className="ksu-back-btn" onClick={() => navigate('/khao-sat')}>
-        ← Quay lại danh sách khảo sát
-      </button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
+        <button type="button" className="ksu-back-btn" style={{ marginBottom: 0 }} onClick={() => navigate('/khao-sat')}>
+          ← Quay lại danh sách khảo sát
+        </button>
+        {survey && (
+          <button
+            type="button"
+            className="ksu-back-btn"
+            style={{
+              marginBottom: 0,
+              background: 'linear-gradient(135deg, #06b6d4, #2563eb)',
+              color: '#ffffff',
+              border: 'none',
+            }}
+            onClick={() => setQrOpen(true)}
+          >
+            📱 Mã QR & Chia sẻ
+          </button>
+        )}
+      </div>
 
       {loadingDetail ? (
-        <div className="ksu-empty-box">⏳ Đang tải nội dung khảo sát...</div>
+        <NeonLoader text="Đang tải nội dung khảo sát..." />
       ) : submitted ? (
         <div className="ksu-success-card">
+          {showConfetti && typeof window !== 'undefined' && (
+            <Confetti
+              width={window.innerWidth}
+              height={window.innerHeight}
+              numberOfPieces={220}
+              recycle={false}
+              gravity={0.22}
+              style={{ position: 'fixed', inset: 0, zIndex: 99999, pointerEvents: 'none' }}
+            />
+          )}
           <div className="ksu-success-icon">🎉</div>
           <h2>Gửi khảo sát thành công!</h2>
           <p>
             Cảm ơn bà con đã dành thời gian tham gia khảo sát <strong>{survey?.title}</strong>.
             Mọi phản hồi đã được ghi nhận an toàn vào hệ thống.
           </p>
-          <button
-            type="button"
-            className="ksu-cta-btn"
-            style={{ maxWidth: 280, margin: '0 auto' }}
-            onClick={() => navigate('/khao-sat')}
-          >
-            Xem các khảo sát khác
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="ksu-cta-btn"
+              style={{
+                maxWidth: 290,
+                background: 'linear-gradient(135deg, #f59e0b, #eab308, #f97316)',
+                color: '#0f172a',
+              }}
+              onClick={() => setCertOpen(true)}
+            >
+              🏆 Nhận & Tải Huy hiệu Chứng nhận
+            </button>
+            <button
+              type="button"
+              className="ksu-cta-btn"
+              style={{ maxWidth: 240 }}
+              onClick={() => navigate('/khao-sat')}
+            >
+              Xem Bảng xếp hạng 10 thôn
+            </button>
+            <button
+              type="button"
+              className="ksu-back-btn"
+              style={{ marginBottom: 0 }}
+              onClick={() => setQrOpen(true)}
+            >
+              📱 Chia sẻ QR
+            </button>
+            <button
+              type="button"
+              className="ksu-back-btn"
+              style={{ marginBottom: 0 }}
+              onClick={() => setSoundEnabled((v) => !v)}
+              title="Bật / Tắt âm thanh chúc mừng"
+            >
+              {soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt'}
+            </button>
+          </div>
         </div>
       ) : !survey ? (
         <div className="ksu-alert ksu-alert--error">
@@ -473,6 +571,21 @@ export default function KhaoSatPage() {
           </button>
         </form>
       )}
+      <QrShareModal
+        open={qrOpen}
+        onClose={() => setQrOpen(false)}
+        url={typeof window !== 'undefined' ? window.location.href : ''}
+        title={survey?.title || 'Khảo sát trực tuyến xã Đăk Pxi'}
+        badge="KHẢO SÁT TRỰC TUYẾN"
+      />
+      <CertificateBadgeModal
+        open={certOpen}
+        onClose={() => setCertOpen(false)}
+        citizenName={respondentName || 'Công dân tích cực'}
+        village={respondentVillage || 'Xã Đăk Pxi'}
+        achievementTitle={survey?.title || 'Khảo sát trực tuyến'}
+        badgeLabel="CÔNG DÂN SỐ TIÊN PHONG"
+      />
     </div>
   );
 }

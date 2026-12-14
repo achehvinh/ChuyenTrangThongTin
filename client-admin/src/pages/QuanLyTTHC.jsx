@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import { getApiUrl, getUserPortalUrl, useRealtimeSync } from "../utils/apiConfig";
+import NeonLoader from "../components/NeonLoader";
+import QrShareModal from "../components/QrShareModal";
 import "./Subpages.css";
 import "./ChuyenMucAdmin.css";
 import "./QuanLyTTHC.css";
@@ -144,6 +146,7 @@ export default function QuanLyTTHC() {
 
   const [toast, setToast] = useState({ type: "", text: "" });
   const [modalOpen, setModalOpen] = useState(false);
+  const [qrTarget, setQrTarget] = useState(null);
   const [editingCode, setEditingCode] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -522,9 +525,7 @@ export default function QuanLyTTHC() {
           CHẾ ĐỘ 1: HIỂN THỊ 12 NHÓM LĨNH VỰC CHUYÊN NGHIỆP (BENTO 3x4)
           ══════════════════════════════════════════════════════════════ */}
       {loading ? (
-        <div className="adm-bento-card" style={{ textAlign: "center", padding: 48 }}>
-          ⏳ Đang tải danh mục 417 thủ tục hành chính từ MongoDB...
-        </div>
+        <NeonLoader text="Đang tải danh mục 417 thủ tục hành chính từ MongoDB..." />
       ) : viewMode === "domains" ? (
         <section>
           <div className="tthc-domains-header">
@@ -749,7 +750,7 @@ export default function QuanLyTTHC() {
                         <td>
                           <div className="tthc-row-actions">
                             <a
-                              href={`${userPortalUrl}/thu-tuc/${proc.slug || proc.code}`}
+                              href={`${userPortalUrl}/thu-tuc-hanh-chinh/${proc.slug || proc.code}`}
                               target="_blank"
                               rel="noreferrer"
                               className="adm-btn adm-btn-outline"
@@ -762,6 +763,21 @@ export default function QuanLyTTHC() {
                             >
                               👁️
                             </a>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-outline"
+                              style={{ padding: "5px 9px", fontSize: 11.5 }}
+                              title="Tạo mã QR thủ tục để in / gửi Zalo"
+                              onClick={() =>
+                                setQrTarget({
+                                  url: `${userPortalUrl}/thu-tuc-hanh-chinh/${proc.slug || proc.code}`,
+                                  title: `${proc.code} — ${proc.title}`,
+                                  badge: "THỦ TỤC HÀNH CHÍNH",
+                                })
+                              }
+                            >
+                              📱
+                            </button>
                             <button
                               type="button"
                               className="adm-btn adm-btn-outline"
@@ -1001,6 +1017,13 @@ export default function QuanLyTTHC() {
           </form>
         </div>
       )}
+      <QrShareModal
+        open={Boolean(qrTarget)}
+        onClose={() => setQrTarget(null)}
+        url={qrTarget?.url || ""}
+        title={qrTarget?.title || ""}
+        badge={qrTarget?.badge || "THỦ TỤC HÀNH CHÍNH"}
+      />
     </div>
   );
 }
