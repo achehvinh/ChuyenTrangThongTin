@@ -16,6 +16,7 @@ import {
   X
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
@@ -242,7 +243,17 @@ export default function Navbar() {
   const isCyberDark =
     theme === 'dark' || darkCyberPrefixes.some((prefix) => pathLower.startsWith(prefix));
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [drawerOpen]);
+
   return (
+    <>
     <header className={`nvx-header ${scrolled ? 'is-scrolled' : ''} ${isCyberDark ? 'nvx-header--cyber' : ''}`}>
       <div className="nvx-bar">
 
@@ -348,52 +359,56 @@ export default function Navbar() {
           </button>
         </div>
       </div>
-
-      {/* ── MOBILE DRAWER ── */}
-      {drawerOpen && (
-        <div className="nvx-drawer-overlay" onClick={closeDrawer}>
-          <aside className="nvx-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="nvx-drawer-head">
-              <span className="nvx-drawer-title">Danh mục trang</span>
-              <button type="button" onClick={closeDrawer} className="nvx-drawer-close" aria-label="Đóng menu">
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSearch} className="nvx-drawer-search">
-              <input
-                type="text"
-                placeholder="Tìm kiếm thông tin..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button type="submit" aria-label="Tìm kiếm"><Search size={16} /></button>
-            </form>
-
-            <ul className="nvx-drawer-menu">
-              <li><Link to="/" onClick={closeDrawer} className={isActive('/') ? 'is-active' : ''}><Home size={17} /> <span>Trang chủ</span></Link></li>
-
-              <li><Link to="/chuyen-doi-so" onClick={closeDrawer} className={isActive('/chuyen-doi-so') ? 'is-active' : ''}><Settings size={17} /> <span>Chuyển đổi số</span></Link></li>
-              <li><Link to="/Ban-do" onClick={closeDrawer} className={isActive('/Ban-do') ? 'is-active' : ''}><MapPin size={17} /> <span>Bản đồ</span></Link></li>
-              <li><Link to="/thu-vien-anh" onClick={closeDrawer} className={isActive('/thu-vien-anh') ? 'is-active' : ''}><BookOpen size={17} /> <span>Thư viện tài liệu</span></Link></li>
-
-              <li>
-                <button type="button" className="nvx-acc-head" onClick={() => toggleAccordion('other')}>
-                  <span><Sliders size={17} /> Chuyên mục khác</span>
-                  <ChevronDown size={16} className={`nvx-acc-icon ${openAccordions['other'] ? 'is-open' : ''}`} />
-                </button>
-                {openAccordions['other'] && (
-                  <ul className="nvx-acc-sub">
-                    <li><Link to="/bau-cu" onClick={closeDrawer}>Tuyên truyền Bầu cử</Link></li>
-                    <li><Link to="/video" onClick={closeDrawer}>Kênh Video</Link></li>
-                    <li><Link to="/chuyen-muc" onClick={closeDrawer}>Tất cả Chuyên mục</Link></li>
-                  </ul>
-                )}
-              </li>
-            </ul>
-          </aside>
-        </div>
-      )}
     </header>
+
+      {/* ── MOBILE DRAWER (PORTAL RA BODY ĐỂ KHÔNG BAO GIỜ BỊ ĐÈ KHI CUỘN) ── */}
+      {drawerOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="nvx-drawer-overlay" style={{ zIndex: 20000 }} onClick={closeDrawer}>
+            <aside className="nvx-drawer" onClick={(e) => e.stopPropagation()}>
+              <div className="nvx-drawer-head">
+                <span className="nvx-drawer-title">Danh mục trang</span>
+                <button type="button" onClick={closeDrawer} className="nvx-drawer-close" aria-label="Đóng menu">
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSearch} className="nvx-drawer-search">
+                <input
+                  type="text"
+                  placeholder="Tìm kiếm thông tin..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <button type="submit" aria-label="Tìm kiếm"><Search size={16} /></button>
+              </form>
+
+              <ul className="nvx-drawer-menu">
+                <li><Link to="/" onClick={closeDrawer} className={isActive('/') ? 'is-active' : ''}><Home size={17} /> <span>Trang chủ</span></Link></li>
+
+                <li><Link to="/chuyen-doi-so" onClick={closeDrawer} className={isActive('/chuyen-doi-so') ? 'is-active' : ''}><Settings size={17} /> <span>Chuyển đổi số</span></Link></li>
+                <li><Link to="/Ban-do" onClick={closeDrawer} className={isActive('/Ban-do') || isActive('/ban-do') ? 'is-active' : ''}><MapPin size={17} /> <span>Bản đồ</span></Link></li>
+                <li><Link to="/thu-vien-anh" onClick={closeDrawer} className={isActive('/thu-vien-anh') ? 'is-active' : ''}><BookOpen size={17} /> <span>Thư viện tài liệu</span></Link></li>
+
+                <li>
+                  <button type="button" className="nvx-acc-head" onClick={() => toggleAccordion('other')}>
+                    <span><Sliders size={17} /> Chuyên mục khác</span>
+                    <ChevronDown size={16} className={`nvx-acc-icon ${openAccordions['other'] ? 'is-open' : ''}`} />
+                  </button>
+                  {openAccordions['other'] && (
+                    <ul className="nvx-acc-sub">
+                      <li><Link to="/bau-cu" onClick={closeDrawer}>Tuyên truyền Bầu cử</Link></li>
+                      <li><Link to="/video" onClick={closeDrawer}>Kênh Video</Link></li>
+                      <li><Link to="/chuyen-muc" onClick={closeDrawer}>Tất cả Chuyên mục</Link></li>
+                    </ul>
+                  )}
+                </li>
+              </ul>
+            </aside>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

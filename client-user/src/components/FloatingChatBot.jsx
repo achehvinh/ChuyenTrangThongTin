@@ -5,9 +5,22 @@ import './FloatingChatBot.css';
 
 const FloatingChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => localStorage.getItem('user_ai_dock_collapsed') === '1'
+  );
+
+  const toggleCollapse = (e) => {
+    e.stopPropagation();
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('user_ai_dock_collapsed', next ? '1' : '0');
+      if (next) setIsOpen(false);
+      return next;
+    });
+  };
 
   return (
-    <div className="chatbot-wrapper">
+    <div className={`chatbot-wrapper ${isCollapsed && !isOpen ? 'is-collapsed' : ''}`}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -26,13 +39,36 @@ const FloatingChatBot = () => {
         )}
       </AnimatePresence>
 
-      <button
-        type="button"
-        className={`chatbot-robot-widget ${isOpen ? 'is-open' : ''}`}
-        onClick={() => setIsOpen((prev) => !prev)}
-        title="Mở Trợ lý AI hỗ trợ 24/7"
-        aria-label="Mở Trợ lý AI hỗ trợ 24/7"
-      >
+      {isCollapsed && !isOpen ? (
+        <button
+          type="button"
+          className="chatbot-edge-tab"
+          onClick={toggleCollapse}
+          title="Mở lại Trợ lý AI"
+          aria-label="Mở lại Trợ lý AI"
+        >
+          <span>‹</span>
+        </button>
+      ) : (
+        <div className="chatbot-dock-shell">
+          {!isOpen && (
+            <button
+              type="button"
+              className="chatbot-collapse-btn"
+              onClick={toggleCollapse}
+              title="Thu gọn Trợ lý AI vào mép màn hình"
+              aria-label="Thu gọn Trợ lý AI"
+            >
+              ›
+            </button>
+          )}
+          <button
+            type="button"
+            className={`chatbot-robot-widget ${isOpen ? 'is-open' : ''}`}
+            onClick={() => setIsOpen((prev) => !prev)}
+            title="Mở Trợ lý AI hỗ trợ 24/7"
+            aria-label="Mở Trợ lý AI hỗ trợ 24/7"
+          >
         {/* Bong bóng thoại chếch trên bên phải đầu robot */}
         {!isOpen && (
           <span className="robot-speech-bubble" aria-hidden="true">
@@ -255,6 +291,8 @@ const FloatingChatBot = () => {
         {/* Bóng mặt đất co giãn theo nhịp bay */}
         <span className="robot-ground-shadow" aria-hidden="true" />
       </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -12,7 +12,6 @@ import TTSButton from './components/TTSButton';
 import { FontSizeProvider } from './FontSizeContext';
 
 import FloatingChatBot from './components/FloatingChatBot';
-import GlobalNetworkLoader from './components/GlobalNetworkLoader';
 import GlobalVoicePlayer from './components/GlobalVoicePlayer';
 import PremiumExperience from './components/PremiumExperience';
 import { voiceReaderEngine } from './utils/voiceReaderEngine';
@@ -160,7 +159,6 @@ function App() {
       <FontSizeProvider>
         <div className="app-shell">
           <PremiumExperience />
-          <GlobalNetworkLoader />
           <Router>
             <AppLayout />
           </Router>

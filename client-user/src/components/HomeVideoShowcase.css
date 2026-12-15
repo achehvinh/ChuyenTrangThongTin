@@ -470,3 +470,177 @@
   0%   { background-position: 0% 50%; }
   100% { background-position: 240% 50%; }
 }
+
+/* ── NÚT MŨI TÊN CHỈ HIỆN TRÊN ĐIỆN THOẠI (DESKTOP GIỮ NGUYÊN 100%) ── */
+.hvs-mobile-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hvs-section {
+    scroll-margin-top: 56px;
+  }
+
+  .hvs-shell {
+    padding: 12px !important;
+    border-radius: 18px !important;
+  }
+
+  /* Thanh tiêu đề gọn đúng 1 dòng để Video là giao diện chính */
+  .hvs-header {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .hvs-eyebrow {
+    display: none !important;
+  }
+
+  .hvs-heading {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hvs-all-btn {
+    height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .hvs-all-btn svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .hvs-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .hvs-player-col {
+    gap: 8px !important;
+  }
+
+  .hvs-video-frame {
+    border-radius: 14px !important;
+  }
+
+  /* Thanh mũi tên nhỏ gọn ngay dưới video: bấm vào mới hiện toàn bộ chữ & danh sách */
+  .hvs-mobile-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(30, 27, 75, 0.86));
+    color: #f8fafc;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .hvs-mobile-toggle.is-open {
+    border-color: rgba(168, 85, 247, 0.65);
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(88, 28, 135, 0.55));
+  }
+
+  .hvs-mobile-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .hvs-mobile-toggle-tag {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #ffffff;
+    font-size: 10.5px !important;
+    font-weight: 700;
+  }
+
+  .hvs-mobile-toggle-title {
+    font-size: 12px !important;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hvs-mobile-toggle-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+    transition: transform 0.25s ease, background 0.2s ease;
+  }
+
+  .hvs-mobile-toggle.is-open .hvs-mobile-toggle-arrow {
+    transform: rotate(180deg);
+    background: rgba(168, 85, 247, 0.35);
+    color: #e9d5ff;
+  }
+
+  /* Mặc định ẩn toàn bộ chữ & danh sách phát trên điện thoại để gọn đúng 1 màn hình */
+  .hvs-shell:not(.is-mobile-expanded) .hvs-now-bar,
+  .hvs-shell:not(.is-mobile-expanded) .hvs-playlist-col {
+    display: none !important;
+  }
+
+  /* Khi bấm mũi tên -> mở mượt toàn bộ nội dung gọn chữ 12px */
+  .hvs-shell.is-mobile-expanded .hvs-now-bar {
+    padding: 12px !important;
+    border-radius: 12px !important;
+    animation: hvsFadeInMobile 0.24s ease;
+  }
+
+  .hvs-shell.is-mobile-expanded .hvs-now-title {
+    font-size: 13.5px !important;
+    margin: 6px 0 4px !important;
+  }
+
+  .hvs-shell.is-mobile-expanded .hvs-now-desc {
+    font-size: 12px !important;
+    line-height: 1.48 !important;
+  }
+
+  .hvs-shell.is-mobile-expanded .hvs-playlist-col {
+    padding: 10px !important;
+    border-radius: 12px !important;
+    animation: hvsFadeInMobile 0.24s ease;
+  }
+
+  .hvs-shell.is-mobile-expanded .hvs-playlist-list {
+    max-height: 240px !important;
+  }
+}
+
+@keyframes hvsFadeInMobile {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

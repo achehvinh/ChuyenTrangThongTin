@@ -13,14 +13,6 @@ export default function Footer() {
                         &nbsp;–&nbsp; Email: <strong>vhxh-dakpxi@quangngai.gov.vn</strong>
                     </p>
                 </div>
-
-                <div className="footer-badge">
-                    <img
-                        src="https://webhcm.mediacdn.vn/thumb_w/640/webhcm/24/6/6/nca-1686043842658.png"
-                        alt="Chứng nhận tín nhiệm mạng"
-                        className="footer-badge-img"
-                    />
-                </div>
             </div>
 
             <div className="brocade-border-strip"></div>

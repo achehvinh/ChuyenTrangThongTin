@@ -98,9 +98,9 @@ export default function HomeHero() {
       <div className="hh-inner">
         <div className="hh-copy">
           <h1 id="hh-title" className="hh-title">
-            Hướng dẫn thủ <span className="hh-title-grad">tục số</span>
+            Hướng dẫn thủ tục
             <br />
-            <span className="hh-title-grad">Đăk Pxi</span>
+            <span className="hh-title-grad">số Đăk Pxi</span>
           </h1>
           <p className="hh-sub">
             Hướng dẫn chi tiết · Tự điền biểu mẫu · Không cần đi lại, không cần gặp mặt

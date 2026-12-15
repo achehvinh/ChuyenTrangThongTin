@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowRight, Film, Play, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Film, Play, Sparkles, Volume2 } from 'lucide-react';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import './HomeVideoShowcase.css';
 
@@ -71,6 +71,7 @@ export default function HomeVideoShowcase() {
   const [videos, setVideos] = useState(FALLBACK_VIDEOS);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
 
   const loadVideos = useCallback(async () => {
     try {
@@ -139,7 +140,7 @@ export default function HomeVideoShowcase() {
 
   return (
     <section id="video-huong-dan" className="hvs-section" aria-labelledby="hvs-heading">
-      <div className="hvs-shell">
+      <div className={`hvs-shell ${mobileDetailsOpen ? 'is-mobile-expanded' : ''}`}>
         {/* Top bar */}
         <div className="hvs-header">
           <div className="hvs-header-left">
@@ -210,6 +211,23 @@ export default function HomeVideoShowcase() {
                 </>
               )}
             </div>
+
+            {/* Nút mũi tên thu gọn / mở toàn bộ thông tin & danh sách video (chỉ hiện trên điện thoại) */}
+            <button
+              type="button"
+              className={`hvs-mobile-toggle ${mobileDetailsOpen ? 'is-open' : ''}`}
+              onClick={() => setMobileDetailsOpen((v) => !v)}
+              aria-expanded={mobileDetailsOpen}
+              aria-label={mobileDetailsOpen ? 'Thu gọn thông tin video' : 'Mở thông tin và danh sách video'}
+            >
+              <span className="hvs-mobile-toggle-left">
+                <span className="hvs-mobile-toggle-tag">{current.tag}</span>
+                <span className="hvs-mobile-toggle-title">{current.title}</span>
+              </span>
+              <span className="hvs-mobile-toggle-arrow" aria-hidden="true">
+                <ChevronDown size={18} />
+              </span>
+            </button>
 
             <div className="hvs-now-bar">
               <div className="hvs-now-meta">
