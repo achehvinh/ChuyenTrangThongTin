@@ -1,6 +1,9 @@
 import { getApiUrl } from "./apiConfig";
 
 const STORAGE_RATE_KEY = "vhxh_voice_rate";
+// File WAV im lặng siêu nhỏ (44 bytes) dùng để mở khóa Audio ngay trong sự kiện bấm nút của người dùng
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
 const ABBREVIATION_MAP = [
   [/\bBHYT\b/g, "Bảo hiểm y tế"],
@@ -134,11 +137,59 @@ class VoiceReaderEngine {
       totalChunks: 0,
       rate: loadSavedRate(),
       engine: "cloud", // cloud | browser
+      showDock: true,
     };
     this.chunks = [];
+    this.sharedAudio = typeof Audio !== "undefined" ? new Audio() : null;
     this.currentAudio = null;
     this.nextAudio = null;
     this.sessionToken = 0;
+    this.onFinishedCb = null;
+  }
+
+  /**
+   * Mở khóa quyền phát âm thanh (cả HTML5 Audio lẫn Web Speech API) ngay trong cú bấm Gửi
+   * Lưu ý: KHÔNG dùng muted=true vì Chrome/Android chỉ mở khóa âm thanh khi phát ở chế độ unmuted
+   */
+  unlockAudio() {
+    const tokenAtUnlock = this.sessionToken;
+    try {
+      if (!this.sharedAudio && typeof Audio !== "undefined") {
+        this.sharedAudio = new Audio();
+      }
+      if (this.sharedAudio) {
+        this.sharedAudio.muted = false;
+        this.sharedAudio.volume = 0.01;
+        this.sharedAudio.src = SILENT_WAV_DATA_URI;
+        const p = this.sharedAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            // Chỉ pause nếu chưa có phiên đọc thật nào bắt đầu
+            if (this.sessionToken === tokenAtUnlock) {
+              this.sharedAudio.pause();
+              this.sharedAudio.volume = 1;
+            }
+          }).catch(() => {
+            if (this.sharedAudio) this.sharedAudio.volume = 1;
+          });
+        }
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.resume();
+        const prime = new SpeechSynthesisUtterance(" ");
+        prime.lang = "vi-VN";
+        prime.volume = 0;
+        prime.rate = 2;
+        window.speechSynthesis.speak(prime);
+      }
+    } catch {
+      // ignore
+    }
   }
 
   getState() {
@@ -178,11 +229,14 @@ class VoiceReaderEngine {
   cleanupAudio() {
     if (this.currentAudio) {
       try {
+        this.currentAudio.onplaying = null;
         this.currentAudio.onended = null;
         this.currentAudio.onerror = null;
         this.currentAudio.oncanplay = null;
         this.currentAudio.pause();
-        this.currentAudio.src = "";
+        if (this.currentAudio !== this.sharedAudio) {
+          this.currentAudio.src = "";
+        }
       } catch {
         // ignore
       }
@@ -207,6 +261,7 @@ class VoiceReaderEngine {
 
   stop() {
     this.sessionToken += 1;
+    this.onFinishedCb = null;
     this.cleanupAudio();
     this.chunks = [];
     this.emit({
@@ -216,6 +271,28 @@ class VoiceReaderEngine {
       chunkIndex: 0,
       totalChunks: 0,
     });
+  }
+
+  finishPlayback() {
+    const cb = this.onFinishedCb;
+    this.onFinishedCb = null;
+    this.sessionToken += 1;
+    this.cleanupAudio();
+    this.chunks = [];
+    this.emit({
+      activeId: null,
+      title: "",
+      status: "idle",
+      chunkIndex: 0,
+      totalChunks: 0,
+    });
+    if (typeof cb === "function") {
+      try {
+        cb();
+      } catch {
+        // ignore
+      }
+    }
   }
 
   pause() {
@@ -255,13 +332,17 @@ class VoiceReaderEngine {
     this.speak({ id, title, text });
   }
 
-  speak({ id, title = "Đang đọc nội dung", text = "" }) {
+  speak({ id, title = "Đang đọc nội dung", text = "", showDock = true, onFinished = null }) {
     const chunks = splitIntoSpeechChunks(text, 165);
-    if (chunks.length === 0) return;
+    if (chunks.length === 0) {
+      if (typeof onFinished === "function") onFinished();
+      return;
+    }
 
     this.stop();
     const token = ++this.sessionToken;
     this.chunks = chunks;
+    this.onFinishedCb = typeof onFinished === "function" ? onFinished : null;
     this.emit({
       activeId: id,
       title: String(title || "Đang đọc nội dung").slice(0, 90),
@@ -269,6 +350,7 @@ class VoiceReaderEngine {
       chunkIndex: 0,
       totalChunks: chunks.length,
       engine: "cloud",
+      showDock: showDock !== false,
     });
 
     this.playCloudChunk(0, token);
@@ -277,28 +359,30 @@ class VoiceReaderEngine {
   playCloudChunk(index, token) {
     if (token !== this.sessionToken) return;
     if (index >= this.chunks.length) {
-      this.stop();
+      this.finishPlayback();
       return;
     }
 
-    // Dùng audio đã preload nếu trùng index
-    let audio = null;
-    if (this.nextAudio && this.nextAudio._chunkIndex === index) {
-      audio = this.nextAudio;
-      this.nextAudio = null;
-    } else {
-      audio = new Audio(this.buildChunkUrl(this.chunks[index]));
-      audio.preload = "auto";
+    if (!this.sharedAudio && typeof Audio !== "undefined") {
+      this.sharedAudio = new Audio();
     }
+
+    const audio = this.sharedAudio || new Audio();
+    audio.onplaying = null;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.muted = false;
+    audio.volume = 1;
+    audio.preload = "auto";
+    audio.src = this.buildChunkUrl(this.chunks[index]);
 
     this.currentAudio = audio;
     audio.playbackRate = this.state.rate;
 
-    // Preload đoạn kế tiếp để chuyển câu liền mạch không bị khựng
+    // Preload nhẹ đoạn kế tiếp vào cache trình duyệt
     if (index + 1 < this.chunks.length) {
       const pre = new Audio(this.buildChunkUrl(this.chunks[index + 1]));
       pre.preload = "auto";
-      pre._chunkIndex = index + 1;
       this.nextAudio = pre;
     }
 
@@ -318,33 +402,42 @@ class VoiceReaderEngine {
 
     audio.onerror = () => {
       if (token !== this.sessionToken) return;
-      // Dự phòng mượt mà sang giọng đọc trình duyệt (Web Speech API)
       this.cleanupAudio();
       this.playBrowserChunk(index, token);
     };
 
-    audio.play().catch(() => {
-      if (token !== this.sessionToken) return;
-      this.cleanupAudio();
-      this.playBrowserChunk(index, token);
-    });
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        if (token !== this.sessionToken) return;
+        this.cleanupAudio();
+        this.playBrowserChunk(index, token);
+      });
+    }
   }
 
   playBrowserChunk(index, token) {
     if (token !== this.sessionToken) return;
     if (index >= this.chunks.length) {
-      this.stop();
+      this.finishPlayback();
       return;
     }
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      this.stop();
+      this.finishPlayback();
       return;
+    }
+
+    try {
+      window.speechSynthesis.resume();
+    } catch {
+      // ignore
     }
 
     const utter = new SpeechSynthesisUtterance(this.chunks[index]);
     utter.lang = "vi-VN";
     utter.rate = this.state.rate;
     utter.pitch = 1.0;
+    utter.volume = 1.0;
 
     const bestVoice = pickBestVietnameseWebVoice();
     if (bestVoice) utter.voice = bestVoice;

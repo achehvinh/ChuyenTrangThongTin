@@ -479,20 +479,34 @@
 @media (max-width: 768px) {
   .hvs-section {
     scroll-margin-top: 56px;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
   }
 
   .hvs-shell {
-    padding: 12px !important;
-    border-radius: 18px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
   }
 
-  /* Thanh tiêu đề gọn đúng 1 dòng để Video là giao diện chính */
+  /* Thanh tiêu đề gọn đúng 1 dòng, tuyệt đối không tràn ngang */
   .hvs-header {
+    width: 100% !important;
+    max-width: 100% !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
-    margin-bottom: 10px !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .hvs-header-left {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
   }
 
   .hvs-eyebrow {
@@ -500,53 +514,67 @@
   }
 
   .hvs-heading {
-    font-size: 14px !important;
+    font-size: 12.5px !important;
     line-height: 1.25 !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
   }
 
   .hvs-all-btn {
-    height: 28px !important;
-    padding: 0 10px !important;
-    font-size: 11px !important;
-    gap: 4px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+    gap: 3px !important;
     flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
 
   .hvs-all-btn svg {
-    width: 12px !important;
-    height: 12px !important;
+    width: 11px !important;
+    height: 11px !important;
   }
 
   .hvs-grid {
-    grid-template-columns: 1fr !important;
-    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
   }
 
   .hvs-player-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     gap: 8px !important;
   }
 
   .hvs-video-frame {
-    border-radius: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 12px !important;
   }
 
-  /* Thanh mũi tên nhỏ gọn ngay dưới video: bấm vào mới hiện toàn bộ chữ & danh sách */
+  /* Thanh mũi tên nhỏ gọn ngay dưới video: luôn hiển thị trọn mũi tên bên phải */
   .hvs-mobile-toggle {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    padding: 9px 12px;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 8px 10px !important;
     border-radius: 12px;
     border: 1px solid rgba(56, 189, 248, 0.34);
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(30, 27, 75, 0.86));
     color: #f8fafc;
     text-align: left;
     cursor: pointer;
+    overflow: hidden !important;
     transition: border-color 0.2s ease, background 0.2s ease;
   }
 

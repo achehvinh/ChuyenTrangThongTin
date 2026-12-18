@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./PremiumExperience.css";
 
 function isAlreadyInstalled() {
@@ -10,7 +10,7 @@ function isAlreadyInstalled() {
 }
 
 export default function PremiumExperience() {
-  const [scrollPct, setScrollPct] = useState(0);
+  const scrollBarRef = useRef(null);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [installed, setInstalled] = useState(isAlreadyInstalled);
   const [showGuide, setShowGuide] = useState(false);
@@ -18,14 +18,17 @@ export default function PremiumExperience() {
     () => localStorage.getItem("vhxh_pwa_dismissed") === "1"
   );
 
-  // Thanh tiến trình đọc mượt mà bằng requestAnimationFrame
+  // Thanh tiến trình đọc: tắt trên điện thoại để cuộn siêu mượt; trên máy tính cập nhật trực tiếp DOM (không re-render React)
   useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth <= 768) return undefined;
     let rafId = null;
     const updateScroll = () => {
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
       const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
-      setScrollPct(pct);
+      if (scrollBarRef.current) {
+        scrollBarRef.current.style.width = `${pct}%`;
+      }
       rafId = null;
     };
     const onScroll = () => {
@@ -85,9 +88,9 @@ export default function PremiumExperience() {
 
   return (
     <>
-      {/* Thanh tiến trình đọc Neon */}
+      {/* Thanh tiến trình đọc (chỉ chạy trên máy tính, cập nhật trực tiếp qua ref) */}
       <div className="pmx-scroll-track" aria-hidden="true">
-        <div className="pmx-scroll-bar" style={{ width: `${scrollPct}%` }} />
+        <div ref={scrollBarRef} className="pmx-scroll-bar" style={{ width: "0%" }} />
       </div>
 
       {/* Nút cài ứng dụng PWA kính mờ gọn gàng góc dưới TRÁI */}

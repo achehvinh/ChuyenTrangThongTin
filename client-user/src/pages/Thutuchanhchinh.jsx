@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -230,7 +230,7 @@ function CompactGovHeader() {
 }
 
 // ── 2. THANH TÌM KIẾM TOÀN CHIỀU NGANG ──
-function SearchBar({ keyword, setKeyword, onSearch }) {
+function SearchBar({ keyword, setKeyword, onSearch, onClear }) {
   return (
     <div className="tthc-search-bar-wrap">
       <form
@@ -245,10 +245,21 @@ function SearchBar({ keyword, setKeyword, onSearch }) {
           className="tthc-search-input"
           placeholder="Tìm kiếm thủ tục theo tên hoặc từ khóa (ví dụ: khai sinh, sổ đỏ, hộ nghèo, kết hôn...)"
           value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            setKeyword(val);
+            if (!val.trim() && onClear) onClear();
+          }}
         />
         {keyword && (
-          <button type="button" className="tthc-search-clear-btn" onClick={() => setKeyword('')}>
+          <button
+            type="button"
+            className="tthc-search-clear-btn"
+            onClick={() => {
+              setKeyword('');
+              if (onClear) onClear();
+            }}
+          >
             ✕
           </button>
         )}
@@ -414,19 +425,6 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
             {item.online_type === "mot-phan" && (
               <span className="tthc-badge mot-phan">Dịch vụ công Trực tuyến một phần (Mức 3)</span>
             )}
-            <VoiceReaderButton
-              id={`tthc-card-${item.id || item.code}`}
-              title={item.title}
-              text={`Thủ tục: ${item.title}. Lĩnh vực: ${item.group_name || "Hành chính xã"}. Nơi xử lý: ${
-                item.agency && !item.agency.includes("UBND xã")
-                  ? item.agency
-                  : "Cổng Dịch vụ công Quốc gia"
-              }. Thời gian giải quyết: ${
-                item.processing_time || "Theo quy định hiện hành"
-              }. ${item.summary || ""}`}
-              label="Nghe đọc"
-              size="sm"
-            />
           </div>
 
           <h3 className="tthc-card-title" style={{ fontSize: "16.5px", fontWeight: "800", color: "#0f172a", margin: "0 0 8px", lineHeight: "1.4" }}>
@@ -441,23 +439,6 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
               {item.title} <span style={{ color: "#2563eb", fontSize: "14px" }}>↗</span>
             </a>
           </h3>
-
-          <div className="tthc-card-meta-row" style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap", fontSize: "12.5px", color: "#475569" }}>
-            <span className="tthc-meta-item">
-              <SvgIcons.Building />
-              <span><strong>Lĩnh vực:</strong> {item.group_name || 'Hành chính xã'}</span>
-            </span>
-            <span className="tthc-meta-sep">•</span>
-            <span className="tthc-meta-item">
-              <SvgIcons.MapPin />
-              <span><strong>Nơi xử lý:</strong> {item.agency && !item.agency.includes("UBND xã") ? item.agency : 'Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)'}</span>
-            </span>
-            <span className="tthc-meta-sep">•</span>
-            <span className="tthc-meta-item">
-              <SvgIcons.Clock />
-              <span><strong>Thời gian:</strong> {item.processing_time || 'Theo quy định hiện hành (01 – 05 ngày làm việc)'}</span>
-            </span>
-          </div>
         </div>
 
         {/* CỘT 2: KHUNG MÃ QR CODE KÍNH MỜ HIỆN ĐẠI SANG CỔNG DVC THẬT */}
@@ -788,13 +769,29 @@ export function RatingBox({ procedureId }) {
   );
 }
 
+// Chuẩn hóa tiếng Việt không dấu để tìm kiếm chính xác cả khi gõ không dấu
+function normalizeViText(str = "") {
+  return String(str)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
 // ── MAIN COMPONENT ──
 export default function Thutuchanhchinh() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
   const [procedures, setProcedures] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [groupCounts, setGroupCounts] = useState({});
-  const [keyword, setKeyword] = useState("");
+  const [matchedGroupCounts, setMatchedGroupCounts] = useState({});
+  const [keyword, setKeyword] = useState(initialQuery);
+  const [submittedKeyword, setSubmittedKeyword] = useState(initialQuery.trim());
+  const [viewAllMatched, setViewAllMatched] = useState(false);
   const [groupId, setGroupId] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -802,6 +799,17 @@ export default function Thutuchanhchinh() {
   const [expandedId, setExpandedId] = useState(null);
   const [statFilter, setStatFilter] = useState("all");
   const [syncTick, setSyncTick] = useState(0);
+
+  useEffect(() => {
+    const q = (searchParams.get("q") || "").trim();
+    if (q) {
+      setKeyword(q);
+      setSubmittedKeyword(q);
+      setGroupId("");
+      setViewAllMatched(false);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   const syncFromBackend = useCallback(async () => {
     const fresh = await fetchCatalogFromBackend();
@@ -897,36 +905,96 @@ export default function Thutuchanhchinh() {
 
     // Tính toán chính xác số lượng thủ tục cho từng Lĩnh vực (Tổng số: 417 thủ tục)
     const counts = {};
+    const matchedCounts = {};
     let totalAll = 0;
+    let totalMatched = 0;
+    const normalizedQuery = normalizeViText(submittedKeyword);
+    const queryTokens = normalizedQuery.split(/\s+/).filter((t) => t.length >= 2);
+
+    const getMatchScore = (p, groupName = "") => {
+      if (!normalizedQuery) return 1;
+      const haystack = normalizeViText(
+        `${p.title || ""} ${p.code || ""} ${p.summary || ""} ${p.group_name || groupName || ""}`
+      );
+      if (haystack.includes(normalizedQuery)) return 100;
+      if (queryTokens.length === 0) return 0;
+      let hit = 0;
+      for (const tok of queryTokens) {
+        if (haystack.includes(tok)) hit += 1;
+      }
+      if (hit === queryTokens.length) return 60 + hit;
+      if (hit > 0) return hit * 10;
+      return 0;
+    };
+
+    const matchesQuery = (p, groupName = "") => {
+      if (!normalizedQuery) return true;
+      const score = getMatchScore(p, groupName);
+      return queryTokens.length > 1 ? score >= 60 : score > 0;
+    };
+
     FIELD_GROUPS.forEach((f) => {
-      const groupTotal = allActive.filter(
+      const groupItems = allActive.filter(
         (p) => p.group_id === f.id || p.fieldGroup === f.id || p.fieldGroup === f.name || p.group_name === f.name
-      ).length;
-      counts[f.id] = groupTotal;
-      totalAll += groupTotal;
+      );
+      counts[f.id] = groupItems.length;
+      totalAll += groupItems.length;
+
+      if (normalizedQuery) {
+        let matchedInGroup = groupItems.filter((p) => matchesQuery(p, f.name)).length;
+        if (matchedInGroup === 0 && queryTokens.length > 1) {
+          matchedInGroup = groupItems.filter((p) => getMatchScore(p, f.name) > 0).length;
+        }
+        matchedCounts[f.id] = matchedInGroup;
+        totalMatched += matchedInGroup;
+      }
     });
     counts.all = totalAll;
+    matchedCounts.all = totalMatched;
     setGroupCounts(counts);
+    setMatchedGroupCounts(matchedCounts);
 
     let filteredList = allActive;
     if (groupId) {
+      const activeGroupName = FIELD_GROUPS.find((g) => g.id === groupId)?.name || "";
       filteredList = filteredList.filter(
-        (p) => p.group_id === groupId || p.fieldGroup === groupId || p.fieldGroup === FIELD_GROUPS.find(g => g.id === groupId)?.name || p.group_name === FIELD_GROUPS.find(g => g.id === groupId)?.name
+        (p) => p.group_id === groupId || p.fieldGroup === groupId || p.fieldGroup === activeGroupName || p.group_name === activeGroupName
       );
     }
-    if (keyword.trim()) {
-      const q = keyword.trim().toLowerCase();
-      filteredList = filteredList.filter(
-        (p) => (p.title && p.title.toLowerCase().includes(q)) ||
-               (p.code && p.code.toLowerCase().includes(q)) ||
-               (p.summary && p.summary.toLowerCase().includes(q))
-      );
+    if (normalizedQuery) {
+      const strictInScope = filteredList
+        .map((p) => ({ p, score: getMatchScore(p) }))
+        .filter((x) => (queryTokens.length > 1 ? x.score >= 60 : x.score > 0))
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.p);
+
+      if (strictInScope.length > 0) {
+        filteredList = strictInScope;
+      } else {
+        // Nếu trong lĩnh vực đang chọn không có kết quả khớp chặt, tự động gợi ý thủ tục liên quan
+        const relatedInScope = filteredList
+          .map((p) => ({ p, score: getMatchScore(p) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.p);
+
+        if (relatedInScope.length > 0) {
+          filteredList = relatedInScope;
+        } else {
+          // Tìm gợi ý liên quan trên toàn bộ 417 thủ tục
+          filteredList = allActive
+            .map((p) => ({ p, score: getMatchScore(p) }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.p);
+        }
+      }
     }
 
     setProcedures(filteredList);
     setTotalCount(filteredList.length);
     setLoading(false);
-  }, [keyword, groupId, page, syncTick]);
+  }, [submittedKeyword, groupId, page, syncTick]);
 
 
 
@@ -956,13 +1024,13 @@ export default function Thutuchanhchinh() {
       list.sort((a, b) => (b.stt || 0) - (a.stt || 0));
     } else if (sortBy === "popular") {
       list.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
-    } else {
-      // Mặc định: Thứ tự từ STT 1 đến 417
+    } else if (!submittedKeyword.trim()) {
+      // Mặc định: Thứ tự từ STT 1 đến 417 (khi đang tìm kiếm thì giữ thứ tự liên quan nhất lên đầu)
       list.sort((a, b) => (a.stt || 0) - (b.stt || 0));
     }
 
     return list;
-  }, [procedures, statFilter, sortBy]);
+  }, [procedures, statFilter, sortBy, submittedKeyword]);
 
   const totalPages = Math.max(1, Math.ceil(displayedProcedures.length / PAGE_SIZE));
   const currentPageItems = useMemo(() => {
@@ -984,11 +1052,46 @@ export default function Thutuchanhchinh() {
     FolderKanban,
   ];
 
-  const isViewingList = Boolean(groupId || keyword.trim());
+  // Chỉ chuyển sang giao diện danh sách chi tiết khi người dùng chọn 1 lĩnh vực hoặc bấm "Xem tất cả"
+  const isViewingList = Boolean(groupId || viewAllMatched);
   const activeGroup = FIELD_GROUPS.find((g) => g.id === groupId);
+
+  const hasActiveSearch = Boolean(submittedKeyword.trim());
+  const suggestedGroups = useMemo(() => {
+    const indexed = FIELD_GROUPS.map((g, idx) => ({
+      ...g,
+      originalIdx: idx,
+      totalCount: groupCounts[g.id] ?? 0,
+      matchCount: hasActiveSearch ? (matchedGroupCounts[g.id] ?? 0) : (groupCounts[g.id] ?? 0),
+    }));
+    if (!hasActiveSearch) return indexed;
+    const matched = indexed.filter((g) => g.matchCount > 0).sort((a, b) => b.matchCount - a.matchCount);
+    return matched;
+  }, [hasActiveSearch, groupCounts, matchedGroupCounts]);
+
+  const handleSubmitSearch = () => {
+    const cleaned = keyword.trim();
+    setSubmittedKeyword(cleaned);
+    setPage(1);
+    // Ở chế độ 12 lĩnh vực: giữ nguyên màn hình và cuộn nhẹ xuống danh sách lĩnh vực gợi ý
+    if (!isViewingList && cleaned) {
+      const el = document.getElementById("tthc-cat-showcase-anchor");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
+
+  const handleClearSearch = () => {
+    setKeyword("");
+    setSubmittedKeyword("");
+    setViewAllMatched(false);
+    setPage(1);
+  };
 
   const handleSelectCategory = (id) => {
     setGroupId(id);
+    setViewAllMatched(false);
     setStatFilter("all");
     setExpandedId(null);
     setPage(1);
@@ -997,7 +1100,9 @@ export default function Thutuchanhchinh() {
 
   const handleBackToCategories = () => {
     setGroupId("");
+    setViewAllMatched(false);
     setKeyword("");
+    setSubmittedKeyword("");
     setStatFilter("all");
     setExpandedId(null);
     setPage(1);
@@ -1092,13 +1197,9 @@ export default function Thutuchanhchinh() {
               <ArrowLeft size={16} />
               <span>Quay lại Trang chủ</span>
             </Link>
-            <span className="tthc-hero-year-pill">
-              <Sparkles size={13} /> NĂM 2026 • {groupCounts.all || MOCK_PROCEDURES.length} THỦ TỤC
-            </span>
           </div>
 
           <div className="tthc-hero-center">
-            <p className="tthc-hero-kicker">PHÒNG VĂN HÓA – XÃ HỘI XÃ ĐĂK PXI</p>
             <h1 className="tthc-hero-title">
               DANH MỤC THỦ TỤC <span className="tthc-title-neon">HÀNH CHÍNH TẬP TRUNG</span>
             </h1>
@@ -1115,31 +1216,46 @@ export default function Thutuchanhchinh() {
               <SearchBar
                 keyword={keyword}
                 setKeyword={setKeyword}
-                onSearch={() => setPage(1)}
+                onSearch={handleSubmitSearch}
+                onClear={handleClearSearch}
               />
             </div>
           </section>
 
-          <section className="tthc-cat-showcase" aria-label="Danh mục lĩnh vực thủ tục hành chính">
-            <div className="tthc-cat-showcase-head">
-              <div>
-                <h2 className="tthc-cat-showcase-title">Chọn lĩnh vực thủ tục hành chính</h2>
-                <p className="tthc-cat-showcase-sub">
-                  {FIELD_GROUPS.length} nhóm lĩnh vực • Tổng số {groupCounts.all || MOCK_PROCEDURES.length} thủ tục hành chính niêm yết
-                </p>
+          <section
+            id="tthc-cat-showcase-anchor"
+            className="tthc-cat-showcase"
+            aria-label="Danh mục lĩnh vực thủ tục hành chính"
+          >
+            {!hasActiveSearch && (
+              <div className="tthc-cat-showcase-head">
+                <div>
+                  <h2 className="tthc-cat-showcase-title">Chọn lĩnh vực thủ tục hành chính</h2>
+                  <p className="tthc-cat-showcase-sub">
+                    {FIELD_GROUPS.length} nhóm lĩnh vực • Tổng số {groupCounts.all || MOCK_PROCEDURES.length} thủ tục hành chính niêm yết
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="tthc-cat-grid">
-              {FIELD_GROUPS.map((g, idx) => {
-                const IconComp = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
-                const count = groupCounts[g.id] ?? 0;
-                const tone = idx % 2 === 0 ? "cyan" : "violet";
+              {(hasActiveSearch && suggestedGroups.length > 0
+                ? suggestedGroups
+                : FIELD_GROUPS.map((g, idx) => ({
+                    ...g,
+                    originalIdx: idx,
+                    totalCount: groupCounts[g.id] ?? 0,
+                    matchCount: groupCounts[g.id] ?? 0,
+                  }))
+              ).map((g, idx) => {
+                const IconComp = CATEGORY_ICONS[g.originalIdx % CATEGORY_ICONS.length];
+                const isSuggested = hasActiveSearch && suggestedGroups.length > 0;
+                const tone = g.originalIdx % 2 === 0 ? "cyan" : "violet";
                 return (
                   <button
                     key={g.id}
                     type="button"
-                    className={`tthc-cat-card tthc-cat-tone--${tone}`}
+                    className={`tthc-cat-card tthc-cat-tone--${tone} ${isSuggested ? "is-suggested-match" : ""}`}
                     style={{ "--cat-delay": `${idx * 45}ms` }}
                     onClick={() => handleSelectCategory(g.id)}
                   >
@@ -1147,11 +1263,13 @@ export default function Thutuchanhchinh() {
                       <span className="tthc-cat-icon-box">
                         <IconComp size={22} strokeWidth={2.1} />
                       </span>
-                      <span className="tthc-cat-count">{count} thủ tục</span>
+                      <span className={`tthc-cat-count ${isSuggested ? "is-match-badge" : ""}`}>
+                        {isSuggested ? `${g.matchCount} phù hợp` : `${g.totalCount} thủ tục`}
+                      </span>
                     </span>
                     <span className="tthc-cat-name">{g.name}</span>
                     <span className="tthc-cat-cta">
-                      <span>Mở danh mục</span>
+                      <span>{isSuggested ? `Xem ${g.matchCount} thủ tục` : "Mở danh mục"}</span>
                       <ArrowRight size={15} className="tthc-cat-arrow" />
                     </span>
                   </button>
@@ -1162,7 +1280,7 @@ export default function Thutuchanhchinh() {
           </>
         ) : (
           /* CHẾ ĐỘ 2: BỐ CỤC 2 CỘT HIỆN ĐẠI (SIDEBAR DANH MỤC TRÁI + DANH SÁCH THỦ TỤC PHẢI) */
-          <section className="tthc-detail-shell tthc-panel-reveal" key={groupId || `search-${keyword}`}>
+          <section className="tthc-detail-shell tthc-panel-reveal" key={groupId || `search-${submittedKeyword}`}>
             {/* SIDEBAR TRÁI CỐ ĐỊNH — CHỈ HIỂN THỊ DANH MỤC THỦ TỤC */}
             <aside className="tthc-sidebar" aria-label="Danh mục thủ tục">
               <div className="tthc-sb-section-title">DANH MỤC THỦ TỤC</div>
@@ -1203,7 +1321,8 @@ export default function Thutuchanhchinh() {
                 <SearchBar
                   keyword={keyword}
                   setKeyword={setKeyword}
-                  onSearch={() => setPage(1)}
+                  onSearch={handleSubmitSearch}
+                  onClear={handleClearSearch}
                 />
               </div>
 
@@ -1211,25 +1330,12 @@ export default function Thutuchanhchinh() {
                 <div className="tthc-toolbar-left">
                   <h2>
                     {activeGroup
-                      ? activeGroup.name
-                      : `Kết quả tìm kiếm cho "${keyword.trim()}"`}
+                      ? submittedKeyword
+                        ? `${activeGroup.name} • "${submittedKeyword}"`
+                        : activeGroup.name
+                      : `Kết quả tìm kiếm cho "${submittedKeyword}"`}
                   </h2>
                   <span className="tthc-count-badge">{displayedProcedures.length} thủ tục</span>
-                </div>
-
-                <div className="tthc-toolbar-right">
-                  <label htmlFor="sort-select" className="tthc-sort-label">Sắp xếp:</label>
-                  <select
-                    id="sort-select"
-                    className="tthc-sort-select"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                  >
-                    <option value="stt">Thứ tự STT (Mặc định)</option>
-                    <option value="popular">Phổ biến nhất</option>
-                    <option value="newest">Mới nhất</option>
-                    <option value="az">Tên A – Z</option>
-                  </select>
                 </div>
               </div>
 
@@ -1292,19 +1398,6 @@ export default function Thutuchanhchinh() {
           </section>
         )}
       </main>
-
-      {/* 11. FOOTER THÔNG TIN DỮ LIỆU */}
-      <footer className="tthc-footer">
-        <div className="tthc-footer-inner">
-          <div className="tthc-footer-meta">
-            <span>Tổng số thủ tục: <strong>{totalCount || MOCK_PROCEDURES.length}</strong></span>
-            <span className="sep">•</span>
-            <span>Ngày cập nhật: <strong>24/07/2026</strong></span>
-            <span className="sep">•</span>
-            <span>Phiên bản dữ liệu: <strong>v2.4.0 (HTML5 Standard)</strong></span>
-          </div>
-        </div>
-      </footer>
 
       {/* 12. THÔNG BÁO DƯỚI PHẢI GIAO DIỆN CHUẨN HTML5 (5 GIÂY TỰ MẤT) */}
       <ToastNotification toast={toast} onClose={() => setToast(null)} />

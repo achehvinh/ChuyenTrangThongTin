@@ -15,6 +15,7 @@ import {
   Pause,
   Paperclip,
   Minus,
+  PhoneCall,
   X,
   User,
   FileText,
@@ -27,6 +28,8 @@ import {
 } from 'lucide-react';
 import EnergyRobotAvatar from './EnergyRobotAvatar';
 import EnergyGridBg from './EnergyGridBg';
+import VoiceCallOverlay from './VoiceCallOverlay';
+import { voiceReaderEngine } from '../../utils/voiceReaderEngine';
 import './ChatWindow.css';
 import { useLang } from '../../LanguageContext';
 
@@ -273,10 +276,11 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
   const [attachedFile, setAttachedFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [robotState, setRobotState] = useState('idle');
-  const [autoRead, setAutoRead] = useState(() => localStorage.getItem('cw_auto_read') === 'true');
+  const [autoRead, setAutoRead] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [activeSpeechIndex, setActiveSpeechIndex] = useState(null);
   const [showMenu, setShowMenu] = useState(false);
+  const [inVoiceCall, setInVoiceCall] = useState(false);
 
   const endRef = useRef(null);
   const recognitionRef = useRef(null);
@@ -284,10 +288,25 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
   const menuBtnRef = useRef(null);
   const fileInputRef = useRef(null);
   const streamTimerRef = useRef(null);
+  const autoReadRef = useRef(autoRead);
 
   useEffect(() => {
+    autoReadRef.current = autoRead;
+  }, [autoRead]);
+
+  useEffect(() => {
+    const unsub = voiceReaderEngine.subscribe((st) => {
+      if (st.status === 'idle') {
+        setActiveSpeechIndex(null);
+      } else if (st.activeId && String(st.activeId).startsWith('cw-msg-')) {
+        const idx = Number(String(st.activeId).replace('cw-msg-', ''));
+        if (!Number.isNaN(idx)) setActiveSpeechIndex(idx);
+      }
+    });
     return () => {
+      unsub();
       if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+      voiceReaderEngine.stop();
     };
   }, []);
 
@@ -335,35 +354,23 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
   }, [messages]);
 
   const speakText = (text, index) => {
-    if (!window.speechSynthesis) return;
-
+    const id = `cw-msg-${index}`;
     if (activeSpeechIndex === index) {
       stopSpeaking();
       return;
     }
 
-    stopSpeaking();
-
-    const cleanedText = text
-      .replace(/[*#_`~]/g, '')
-      .replace(/-\s+/g, '')
-      .trim();
-
-    const utterance = new SpeechSynthesisUtterance(cleanedText);
-    utterance.lang = 'vi-VN';
-
-    const voices = window.speechSynthesis.getVoices();
-    const viVoice = voices.find(voice => voice.lang.includes('vi') || voice.lang.includes('VI'));
-    if (viVoice) utterance.voice = viVoice;
-
-    utterance.onend = () => setActiveSpeechIndex(null);
-    utterance.onerror = () => setActiveSpeechIndex(null);
-
     setActiveSpeechIndex(index);
-    window.speechSynthesis.speak(utterance);
+    voiceReaderEngine.speak({
+      id,
+      title: 'Trợ lý AI đang trả lời',
+      text: String(text || ''),
+      showDock: false,
+    });
   };
 
   const stopSpeaking = () => {
+    voiceReaderEngine.stop();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     setActiveSpeechIndex(null);
   };
@@ -396,6 +403,18 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
       return [...prev, { text: '', sender: 'ai', time, suggestions: [] }];
     });
 
+    // Tự động phát giọng đọc tiếng Việt ngay lập tức khi AI trả lời (không cần bấm nút loa)
+    if (autoReadRef.current && String(fullText || '').trim()) {
+      const targetIdx = msgIdx >= 0 ? msgIdx : messages.length;
+      setActiveSpeechIndex(targetIdx);
+      voiceReaderEngine.speak({
+        id: `cw-msg-${targetIdx}`,
+        title: 'Trợ lý AI đang trả lời',
+        text: String(fullText),
+        showDock: false,
+      });
+    }
+
     const step = Math.max(3, Math.ceil(fullText.length / 38));
     let cursor = 0;
 
@@ -415,9 +434,6 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
         clearInterval(streamTimerRef.current);
         streamTimerRef.current = null;
         setRobotState('idle');
-        if (autoRead && msgIdx >= 0) {
-          setTimeout(() => speakText(fullText, msgIdx), 100);
-        }
       }
     }, 24);
   };
@@ -461,6 +477,8 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
     setInput('');
     setAttachedFile(null);
     stopSpeaking();
+    // Mở khóa loa ngay trong thao tác bấm Gửi để khi AI trả lời có thể tự phát âm thanh liền trên cả điện thoại & máy tính
+    voiceReaderEngine.unlockAudio();
 
     // Phản hồi robot ngay khi người dùng gửi tin nhắn → chuyển sang trạng thái suy nghĩ
     setRobotState('reacting');
@@ -573,6 +591,22 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
         </div>
 
         <div className="cw-header-actions">
+          <button
+            type="button"
+            className="cw-call-btn"
+            onClick={() => {
+              stopSpeaking();
+              voiceReaderEngine.unlockAudio();
+              setShowMenu(false);
+              setInVoiceCall(true);
+            }}
+            title="Gọi thoại trực tiếp 2 chiều với Trợ lý AI"
+            aria-label="Gọi thoại với Trợ lý AI"
+          >
+            <PhoneCall size={14} />
+            <span>Gọi thoại</span>
+          </button>
+
           <button
             ref={menuBtnRef}
             type="button"
@@ -821,6 +855,22 @@ export default function ChatWindow({ onMinimize, onClose } = {}) {
         </div>
       </div>
 
+      {inVoiceCall && (
+        <VoiceCallOverlay
+          contextTitle={activeContext.title}
+          history={messages}
+          onEndCall={() => setInVoiceCall(false)}
+          onTurnComplete={(userText, aiReply) => {
+            const now = formatTime();
+            const suggestions = findSuggestions(`${userText} ${aiReply}`);
+            setMessages((prev) => [
+              ...prev,
+              { text: userText, sender: 'user', time: now, suggestions: [] },
+              { text: aiReply, sender: 'ai', time: now, suggestions },
+            ]);
+          }}
+        />
+      )}
     </div>
   );
 }

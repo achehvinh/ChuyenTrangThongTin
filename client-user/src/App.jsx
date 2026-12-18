@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { MotionConfig } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, Route, BrowserRouter as Router, Routes, useLocation } from 'react-router-dom';
@@ -16,7 +17,6 @@ import GlobalVoicePlayer from './components/GlobalVoicePlayer';
 import PremiumExperience from './components/PremiumExperience';
 import { voiceReaderEngine } from './utils/voiceReaderEngine';
 import AllFeaturesPage from './pages/AllFeaturesPage';
-import ChuyenDoiSoPage from './pages/ChuyenDoiSoPage';
 import ChuyenMucPage from './pages/ChuyenMucPage';
 import CoCauToChucPage from './pages/CoCauToChucPage';
 import HomePage from './pages/HomePage';
@@ -85,7 +85,6 @@ function AppLayout() {
           <Route path="/huong-dan-vneid" element={<HuongDanVNeIDPage />} />
           <Route path="/huong-dan" element={<HelpPage />} />
           <Route path="/tro-giup" element={<HelpPage />} />
-          <Route path="/chuyen-doi-so" element={<ChuyenDoiSoPage />} />
           <Route path="/thu-vien-anh" element={<ThuVienAnh />} />
           <Route path="/duoi-nuoc" element={<DuoiNuocPage />} />
           <Route path="/thien-tai" element={<ThienTaiPage />} />
@@ -129,7 +128,7 @@ function ScrollToTop() {
         setIsVisible(false);
       }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -154,17 +153,32 @@ function ScrollToTop() {
 }
 
 function App() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
   return (
-    <LanguageProvider>
-      <FontSizeProvider>
-        <div className="app-shell">
-          <PremiumExperience />
-          <Router>
-            <AppLayout />
-          </Router>
-        </div>
-      </FontSizeProvider>
-    </LanguageProvider>
+    <MotionConfig reducedMotion={isMobile ? "always" : "user"}>
+      <LanguageProvider>
+        <FontSizeProvider>
+          <div className="app-shell">
+            <PremiumExperience />
+            <Router>
+              <AppLayout />
+            </Router>
+          </div>
+        </FontSizeProvider>
+      </LanguageProvider>
+    </MotionConfig>
   );
 }
 

@@ -20,7 +20,7 @@ export default function GlobalVoicePlayer() {
     return voiceReaderEngine.subscribe(setState);
   }, []);
 
-  if (state.status === "idle" || !state.activeId) return null;
+  if (state.status === "idle" || !state.activeId || state.showDock === false) return null;
 
   const isPlaying = state.status === "playing";
   const isPaused = state.status === "paused";

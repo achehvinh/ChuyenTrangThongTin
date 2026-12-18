@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   BẢN ĐỒ XÃ ĐĂK PXI — TỐI GIẢN 3 MÀU (TRẮNG • XANH NAVY • ĐỎ)
+   Desktop: rộng toàn khung | Điện thoại: chữ nhỏ gọn 1 hàng + bản đồ vuông 1:1
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.bdm-page {
+  background: #f8fafc;
+  min-height: calc(100dvh - 72px);
+  padding: 14px;
+  box-sizing: border-box;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+}
+
+.bdm-card {
+  max-width: 1320px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.bdm-card.is-fullscreen {
+  max-width: 100%;
+  border-radius: 0;
+  height: 100dvh;
+}
+
+.bdm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.bdm-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bdm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0d3568;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bdm-btn.is-active {
+  background: #0d3568;
+  color: #ffffff;
+  border-color: #0d3568;
+}
+
+.bdm-btn--red {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.bdm-btn--icon {
+  width: 34px;
+  padding: 0;
+}
+
+.bdm-frame-wrap {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 155px);
+  min-height: 500px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.bdm-card.is-fullscreen .bdm-frame-wrap {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.bdm-iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block !important;
+}
+
+/* ── ĐIỆN THOẠI (<= 768px): CHỮ NHỎ 1 HÀNG GỌN + BẢN ĐỒ VUÔNG 1:1 SẮC NÉT ── */
+@media (max-width: 768px) {
+  .bdm-page {
+    padding: 10px 10px 24px;
+    min-height: auto;
+  }
+
+  .bdm-card {
+    border-radius: 14px;
+  }
+
+  .bdm-topbar {
+    padding: 8px 9px;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .bdm-group {
+    gap: 5px;
+  }
+
+  .bdm-btn {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 10px !important;
+    gap: 4px !important;
+  }
+
+  .bdm-btn svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .bdm-btn--icon {
+    width: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+  }
+
+  /* Khung bản đồ vuông 1:1 chuẩn đẹp, phủ kín 100% chiều rộng điện thoại */
+  .bdm-frame-wrap {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}

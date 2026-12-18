@@ -1,0 +1,336 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   VOICE CALL OVERLAY — CUỘC GỌI THOẠI TRỰC TIẾP VỚI TRỢ LÝ AI (2 CHIỀU)
+   Thiết kế sáng sạch, bong bóng sóng âm xanh dương & 3 nút tròn chuẩn mẫu
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.vco-root {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 18px 22px;
+  background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 55%, #f1f6fe 100%);
+  color: #0f172a;
+  font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  animation: vcoFadeIn 0.24s ease;
+  overflow-y: auto;
+}
+
+@keyframes vcoFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── ĐẦU CUỘC GỌI ── */
+.vco-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.vco-avatar-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e0edff;
+  border: 2px solid #93c5fd;
+  transition: box-shadow 0.3s ease;
+}
+
+.vco-avatar-ring.is-active {
+  box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.1), 0 0 0 16px rgba(59, 130, 246, 0.05);
+}
+
+.vco-name {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0d3568;
+}
+
+.vco-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.vco-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.vco-live-dot--listening {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+}
+
+.vco-live-dot--speaking {
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+}
+
+.vco-live-dot--thinking {
+  background: #f59e0b;
+}
+
+.vco-live-dot--muted,
+.vco-live-dot--error {
+  background: #dc2626;
+}
+
+/* ── PHỤ ĐỀ TRỰC TIẾP ── */
+.vco-captions {
+  width: 100%;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vco-user-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.vco-user-quote small {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.vco-ai-quote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.vco-caption-err {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* ── BONG BÓNG SÓNG ÂM XANH DƯƠNG GIỐNG MẪU ── */
+.vco-wave-bubble {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  padding: 16px 20px 14px;
+  border-radius: 26px;
+  border: 1px solid rgba(147, 197, 253, 0.65);
+  background: linear-gradient(180deg, #dcebff 0%, #cfe4ff 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    0 12px 26px -10px rgba(37, 99, 235, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vco-wave-bubble:active {
+  transform: scale(0.985);
+}
+
+/* Mũi nhọn bong bóng phía dưới */
+.vco-wave-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 18px;
+  height: 18px;
+  background: #cfe4ff;
+  border-right: 1px solid rgba(147, 197, 253, 0.65);
+  border-bottom: 1px solid rgba(147, 197, 253, 0.65);
+  border-radius: 0 0 4px 0;
+}
+
+.vco-wave-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.vco-mic-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+}
+
+.vco-wave-bubble--muted .vco-mic-badge,
+.vco-wave-bubble--error .vco-mic-badge {
+  background: #64748b;
+  box-shadow: none;
+}
+
+.vco-waveform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 42px;
+  flex: 1;
+}
+
+.vco-waveform span {
+  display: block;
+  width: 3.5px;
+  height: var(--bar-h, 40%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1d4ed8, #3b82f6);
+  transform-origin: center;
+  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0.45;
+}
+
+.vco-waveform.is-animating span {
+  opacity: 1;
+  animation: vcoWavePulse 0.78s ease-in-out infinite;
+  animation-delay: var(--bar-delay, 0s);
+}
+
+.vco-waveform.is-thinking span {
+  opacity: 0.85;
+  animation: vcoWaveThink 1.1s ease-in-out infinite;
+  animation-delay: var(--bar-delay, 0s);
+}
+
+@keyframes vcoWavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes vcoWaveThink {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(0.65);
+    opacity: 0.9;
+  }
+}
+
+.vco-status-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0d3568;
+}
+
+.vco-interrupt-hint {
+  font-size: 11px;
+  color: #1d4ed8;
+  margin-top: -5px;
+}
+
+/* ── 3 NÚT TRÒN ĐIỀU KHIỂN CUỘC GỌI GIỐNG MẪU ── */
+.vco-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.vco-ctrl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: #0d3568;
+}
+
+.vco-ctrl-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #0d3568;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.vco-ctrl:hover .vco-ctrl-circle {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+}
+
+.vco-ctrl.is-muted .vco-ctrl-circle {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.vco-ctrl-circle--red {
+  width: 56px;
+  height: 56px;
+  background: #e11d1d !important;
+  color: #ffffff !important;
+  border: 4px solid #ffffff !important;
+  box-shadow: 0 8px 22px rgba(225, 29, 29, 0.36) !important;
+}
+
+.vco-ctrl-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0d3568;
+}

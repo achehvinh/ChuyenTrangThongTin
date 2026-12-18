@@ -293,12 +293,19 @@
 }
 
 /* Ô tìm kiếm kính bóng lỏng (Liquid Glass) nổi chồng lên mép dưới banner */
-.hh-search {
+.hh-search-wrap {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  transform: translate(-50%, 50%);
-  width: min(740px, calc(100% - 32px));
+  top: 40%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  width: min(620px, calc(100% - 32px));
+  z-index: 40;
+}
+
+.hh-search {
+  position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -459,6 +466,174 @@
   .hh-search { padding-left: 14px; }
   .hh-search button[type='submit'] { padding: 0 16px; }
   .hh-search-icon { display: none; }
+}
+
+/* ── DROPDOWN GỢI Ý & KẾT QUẢ TÌM KIẾM TRỰC TIẾP ── */
+.hh-search-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hh-search-clear:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.hh-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  padding: 12px;
+  z-index: 60;
+  color: #0f172a;
+  text-align: left;
+}
+
+.hh-drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 8px;
+}
+
+.hh-drop-all {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hh-drop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 2px 4px;
+}
+
+.hh-drop-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hh-drop-chip:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.hh-drop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.hh-drop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: #0f172a;
+}
+
+.hh-drop-item:hover {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.hh-drop-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hh-drop-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hh-drop-text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hh-drop-text small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.hh-drop-arr {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.hh-drop-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 6px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+@media (max-width: 768px) {
+  .hh-search-wrap {
+    position: relative !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
