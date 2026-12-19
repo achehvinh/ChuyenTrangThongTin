@@ -1,11 +1,10 @@
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FEATURES } from '../data';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
-import VoiceReaderButton from '../components/VoiceReaderButton';
 import './ChuyenMucPage.css';
 
 const CARD_ACCENTS = [
@@ -123,7 +122,6 @@ export default function ChuyenMucPage() {
             visibleFeatures.map((feature, idx) => {
               const isRightCol = idx % 2 === 1;
               const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
-              const numLabel = String(idx + 1).padStart(2, '0');
 
               return (
                 <motion.article
@@ -165,13 +163,6 @@ export default function ChuyenMucPage() {
                     />
                     <div className="cmz-img-vignette" aria-hidden="true" />
 
-                    <span className="cmz-badge">
-                      <Sparkles size={12} />
-                      <span>CHUYÊN MỤC</span>
-                    </span>
-
-                    <span className="cmz-num-chip">{numLabel}</span>
-
                     {/* Thanh năng lượng trượt ngang chân ảnh khi hover */}
                     <span className="cmz-accent-bar" aria-hidden="true" />
                   </div>
@@ -183,18 +174,11 @@ export default function ChuyenMucPage() {
                       <p className="cmz-card-desc">{feature.desc}</p>
                     </div>
 
-                    <div className="cmz-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                    <div className="cmz-footer">
                       <span className="cmz-cta">
                         <span>Xem chi tiết chuyên mục</span>
                         <ArrowRight size={16} className="cmz-cta-arrow" />
                       </span>
-                      <VoiceReaderButton
-                        id={`cmz-${feature.path || idx}`}
-                        title={feature.title}
-                        text={`Chuyên mục ${feature.title}. ${feature.desc || ''}`}
-                        label="Nghe đọc"
-                        size="sm"
-                      />
                     </div>
                   </div>
                 </motion.article>

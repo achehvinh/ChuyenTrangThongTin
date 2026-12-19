@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -11,7 +10,6 @@ import {
   ExternalLink,
   Landmark,
   Monitor,
-  Phone,
   Play,
   ShieldCheck,
   Smartphone,
@@ -21,7 +19,6 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import HomePowerGridBg from '../components/HomePowerGridBg';
 import './HuongDanBHXHPage.css';
 
 const METHODS = [
@@ -31,8 +28,6 @@ const METHODS = [
     badge: 'Phổ biến nhất',
     title: 'App VssID',
     subtitle: 'Tra cứu thẻ BHYT số',
-    accent: '#00e5ff',
-    grad: 'linear-gradient(135deg, #0284c7, #00e5ff)',
     Icon: Smartphone,
     hinh: '/huong-dan/vssid.jpg',
     btnLabel: 'Tải ứng dụng VssID',
@@ -64,8 +59,6 @@ const METHODS = [
     badge: 'Tích hợp CCCD',
     title: 'App VNeID',
     subtitle: 'Định danh điện tử',
-    accent: '#a78bfa',
-    grad: 'linear-gradient(135deg, #7c3aed, #38bdf8)',
     Icon: CreditCard,
     hinh: '/huong-dan/vneid.jpg',
     btnLabel: 'Tải ứng dụng VNeID',
@@ -92,46 +85,11 @@ const METHODS = [
     ],
   },
   {
-    id: 'suckhoe',
-    type: 'app',
-    badge: 'Ứng dụng Bộ Y tế',
-    title: 'Sức khỏe điện tử',
-    subtitle: 'Bộ Y tế Việt Nam',
-    accent: '#22d3ee',
-    grad: 'linear-gradient(135deg, #0891b2, #22d3ee)',
-    Icon: Activity,
-    hinh: '/huong-dan/suckhoe.jpg',
-    btnLabel: 'Tải Sức khỏe điện tử',
-    btnUrl: 'https://play.google.com/store/apps/details?id=vn.gov.moh.sk',
-    steps: [
-      {
-        num: 1,
-        title: 'Cài đặt ứng dụng',
-        desc: 'Tìm và tải ứng dụng "Sức khỏe điện tử" miễn phí trên CH Play hoặc App Store.',
-        img: '/huong-dan/suckhoe_step1.jpg',
-      },
-      {
-        num: 2,
-        title: 'Đăng ký bằng CCCD',
-        desc: 'Nhập số điện thoại và số Căn cước công dân để đồng bộ dữ liệu y tế cá nhân.',
-        img: '/huong-dan/suckhoe_step2.jpg',
-      },
-      {
-        num: 3,
-        title: 'Kiểm tra thẻ BHYT',
-        desc: 'Chọn mục "Thông tin thẻ BHYT" để xem mã thẻ, nơi khám ban đầu và hạn sử dụng.',
-        img: '/huong-dan/suckhoe_step3.jpg',
-      },
-    ],
-  },
-  {
     id: 'bhxh-web',
     type: 'web',
     badge: 'Không cần tải App',
     title: 'baohiemxahoi.gov.vn',
     subtitle: 'Cổng tra cứu thẻ BHYT trực tuyến',
-    accent: '#34d399',
-    grad: 'linear-gradient(135deg, #059669, #22d3ee)',
     Icon: Landmark,
     hinh: '/huong-dan/tracuubhyt.jpg',
     btnLabel: 'Mở trang tra cứu ngay',
@@ -163,8 +121,6 @@ const METHODS = [
     badge: 'Cổng Quốc gia',
     title: 'dichvucong.gov.vn',
     subtitle: 'Dịch vụ công Quốc gia',
-    accent: '#60a5fa',
-    grad: 'linear-gradient(135deg, #2563eb, #38bdf8)',
     Icon: Monitor,
     hinh: '/huong-dan/tracuubhxh.jpg',
     btnLabel: 'Mở Cổng Dịch vụ công',
@@ -277,9 +233,6 @@ export default function HuongDanBHXHPage() {
 
   return (
     <div className="bhx2-page">
-      {/* Nền mạng lưới điện & chấm nhỏ nhấp nháy đồng bộ toàn hệ thống */}
-      <HomePowerGridBg variant="dark" />
-
       <div className="bhx2-container">
         {/* ── 1. HEADER ĐƠN GIẢN, DỄ HIỂU ── */}
         <header className="bhx2-header">
@@ -291,12 +244,38 @@ export default function HuongDanBHXHPage() {
           <div className="bhx2-hero-text">
             <h1 className="bhx2-title">Tra cứu thẻ BHYT tại nhà</h1>
             <p className="bhx2-subtitle">
-              Chọn 1 cách tra cứu thẻ <strong>Bảo hiểm Y tế (BHYT)</strong> bên dưới — toàn bộ <strong>3 bước thực hiện</strong> hiển thị trực quan ngay trên 1 màn hình.
+              Xem nhanh <strong>video hướng dẫn</strong> bên dưới hoặc chọn 1 cách tra cứu thẻ <strong>Bảo hiểm Y tế (BHYT)</strong> để làm theo từng bước.
             </p>
           </div>
         </header>
 
-        {/* ── 2. THANH CHỌN 5 CÁCH TRA CỨU (1 CHẠM, KHÔNG RƯỜM RÀ) ── */}
+        {/* ── 2. VIDEO HƯỚNG DẪN FULL ĐẸP ĐƯA LÊN ĐẦU TIÊN ── */}
+        <section className="bhx2-video-hero" aria-label="Video hướng dẫn tra cứu thẻ BHYT">
+          <div className="bhx2-video-hero-top">
+            <div className="bhx2-box-head">
+              <span className="bhx2-play-badge">
+                <Play size={16} />
+              </span>
+              <div>
+                <h2>Video hướng dẫn tra cứu thẻ BHYT qua Website</h2>
+                <p>Xem trực tiếp hướng dẫn thao tác chi tiết từng bước ngay tại nhà</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bhx2-video-stage">
+            <video
+              className="bhx2-video bhx2-video--hero"
+              controls
+              playsInline
+              preload="metadata"
+            >
+              <source src="/video/huongdanbhyt.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </section>
+
+        {/* ── 3. THANH CHỌN 5 CÁCH TRA CỨU (1 CHẠM, KHÔNG RƯỜM RÀ) ── */}
         <section className="bhx2-method-bar" aria-label="Chọn cách tra cứu">
           {METHODS.map((item) => {
             const Icon = item.Icon;
@@ -306,7 +285,6 @@ export default function HuongDanBHXHPage() {
                 key={item.id}
                 type="button"
                 className={`bhx2-method-btn ${isActive ? 'is-active' : ''}`}
-                style={{ '--m-accent': item.accent, '--m-grad': item.grad }}
                 onClick={() => handleSelectMethod(item.id)}
               >
                 <span className="bhx2-method-ico">
@@ -326,7 +304,6 @@ export default function HuongDanBHXHPage() {
           <motion.section
             key={current.id}
             className="bhx2-guide-card"
-            style={{ '--m-accent': current.accent, '--m-grad': current.grad }}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -451,68 +428,31 @@ export default function HuongDanBHXHPage() {
           </motion.section>
         </AnimatePresence>
 
-        {/* ── 4. VIDEO HƯỚNG DẪN + CẦN CHUẨN BỊ & HỖ TRỢ (2 CỘT CÂN ĐỐI) ── */}
-        <section className="bhx2-bottom-layout">
-          <div className="bhx2-video-box">
+        {/* ── 5. CẦN CHUẨN BỊ & HỖ TRỢ (TOÀN CHIỀU RỘNG GỌN ĐẸP) ── */}
+        <section className="bhx2-support-section">
+          <div className="bhx2-support-box">
             <div className="bhx2-box-head">
-              <Play size={16} />
-              <h3>
-                {current.type === 'app'
-                  ? 'Video hướng dẫn tra cứu qua App điện thoại'
-                  : 'Video hướng dẫn tra cứu qua Website'}
-              </h3>
-            </div>
-            <video
-              key={current.type}
-              className="bhx2-video"
-              controls
-              playsInline
-              preload="metadata"
-            >
-              <source
-                src={
-                  current.type === 'app'
-                    ? '/video/huongdan-bhyt.mp4'
-                    : '/video/huongdan-bhytweb.mp4'
-                }
-                type="video/mp4"
-              />
-            </video>
-          </div>
-
-          <aside className="bhx2-support-box">
-            <div className="bhx2-box-head">
-              <ShieldCheck size={17} />
+              <ShieldCheck size={18} />
               <h3>Cần chuẩn bị &amp; Hỗ trợ</h3>
             </div>
 
-            <ul className="bhx2-checklist">
-              <li>
-                <CreditCard size={17} />
-                <span>Thẻ Căn cước công dân (12 số) hoặc mã số thẻ BHYT</span>
-              </li>
-              <li>
-                <Wifi size={17} />
-                <span>Điện thoại hoặc máy tính có kết nối Internet</span>
-              </li>
-              <li>
-                <CheckCircle2 size={17} />
-                <span>Kiểm tra hạn dùng, nơi khám chữa bệnh BHYT hoàn toàn miễn phí</span>
-              </li>
-            </ul>
-
-            <div className="bhx2-hotline-card">
-              <div>
-                <span className="bhx2-hotline-label">Tổng đài hỗ trợ BHYT</span>
-                <strong className="bhx2-hotline-num">1900 9068</strong>
-                <small>8:00 – 17:30 (Thứ 2 – Thứ 6)</small>
-              </div>
-              <a href="tel:19009068" className="bhx2-call-btn" aria-label="Gọi tổng đài 1900 9068">
-                <Phone size={18} />
-                <span>Gọi ngay</span>
-              </a>
+            <div className="bhx2-support-grid">
+              <ul className="bhx2-checklist">
+                <li>
+                  <CreditCard size={18} />
+                  <span>Thẻ Căn cước công dân (12 số) hoặc mã số thẻ BHYT</span>
+                </li>
+                <li>
+                  <Wifi size={18} />
+                  <span>Điện thoại hoặc máy tính có kết nối Internet</span>
+                </li>
+                <li>
+                  <CheckCircle2 size={18} />
+                  <span>Kiểm tra hạn dùng, nơi khám chữa bệnh BHYT hoàn toàn miễn phí</span>
+                </li>
+              </ul>
             </div>
-          </aside>
+          </div>
         </section>
       </div>
 

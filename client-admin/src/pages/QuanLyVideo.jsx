@@ -20,7 +20,7 @@ const VIDEO_TAGS = [
 // 9 video MP4 thực tế có sẵn trong hệ thống
 const LOCAL_VIDEO_PRESETS = [
   { label: "Giới thiệu Đăk Pxi (hero.mp4)", src: "/video/hero.mp4" },
-  { label: "Hướng dẫn BHYT", src: "/video/huongdan-bhyt.mp4" },
+  { label: "Hướng dẫn BHYT", src: "/video/huongdanbhyt.mp4" },
   { label: "Hướng dẫn BHYT Web", src: "/video/huongdan-bhytweb.mp4" },
   { label: "Đăng ký khai sinh", src: "/video/huongdan-khai-sinh.mp4" },
   { label: "Đăng ký kết hôn", src: "/video/huongdan-ket-hon.mp4" },

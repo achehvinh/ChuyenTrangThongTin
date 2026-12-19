@@ -1,174 +1,84 @@
 /* ============================================================================
-   CYBER TOPIC SHELL — ĐỒNG BỘ 8 TRANG CHUYÊN MỤC THEO GIAO DIỆN TRANG CHỦ
-   Mạng lưới điện chuyển động · Đèn nhấp nháy đổi màu liên tục · Chữ rõ dễ đọc
+   CYBER TOPIC SHELL — ĐỒNG BỘ TOÀN BỘ 8 CHUYÊN MỤC CON
+   TỐI GIẢN ĐÚNG 3 MÀU: TRẮNG (#ffffff / #f8fafc) • XANH NAVY (#0d3568) • ĐỎ (#dc2626)
+   Gọn sạch, chữ cơ bản dễ đọc, tối ưu riêng cho màn hình điện thoại
    ============================================================================ */
 
 .cts-shell {
   position: relative;
-  isolation: isolate;
   min-height: calc(100vh - 68px);
-  background:
-    radial-gradient(900px 460px at 12% 10%, rgba(139, 92, 246, 0.16), transparent 65%),
-    radial-gradient(900px 460px at 88% 82%, rgba(0, 229, 255, 0.15), transparent 65%),
-    linear-gradient(180deg, #050b18 0%, #071024 48%, #0a1229 100%);
-  color: #f1f5f9;
+  background: #f8fafc;
+  color: #0f172a;
   font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
-  padding: 18px 0 72px;
+  padding: 14px 0 64px;
   overflow-x: hidden;
-}
-
-/* ── DẢI ĐÈN LED NHẤP NHÁY ĐỔI MÀU LIÊN TỤC ── */
-.cts-rgb-strip {
-  position: fixed;
-  top: 66px;
-  left: 0;
-  right: 0;
-  height: 28px;
-  z-index: 18;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.cts-rgb-wire {
-  width: 100%;
-  height: 1.5px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(0, 229, 255, 0.45),
-    rgba(168, 85, 247, 0.55),
-    rgba(244, 63, 94, 0.45),
-    rgba(0, 229, 255, 0.45),
-    transparent
-  );
-}
-
-.cts-rgb-bulbs {
-  width: 100%;
-  max-width: 1540px;
-  display: flex;
-  justify-content: space-around;
-  padding: 0 18px;
-  margin-top: -2px;
-}
-
-.cts-rgb-bulb {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  animation:
-    ctsRgbColor var(--b-dur, 4.2s) linear infinite,
-    ctsBulbBlink 2.2s ease-in-out infinite;
-  animation-delay: var(--b-delay, 0s);
-}
-
-/* ── CHẤM ĐÈN NHỎ NHẤP NHÁY ĐỔI MÀU KHẮP MÀN HÌNH ── */
-.cts-rgb-dots {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.cts-rgb-dot {
-  position: absolute;
-  width: var(--d-size, 5px);
-  height: var(--d-size, 5px);
-  border-radius: 50%;
-  animation:
-    ctsRgbColor var(--d-dur, 4s) linear infinite,
-    ctsDotFloat 5.5s ease-in-out infinite;
-  animation-delay: var(--d-delay, 0s);
-  will-change: transform, opacity;
-}
-
-@keyframes ctsRgbColor {
-  0%   { background: #00e5ff; box-shadow: 0 0 10px #00e5ff, 0 0 22px rgba(0, 229, 255, 0.8); }
-  25%  { background: #a855f7; box-shadow: 0 0 10px #a855f7, 0 0 22px rgba(168, 85, 247, 0.8); }
-  50%  { background: #f43f5e; box-shadow: 0 0 10px #f43f5e, 0 0 22px rgba(244, 63, 94, 0.8); }
-  75%  { background: #fbbf24; box-shadow: 0 0 10px #fbbf24, 0 0 22px rgba(251, 191, 36, 0.8); }
-  100% { background: #00e5ff; box-shadow: 0 0 10px #00e5ff, 0 0 22px rgba(0, 229, 255, 0.8); }
-}
-
-@keyframes ctsBulbBlink {
-  0%, 100% { opacity: 0.42; transform: scale(0.85); }
-  50%      { opacity: 1; transform: scale(1.3); }
-}
-
-@keyframes ctsDotFloat {
-  0%, 100% { opacity: 0.2; transform: translateY(0) scale(0.7); }
-  50%      { opacity: 0.95; transform: translateY(-16px) scale(1.25); }
+  box-sizing: border-box;
 }
 
 /* ── THANH TOPBAR QUAY LẠI CHUYÊN MỤC ── */
 .cts-topbar {
   position: relative;
   z-index: 5;
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto 12px;
-  padding: 6px 20px 0;
+  padding: 4px 16px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
 .cts-back-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
+  gap: 6px;
+  padding: 7px 14px;
   border-radius: 999px;
   text-decoration: none;
   font-size: 0.86rem;
   font-weight: 700;
-  color: #e2e8f0;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.45);
-  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  color: #0d3568;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .cts-back-pill:hover {
+  background: #0d3568;
   color: #ffffff;
-  border-color: #22d3ee;
-  transform: translateX(-3px);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  border-color: #0d3568;
 }
 
 .cts-topic-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
+  gap: 6px;
+  padding: 6px 13px;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #e0f2fe;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(139, 92, 246, 0.42);
-  backdrop-filter: blur(14px);
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  min-width: 0;
 }
 
-.cts-topic-chip svg {
-  color: var(--cts-accent, #22d3ee);
+.cts-topic-chip span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ============================================================================
-   CHUẨN HÓA NỀN, THẺ KÍNH MỜ & CHỮ DỄ ĐỌC CHO TẤT CẢ 8 TRANG CHUYÊN MỤC
+   CHUẨN HÓA NỀN TRẮNG & 3 MÀU TỐI GIẢN CHO TOÀN BỘ 8 TRANG CHUYÊN MỤC CON
    ============================================================================ */
 .cts-content {
   position: relative;
   z-index: 3;
 }
 
-/* Làm trong suốt nền trang gốc để lộ Mạng lưới điện & đèn nhấp nháy */
 .cts-content > .baucu-container,
 .cts-content > .tt-page,
 .cts-content > .dn-page-v2,
@@ -179,17 +89,18 @@
 .cts-content > .pc-ld-page {
   background: transparent !important;
   background-image: none !important;
-  color: #f1f5f9 !important;
+  color: #0f172a !important;
   min-height: auto !important;
-  padding-top: 8px !important;
+  padding-top: 6px !important;
 }
 
-/* Ẩn nút quay lại cũ trùng lặp trong trang Bầu cử */
-.cts-content .baucu-back-bar {
+/* Ẩn nút quay lại trùng lặp bên trong trang con */
+.cts-content .baucu-back-bar,
+.cts-content .baucu-back-btn {
   display: none !important;
 }
 
-/* ── HERO BANNERS HIỆN ĐẠI, DỄ NHÌN ── */
+/* ── HERO BANNERS — TRẮNG SẠCH, VIỀN MẢNH, KHÔNG MÀU MÈ ── */
 .cts-content .baucu-header,
 .cts-content .baucu-hero-banner,
 .cts-content .tt-header,
@@ -199,30 +110,35 @@
 .cts-content .vneid-header,
 .cts-content .atgt-hero,
 .cts-content .pc-ld-hero {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(22, 34, 68, 0.84) 55%, rgba(12, 22, 48, 0.92) 100%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.36) !important;
-  border-radius: 24px !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  box-shadow:
-    0 22px 54px rgba(2, 6, 23, 0.62),
-    0 0 32px rgba(56, 189, 248, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-  color: #ffffff !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-top: 3px solid #0d3568 !important;
+  border-radius: 16px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05) !important;
+  color: #0f172a !important;
 }
 
 .cts-content .new-hero-banner .hero-left-content {
-  background: rgba(10, 18, 40, 0.78) !important;
-  backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(56, 189, 248, 0.28) !important;
-  color: #ffffff !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
-/* Tiêu đề chính rực rỡ, sắc nét dễ đọc */
+/* Tiêu đề chính & tiêu đề mục — Xanh Navy rõ nét */
 .cts-content h1,
+.cts-content .baucu-main-title,
 .cts-content .baucu-hero-title {
-  color: #ffffff !important;
-  text-shadow: 0 2px 16px rgba(0, 229, 255, 0.28) !important;
+  color: #0d3568 !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: #0d3568 !important;
+  text-shadow: none !important;
+  filter: none !important;
 }
 
 .cts-content h2,
@@ -233,10 +149,13 @@
 .cts-content .tt-section-title,
 .cts-content .cr-section-title,
 .cts-content .atgt-section-title {
-  color: #f8fafc !important;
+  color: #0d3568 !important;
+  background: none !important;
+  -webkit-text-fill-color: #0d3568 !important;
+  text-shadow: none !important;
 }
 
-/* ── TOÀN BỘ THẺ NỘI DUNG, BƯỚC THỰC HIỆN, CARD KÍNH MỜ TỐI (KHÔNG BAO GIỜ BỊ CHỮ TRẮNG TRÊN NỀN TRẮNG) ── */
+/* ── TOÀN BỘ THẺ NỘI DUNG, BƯỚC THỰC HIỆN, CARD — NỀN TRẮNG CHỮ ĐẬM RÕ ── */
 .cts-content .principle-card,
 .cts-content .method-card,
 .cts-content .baucu-step-row,
@@ -264,7 +183,6 @@
 .cts-content .canva-step-3,
 .cts-content .canva-step-4,
 .cts-content .tt-type-card,
-.cts-content .tt-alert-box,
 .cts-content .tt-hotline-card,
 .cts-content .feature-card,
 .cts-content .remember-card,
@@ -285,7 +203,6 @@
 .cts-content .cr-card,
 .cts-content .cr-step-card,
 .cts-content .cr-rule-card,
-.cts-content .cr-alert-card,
 .cts-content .te-nan-card,
 .cts-content .te-nan-section,
 .cts-content .scenario-item-box,
@@ -317,21 +234,43 @@
 .cts-content .pc-ld-related-card,
 .cts-content .pc-ld-card,
 .cts-content .pc-ld-box,
-.cts-content .pc-ld-box--danger,
 .cts-content .pc-ld-box--slogan,
 .cts-content .pc-ld-audio-player-box,
 .cts-content .pc-ld-sidebar-box {
-  background: rgba(15, 23, 42, 0.84) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border: 1px solid rgba(56, 189, 248, 0.24) !important;
-  border-radius: 18px !important;
-  color: #e2e8f0 !important;
-  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.5) !important;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-/* Hộp lưu ý / cảnh báo / item con bên trong các thẻ */
+/* Banner mời nghe phát thanh trong trang Bầu cử — sáng rõ, viền nhấn Navy */
+.cts-content .baucu-invite-banner {
+  border-left: 4px solid #0d3568 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.cts-content .baucu-invite-banner .banner-icon-pulse,
+.cts-content .baucu-invite-banner svg {
+  color: #dc2626 !important;
+}
+
+.cts-content .baucu-invite-banner .banner-close-btn {
+  color: #475569 !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.cts-content .baucu-invite-banner .wave-bar {
+  background: #dc2626 !important;
+}
+
+/* Hộp lưu ý / item con bên trong các thẻ — nền xám trắng nhẹ */
 .cts-content .step-alert,
 .cts-content .notice-box,
 .cts-content .method-image-box,
@@ -343,178 +282,318 @@
 .cts-content .ai-chat-bubble.bot .bubble-text,
 .cts-content .checklist-item,
 .cts-content .vneid-tabs,
-.cts-content .vneid-warning-box,
-.cts-content .vneid-emergency-banner,
 .cts-content .pc-ld-full-img-box,
 .cts-content .pc-ld-full-img-caption {
-  background: rgba(6, 11, 25, 0.72) !important;
-  border-color: rgba(56, 189, 248, 0.28) !important;
-  color: #e2e8f0 !important;
+  background: #f8fafc !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 .cts-content .step-alert {
-  border-left: 3px solid #22d3ee !important;
+  border-left: 3px solid #0d3568 !important;
 }
 
+/* Hộp cảnh báo / khẩn cấp — nhấn Đỏ nhẹ trang trọng */
 .cts-content .step-alert.warning,
 .cts-content .notice-box.danger,
 .cts-content .vneid-warning-box,
 .cts-content .vneid-emergency-banner,
-.cts-content .pc-ld-box--danger {
-  background: rgba(127, 29, 29, 0.35) !important;
-  border-color: rgba(248, 113, 113, 0.45) !important;
+.cts-content .pc-ld-box--danger,
+.cts-content .tt-alert-box,
+.cts-content .cr-alert-card {
+  background: #fef2f2 !important;
+  background-image: none !important;
+  border: 1px solid #fecaca !important;
+  border-left: 4px solid #dc2626 !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
 }
 
-/* Nút màu sáng / vàng giữ chữ đậm dễ đọc */
-.cts-content .baucu-gov-badge,
+/* Huy hiệu & nút nhấn chuẩn 3 màu */
+.cts-content .baucu-gov-badge {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+}
+
 .cts-content .baucu-speak-btn,
+.cts-content .pc-ld-speak-btn,
+.cts-content .download-qr-btn {
+  background: #dc2626 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #dc2626 !important;
+  box-shadow: none !important;
+}
+
+.cts-content .baucu-speak-btn svg,
+.cts-content .pc-ld-speak-btn svg {
+  color: #ffffff !important;
+}
+
 .cts-content .pill-btn-white,
 .cts-content .copy-btn,
-.cts-content .download-qr-btn,
-.cts-content .pc-ld-speak-btn {
-  color: #0f172a !important;
-}
-
 .cts-content .pc-ld-cat-btn,
 .cts-content .pc-ld-back-btn,
 .cts-content .pc-ld-back-btn-secondary,
 .cts-content .pc-ld-card-btn,
 .cts-content .ai-quick-prompts button {
-  background: rgba(15, 23, 42, 0.85) !important;
-  border: 1px solid rgba(56, 189, 248, 0.34) !important;
-  color: #f1f5f9 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0d3568 !important;
+  box-shadow: none !important;
 }
 
 .cts-content .pc-ld-cat-btn:hover,
 .cts-content .pc-ld-cat-btn.active {
-  background: linear-gradient(95deg, #8b5cf6, #3b82f6, #22d3ee) !important;
-  border-color: transparent !important;
+  background: #0d3568 !important;
+  background-image: none !important;
+  border-color: #0d3568 !important;
   color: #ffffff !important;
 }
 
-/* Giữ nền trắng riêng cho hộp ảnh QR để quét điện thoại chuẩn xác */
+/* Giữ nền trắng sạch cho hộp ảnh QR */
 .cts-content .qr-code-box {
   background: #ffffff !important;
-  padding: 12px !important;
-  border-radius: 16px !important;
-}
-
-.cts-content .principle-card:hover,
-.cts-content .method-card:hover,
-.cts-content .baucu-step-row:hover,
-.cts-content .baucu-principle-card:hover,
-.cts-content .baucu-step-card:hover,
-.cts-content .tt-card:hover,
-.cts-content .canva-step-card:hover,
-.cts-content .feature-card:hover,
-.cts-content .dn-card:hover,
-.cts-content .cr-card:hover,
-.cts-content .cr-step-card:hover,
-.cts-content .te-nan-card:hover,
-.cts-content .vneid-benefit-card:hover,
-.cts-content .vneid-step-card-item:hover,
-.cts-content .vneid-feature-card:hover,
-.cts-content .vneid-step-card:hover,
-.cts-content .atgt-card:hover,
-.cts-content .pc-ld-card:hover,
-.cts-content .pc-ld-warning-card:hover,
-.cts-content .pc-ld-article-card:hover {
-  transform: translateY(-5px) !important;
-  border-color: rgba(34, 211, 238, 0.65) !important;
-  box-shadow:
-    0 20px 44px rgba(2, 6, 23, 0.62),
-    0 0 24px rgba(34, 211, 238, 0.22) !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 10px !important;
+  border-radius: 12px !important;
 }
 
 /* Văn bản đoạn, danh sách, nhãn phụ luôn rõ nét độ tương phản cao */
 .cts-content p,
 .cts-content li,
 .cts-content td,
-.cts-content th,
 .cts-content figcaption,
 .cts-content .step-caption,
 .cts-content .qr-sub {
-  color: #e2e8f0 !important;
+  color: #334155 !important;
 }
 
 .cts-content strong,
 .cts-content b {
-  color: #ffffff !important;
+  color: #0f172a !important;
 }
 
-/* Ô nhập liệu, bộ lọc, nút tab chuyển mục */
+/* Ô nhập liệu, bộ lọc */
 .cts-content input[type="text"],
 .cts-content input[type="search"],
 .cts-content select {
-  background: rgba(6, 11, 25, 0.82) !important;
-  border: 1px solid rgba(56, 189, 248, 0.36) !important;
-  color: #ffffff !important;
-  border-radius: 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  border-radius: 10px !important;
 }
 
 .cts-content input::placeholder {
-  color: #94a3b8 !important;
-}
-
-/* Nút bấm nổi bật & phản hồi mượt */
-.cts-content button {
-  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.cts-content button:active {
-  transform: scale(0.96);
+  color: #64748b !important;
 }
 
 /* Các bảng dữ liệu (ví dụ bảng mức phạt ATGT) */
 .cts-content table {
-  background: rgba(10, 16, 34, 0.72) !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
-  border-radius: 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
   overflow: hidden;
 }
 
 .cts-content thead tr,
 .cts-content th {
-  background: rgba(30, 58, 138, 0.55) !important;
+  background: #0d3568 !important;
   color: #ffffff !important;
 }
 
 .cts-content tbody tr {
-  background: rgba(15, 23, 42, 0.52) !important;
-  border-color: rgba(148, 163, 184, 0.14) !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
 }
 
 .cts-content tbody tr:nth-child(even) {
-  background: rgba(30, 41, 59, 0.45) !important;
+  background: #f8fafc !important;
 }
 
 /* Các dòng câu hỏi tình huống / trắc nghiệm */
 .cts-content .scenario-options button {
-  background: rgba(6, 11, 25, 0.78) !important;
-  border: 1px solid rgba(148, 163, 184, 0.26) !important;
-  color: #f1f5f9 !important;
-  border-radius: 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0d3568 !important;
+  border-radius: 10px !important;
 }
 
 .cts-content .scenario-options button:hover:not(:disabled) {
-  border-color: #22d3ee !important;
-  background: rgba(34, 211, 238, 0.16) !important;
+  border-color: #0d3568 !important;
+  background: #eff3f9 !important;
 }
 
-/* Giảm chuyển động nếu hệ điều hành bật Reduce Motion */
-@media (prefers-reduced-motion: reduce) {
-  .cts-rgb-bulb,
-  .cts-rgb-dot {
-    animation: none !important;
-  }
-}
-
-@media (max-width: 720px) {
-  .cts-rgb-strip {
-    top: 60px;
+/* ============================================================================
+   TỐI ƯU RIÊNG CHO MÀN HÌNH ĐIỆN THOẠI (<= 768px) — CƠ BẢN, GỌN, BỚT CHỮ
+   ============================================================================ */
+@media (max-width: 768px) {
+  .cts-shell {
+    padding: 8px 0 56px !important;
   }
 
+  /* Thanh quay lại + nhãn chuyên mục gọn trên 1 hàng ngang */
   .cts-topbar {
-    padding: 4px 12px 0;
+    padding: 4px 10px 8px !important;
+    margin-bottom: 6px !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  .cts-back-pill {
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+  }
+
+  .cts-back-pill svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .cts-topic-chip {
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    max-width: 55% !important;
+  }
+
+  /* Khung nội dung chính gọn sát lề điện thoại */
+  .cts-content > .baucu-container,
+  .cts-content > .tt-page,
+  .cts-content > .dn-page-v2,
+  .cts-content > .cr-page,
+  .cts-content > .te-nan-page,
+  .cts-content > .vneid-page,
+  .cts-content > .atgt-page-poster,
+  .cts-content > .pc-ld-page {
+    padding: 4px 10px 24px !important;
+    max-width: 100% !important;
+  }
+
+  /* Ẩn các yếu tố trang trí rườm rà, thừa chữ trên điện thoại */
+  .cts-content .baucu-header-logo,
+  .cts-content .baucu-gov-badge,
+  .cts-content .sound-wave,
+  .cts-content .banner-icon-pulse {
+    display: none !important;
+  }
+
+  /* Banner phát thanh gọn 1 khung nhỏ, rõ chữ */
+  .cts-content .baucu-invite-banner {
+    padding: 10px 12px !important;
+    margin-bottom: 10px !important;
+    gap: 8px !important;
+  }
+
+  .cts-content .baucu-invite-banner strong {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+
+  .cts-content .baucu-invite-banner p {
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+    margin-top: 2px !important;
+  }
+
+  /* Thu gọn toàn bộ Hero & Card trên điện thoại */
+  .cts-content .baucu-header,
+  .cts-content .baucu-hero-banner,
+  .cts-content .tt-header,
+  .cts-content .new-hero-banner,
+  .cts-content .cr-hero,
+  .cts-content .te-nan-header,
+  .cts-content .vneid-header,
+  .cts-content .atgt-hero,
+  .cts-content .pc-ld-hero {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .cts-content .principle-card,
+  .cts-content .method-card,
+  .cts-content .baucu-step-row,
+  .cts-content .baucu-card,
+  .cts-content .tt-section,
+  .cts-content .tt-card,
+  .cts-content .canva-step-card,
+  .cts-content .feature-card,
+  .cts-content .dn-card,
+  .cts-content .cr-section,
+  .cts-content .cr-card,
+  .cts-content .te-nan-card,
+  .cts-content .te-nan-section,
+  .cts-content .vneid-card,
+  .cts-content .vneid-step-card-item,
+  .cts-content .vneid-benefit-card,
+  .cts-content .atgt-card,
+  .cts-content .atgt-section-box,
+  .cts-content .pc-ld-card,
+  .cts-content .pc-ld-article-card,
+  .cts-content .pc-ld-warning-card,
+  .cts-content .pc-ld-box {
+    padding: 12px !important;
+    border-radius: 12px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Cỡ chữ cơ bản, vừa mắt cho màn hình điện thoại */
+  .cts-content h1,
+  .cts-content .baucu-main-title,
+  .cts-content .baucu-hero-title {
+    font-size: 16px !important;
+    line-height: 1.32 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .cts-content h2,
+  .cts-content .section-title,
+  .cts-content .baucu-section-title,
+  .cts-content .tt-section-title,
+  .cts-content .cr-section-title,
+  .cts-content .atgt-section-title {
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .cts-content h3,
+  .cts-content h4 {
+    font-size: 13.5px !important;
+    line-height: 1.35 !important;
+    margin: 0 0 4px !important;
+  }
+
+  .cts-content p,
+  .cts-content li,
+  .cts-content td,
+  .cts-content th,
+  .cts-content figcaption {
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+  }
+
+  .cts-content button {
+    font-size: 12px !important;
+    padding: 7px 12px !important;
+  }
+
+  /* Ảnh và video vừa khít khung điện thoại */
+  .cts-content img,
+  .cts-content video {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 10px !important;
+  }
+
+  /* Bảng cuộn ngang mượt, không vỡ khung */
+  .cts-content table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
   }
 }

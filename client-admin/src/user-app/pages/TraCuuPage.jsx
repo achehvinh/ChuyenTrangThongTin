@@ -230,7 +230,7 @@ export default function TraCuuPage() {
             {tab === 'app' ? '🎬 Video hướng dẫn tra cứu qua App' : '🎬 Video hướng dẫn tra cứu qua Website'}
           </div>
           <video key={tab} className="video-main" controls playsInline preload="metadata">
-            <source src={tab === 'app' ? '/video/huongdan-bhyt.mp4' : '/video/huongdan-bhytweb.mp4'} type="video/mp4" />
+            <source src={tab === 'app' ? '/video/huongdanbhyt.mp4' : '/video/huongdan-bhytweb.mp4'} type="video/mp4" />
           </video>
         </div>
         <FAQChatBot type="bhyt" />

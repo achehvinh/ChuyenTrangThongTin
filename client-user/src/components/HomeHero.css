@@ -4,6 +4,7 @@
 
 .hh-hero {
   position: relative;
+  z-index: 50;
   isolation: isolate;
   width: 100%;
   min-height: clamp(300px, 30vw, 440px);
@@ -497,7 +498,7 @@
   border-radius: 16px;
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
   padding: 12px;
-  z-index: 60;
+  z-index: 200;
   color: #0f172a;
   text-align: left;
 }

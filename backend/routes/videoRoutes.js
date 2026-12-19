@@ -22,7 +22,7 @@ const DEFAULT_VIDEOS = [
     title: "Hướng dẫn tra cứu & sử dụng Bảo hiểm y tế trực tuyến",
     desc: "Các bước kiểm tra giá trị thẻ BHYT, thời hạn sử dụng và quyền lợi khám chữa bệnh ngay trên điện thoại.",
     tag: "BHYT",
-    src: "/video/huongdan-bhyt.mp4",
+    src: "/video/huongdanbhyt.mp4",
     poster: "/huong-dan/suckhoe_step2.jpg",
     duration: "1:15",
     order: 2,
