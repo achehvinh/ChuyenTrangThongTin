@@ -71,9 +71,7 @@ export default function Dashboard() {
           headers: { Authorization: `Bearer ${token}` },
           timeout: 12000,
         }),
-        axios
-          .get(`${getApiUrl()}/sync/village-leaderboard`, { timeout: 8000 })
-          .catch(() => null),
+        axios.get(`${getApiUrl()}/sync/village-leaderboard`, { timeout: 8000 }).catch(() => null),
       ]);
       if (res.data?.success) {
         if (res.data.metrics) {
@@ -114,9 +112,9 @@ export default function Dashboard() {
         tag: '12 lĩnh vực',
         sub: `${metrics.toanTrinhTthc} toàn trình • ${metrics.motPhanTthc} một phần`,
         path: '/quan-ly-tthc',
-        accent: '#2563eb',
-        soft: 'rgba(37, 99, 235, 0.14)',
-        grad: 'linear-gradient(90deg, #2563eb, #06b6d4)',
+        accent: '#0d3568',
+        soft: '#eff3f9',
+        grad: '#0d3568',
         icon: (
           <svg
             width="22"
@@ -143,9 +141,9 @@ export default function Dashboard() {
         tag: 'Đang hiển thị User',
         sub: `${Math.max(0, metrics.totalTopics - metrics.activeTopics)} chuyên mục đang tạm ẩn`,
         path: '/chuyen-muc',
-        accent: '#7c3aed',
-        soft: 'rgba(124, 58, 237, 0.14)',
-        grad: 'linear-gradient(90deg, #7c3aed, #ec4899)',
+        accent: '#dc2626',
+        soft: '#fef2f2',
+        grad: '#dc2626',
         icon: (
           <svg
             width="22"
@@ -169,9 +167,9 @@ export default function Dashboard() {
         tag: `${Number(metrics.featuredVideos || 0)} Trang chủ`,
         sub: `👁️ ${Number(metrics.totalVideoViews || 0).toLocaleString('vi-VN')} lượt xem thực tế`,
         path: '/quan-ly-video',
-        accent: '#0891b2',
-        soft: 'rgba(8, 145, 178, 0.14)',
-        grad: 'linear-gradient(90deg, #06b6d4, #3b82f6)',
+        accent: '#0d3568',
+        soft: '#eff3f9',
+        grad: '#0d3568',
         icon: (
           <svg
             width="22"
@@ -200,9 +198,9 @@ export default function Dashboard() {
         tag: '5 danh mục User',
         sub: `👁️ ${Number(metrics.totalMediaViews || 0).toLocaleString('vi-VN')} lượt xem thực tế`,
         path: '/thu-vien',
-        accent: '#059669',
-        soft: 'rgba(5, 150, 105, 0.14)',
-        grad: 'linear-gradient(90deg, #10b981, #06b6d4)',
+        accent: '#dc2626',
+        soft: '#fef2f2',
+        grad: '#dc2626',
         icon: (
           <svg
             width="22"
@@ -232,9 +230,9 @@ export default function Dashboard() {
         tag: 'Đang mở nhận ý kiến',
         sub: `📝 ${Number(metrics.totalSurveyResponses || 0).toLocaleString('vi-VN')} lượt phản hồi`,
         path: '/quan-ly-khao-sat',
-        accent: '#d97706',
-        soft: 'rgba(217, 119, 6, 0.14)',
-        grad: 'linear-gradient(90deg, #f59e0b, #ef4444)',
+        accent: '#0d3568',
+        soft: '#eff3f9',
+        grad: '#0d3568',
         icon: (
           <svg
             width="22"
@@ -255,9 +253,9 @@ export default function Dashboard() {
         tag: 'Lượt dự thi',
         sub: `🌐 ${Number(metrics.totalPageHits || 0).toLocaleString('vi-VN')} lượt truy cập cổng`,
         path: '/quan-ly-quiz',
-        accent: '#4f46e5',
-        soft: 'rgba(79, 70, 229, 0.14)',
-        grad: 'linear-gradient(90deg, #6366f1, #8b5cf6)',
+        accent: '#dc2626',
+        soft: '#fef2f2',
+        grad: '#dc2626',
         icon: (
           <svg
             width="22"
@@ -284,43 +282,37 @@ export default function Dashboard() {
         label: 'Chuyên mục cho Bà con',
         detail: `${metrics.activeTopics}/${metrics.totalTopics} đang hiện`,
         pct: calc(metrics.activeTopics, metrics.totalTopics),
-        grad: 'linear-gradient(90deg, #7c3aed, #ec4899, #7c3aed)',
+        grad: '#0d3568',
       },
       {
         label: 'Thư viện Ảnh & Tư liệu',
         detail: `${metrics.activeMedia}/${metrics.totalMedia} đang hiện`,
         pct: calc(metrics.activeMedia, metrics.totalMedia),
-        grad: 'linear-gradient(90deg, #10b981, #06b6d4, #10b981)',
+        grad: '#dc2626',
       },
       {
         label: 'Kênh Video Tuyên truyền',
         detail: `${metrics.activeVideos}/${metrics.totalVideos} đang phát`,
         pct: calc(metrics.activeVideos, metrics.totalVideos),
-        grad: 'linear-gradient(90deg, #06b6d4, #3b82f6, #06b6d4)',
+        grad: '#0d3568',
       },
       {
         label: 'TTHC Trực tuyến toàn trình',
         detail: `${metrics.toanTrinhTthc}/${metrics.totalTthc} thủ tục`,
         pct: calc(metrics.toanTrinhTthc, metrics.totalTthc),
-        grad: 'linear-gradient(90deg, #2563eb, #6366f1, #2563eb)',
+        grad: '#dc2626',
       },
       {
         label: 'Khảo sát đang mở công khai',
         detail: `${metrics.activeSurveys}/${metrics.totalSurveys} khảo sát`,
         pct: calc(metrics.activeSurveys, metrics.totalSurveys),
-        grad: 'linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b)',
+        grad: '#0d3568',
       },
     ];
   }, [metrics]);
 
   return (
     <div className="dsh-page">
-      {/* Hiệu ứng Aurora chuyển động nền */}
-      <div className="dsh-ambient" aria-hidden="true">
-        <span className="dsh-orb dsh-orb--1" />
-        <span className="dsh-orb dsh-orb--2" />
-      </div>
-
       {/* ── THANH TRẠNG THÁI ĐỒNG BỘ REALTIME ── */}
       <section className="dsh-live-bar">
         <div className="dsh-live-left">
@@ -422,15 +414,15 @@ export default function Dashboard() {
                 <AreaChart data={timeline} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="dshVisitGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#0d3568" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#0d3568" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="dshSurveyGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.38} />
-                      <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#dc2626" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#dc2626" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                   <Tooltip content={<GlassTooltip />} />
@@ -438,45 +430,56 @@ export default function Dashboard() {
                     type="monotone"
                     dataKey="visits"
                     name="Lượt truy cập"
-                    stroke="#06b6d4"
-                    strokeWidth={2.5}
+                    stroke="#0d3568"
+                    strokeWidth={2.2}
                     fill="url(#dshVisitGrad)"
+                    isAnimationActive={false}
                   />
                   <Area
                     type="monotone"
                     dataKey="surveys"
                     name="Phản hồi khảo sát"
-                    stroke="#7c3aed"
-                    strokeWidth={2.5}
+                    stroke="#dc2626"
+                    strokeWidth={2.2}
                     fill="url(#dshSurveyGrad)"
+                    isAnimationActive={false}
                   />
                   <Area
                     type="monotone"
                     dataKey="quizzes"
                     name="Lượt thi Hiệp sĩ"
-                    stroke="#10b981"
-                    strokeWidth={2.2}
+                    stroke="#64748b"
+                    strokeWidth={2}
                     fillOpacity={0}
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               ) : (
                 <BarChart data={timeline} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                   <Tooltip content={<GlassTooltip />} />
-                  <Bar dataKey="visits" name="Lượt truy cập" fill="#06b6d4" radius={[6, 6, 0, 0]} />
+                  <Bar
+                    dataKey="visits"
+                    name="Lượt truy cập"
+                    fill="#0d3568"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                  />
                   <Bar
                     dataKey="surveys"
                     name="Phản hồi khảo sát"
-                    fill="#7c3aed"
-                    radius={[6, 6, 0, 0]}
+                    fill="#dc2626"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
                   />
                   <Bar
                     dataKey="quizzes"
                     name="Lượt thi Hiệp sĩ"
-                    fill="#10b981"
-                    radius={[6, 6, 0, 0]}
+                    fill="#64748b"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               )}
@@ -524,8 +527,8 @@ export default function Dashboard() {
             <button
               type="button"
               className="adm-btn adm-btn-outline"
-              style={{ padding: "6px 12px", fontSize: 12.2 }}
-              onClick={() => navigate("/quan-ly-khao-sat")}
+              style={{ padding: '6px 12px', fontSize: 12.2 }}
+              onClick={() => navigate('/quan-ly-khao-sat')}
             >
               Xem thống kê chi tiết →
             </button>
@@ -533,11 +536,12 @@ export default function Dashboard() {
 
           <div className="dsh-village-grid">
             {villageBoard.map((v) => {
-              const medal = v.rank === 1 ? "🥇" : v.rank === 2 ? "🥈" : v.rank === 3 ? "🥉" : `#${v.rank}`;
+              const medal =
+                v.rank === 1 ? '🥇' : v.rank === 2 ? '🥈' : v.rank === 3 ? '🥉' : `#${v.rank}`;
               return (
                 <div
                   key={v.village}
-                  className={`dsh-village-row ${v.totalCount === 0 ? "is-low" : v.rank <= 3 ? "is-top" : ""}`}
+                  className={`dsh-village-row ${v.totalCount === 0 ? 'is-low' : v.rank <= 3 ? 'is-top' : ''}`}
                 >
                   <div className="dsh-village-top">
                     <span className="dsh-village-name">
@@ -547,17 +551,17 @@ export default function Dashboard() {
                     <span
                       className={`adm-pill ${
                         v.totalCount === 0
-                          ? "adm-pill--amber"
+                          ? 'adm-pill--amber'
                           : v.rank <= 3
-                          ? "adm-pill--emerald"
-                          : "adm-pill--blue"
+                            ? 'adm-pill--emerald'
+                            : 'adm-pill--blue'
                       }`}
                     >
                       {v.totalCount === 0
-                        ? "⚡ Cần đôn đốc (0)"
+                        ? '⚡ Cần đôn đốc (0)'
                         : v.rank <= 3
-                        ? `🔥 Dẫn đầu (${v.totalCount})`
-                        : `${v.totalCount} lượt`}
+                          ? `🔥 Dẫn đầu (${v.totalCount})`
+                          : `${v.totalCount} lượt`}
                     </span>
                   </div>
                   <div className="dsh-sync-track">
@@ -567,10 +571,10 @@ export default function Dashboard() {
                         width: `${Math.max(v.totalCount > 0 ? 8 : 0, v.ratio)}%`,
                         backgroundImage:
                           v.totalCount === 0
-                            ? "linear-gradient(90deg, #f59e0b, #ef4444)"
+                            ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
                             : v.rank <= 3
-                            ? "linear-gradient(90deg, #10b981, #06b6d4, #10b981)"
-                            : "linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6)",
+                              ? 'linear-gradient(90deg, #10b981, #06b6d4, #10b981)'
+                              : 'linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6)',
                       }}
                     />
                   </div>

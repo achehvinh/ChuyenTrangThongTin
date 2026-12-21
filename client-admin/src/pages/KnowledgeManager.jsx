@@ -325,67 +325,13 @@ export default function KnowledgeManager() {
   };
 
   return (
-    <div className="adm-module-page aiu-page">
-      {/* ── HERO BANNER ── */}
-      <section className="adm-module-hero">
-        <div className="adm-module-hero-copy">
-          <div className="adm-module-hero-tag">
-            🤖 ENERGY AI STUDIO • ĐỒNG BỘ 1:1 VỚI TRỢ LÝ AI NGƯỜI DÂN
-          </div>
-          <h1>Trợ lý & Tri thức AI Trực tuyến</h1>
-          <p>
-            Giao diện điều hành & kiểm thử Trợ lý AI đồng nhất với{" "}
-            <strong>Energy AI Assistant</strong> bên trang Người dân, dùng chung nguồn{" "}
-            <strong>Gemini API</strong> trên máy chủ Backend để đảm bảo phản hồi thực tế.
-          </p>
-        </div>
-        <div className="adm-module-hero-actions">
-          <a
-            href={userPortalUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="adm-btn adm-btn-glass"
-            style={{ textDecoration: "none" }}
-          >
-            🌐 Mở AI bên User ↗
-          </a>
-          <button
-            type="button"
-            className="adm-btn adm-btn-glass"
-            onClick={() => handleTestConnection(false)}
-          >
-            ⚡ Kiểm tra kết nối
-          </button>
-        </div>
-      </section>
-
-      {/* ── 4 THẺ KPI TELEMETRY ── */}
-      <div className="aiu-kpi-grid">
-        <div className="aiu-kpi">
-          <div
-            className={`aiu-kpi-orb ${
-              apiStatus === "error" ? "aiu-kpi-orb--rose" : "aiu-kpi-orb--emerald"
-            }`}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="12" cy="12" r="3" fill="currentColor" />
-              <path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4" strokeLinecap="round" />
-              <path d="M4.6 19.4a10.5 10.5 0 0 1 0-14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8" strokeOpacity="0.5" strokeLinecap="round" />
-            </svg>
-          </div>
-          <div>
-            <div className="aiu-kpi-lbl">Trạng thái AI API</div>
-            <div
-              className="aiu-kpi-val"
-              style={{
-                color:
-                  apiStatus === "online"
-                    ? "#059669"
-                    : apiStatus === "error"
-                    ? "#e11d48"
-                    : undefined,
-              }}
-            >
+    <div className="adm-module-page aiu-page aiu-minimal">
+      {/* ── THANH TRẠNG THÁI GỌN 1 HÀNG (3 MÀU TỐI GIẢN) ── */}
+      <section className="aiu-top-strip">
+        <div className="aiu-top-metrics">
+          <div className="aiu-top-metric">
+            <span>Trạng thái</span>
+            <strong className={apiStatus === "error" ? "is-err" : "is-ok"}>
               {apiStatus === "online"
                 ? "Đang hoạt động"
                 : apiStatus === "checking"
@@ -393,73 +339,55 @@ export default function KnowledgeManager() {
                 : apiStatus === "error"
                 ? "Lỗi kết nối"
                 : "Sẵn sàng"}
-            </div>
+            </strong>
+          </div>
+          <div className="aiu-top-metric">
+            <span>Model</span>
+            <strong>{activeModel}</strong>
+          </div>
+          <div className="aiu-top-metric">
+            <span>Độ trễ</span>
+            <strong>{lastLatency ? `${lastLatency} ms` : "—"}</strong>
+          </div>
+          <div className="aiu-top-metric">
+            <span>Lượt hỏi</span>
+            <strong>{totalRequests}</strong>
           </div>
         </div>
 
-        <div className="aiu-kpi">
-          <div className="aiu-kpi-orb aiu-kpi-orb--violet">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fillOpacity="0.18" />
-            </svg>
-          </div>
-          <div>
-            <div className="aiu-kpi-lbl">Model AI đang chạy</div>
-            <div className="aiu-kpi-val">{activeModel}</div>
-          </div>
+        <div className="aiu-top-actions">
+          <button
+            type="button"
+            className="adm-btn adm-btn-primary"
+            onClick={() => handleTestConnection(false)}
+          >
+            Kiểm tra kết nối
+          </button>
+          <a
+            href={userPortalUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="adm-btn adm-btn-outline"
+            style={{ textDecoration: "none" }}
+          >
+            Mở AI bên User ↗
+          </a>
         </div>
+      </section>
 
-        <div className="aiu-kpi">
-          <div className="aiu-kpi-orb aiu-kpi-orb--cyan">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-              <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.14" />
-              <polyline points="12 7 12 12 15.5 14" strokeLinecap="round" />
-            </svg>
-          </div>
-          <div>
-            <div className="aiu-kpi-lbl">Độ trễ phản hồi</div>
-            <div className="aiu-kpi-val">{lastLatency ? `${lastLatency} ms` : "—"}</div>
-          </div>
-        </div>
-
-        <div className="aiu-kpi">
-          <div className="aiu-kpi-orb aiu-kpi-orb--amber">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="currentColor" fillOpacity="0.16" />
-            </svg>
-          </div>
-          <div>
-            <div className="aiu-kpi-lbl">Lượt hỏi phiên này</div>
-            <div className="aiu-kpi-val">{totalRequests}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── BỐ CỤC 2 CỘT: ENERGY AI CHAT + CẤU HÌNH ── */}
+      {/* ── BỐ CỤC 2 CỘT GỌN: KHUNG CHAT KIỂM THỬ + CẤU HÌNH KẾT NỐI ── */}
       <div className="aiu-grid">
-        {/* CỘT TRÁI: TRỢ LÝ AI ENERGY GIỐNG USER */}
+        {/* CỘT TRÁI: TRỢ LÝ AI ĐỒNG BỘ USER */}
         <section className="aiu-chat-shell">
           <header className="aiu-chat-header">
             <div className="aiu-bot-ident">
-              <div className={`aiu-robot-orb ${sending ? "is-thinking" : ""}`}>
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-                  <rect x="4" y="6" width="16" height="12" rx="4.5" fill="#2e1065" stroke="#e9d5ff" strokeWidth="1.6" />
-                  <circle cx="9.2" cy="11.8" r="1.7" fill="#38bdf8" />
-                  <circle cx="14.8" cy="11.8" r="1.7" fill="#38bdf8" />
-                  <path d="M9.5 15.2c1.2.9 3.8.9 5 0" stroke="#a5f3fc" strokeWidth="1.5" strokeLinecap="round" />
-                  <path d="M12 2.5v3.5" stroke="#c4b5fd" strokeWidth="1.8" strokeLinecap="round" />
-                  <circle cx="12" cy="2.3" r="1.2" fill="#38bdf8" />
-                </svg>
-                <span className="aiu-live-dot" />
+              <div className="aiu-robot-orb" aria-hidden="true">
+                AI
               </div>
-
               <div>
-                <h2 className="aiu-bot-title">
-                  <span>Trợ lý AI Hỗ trợ 24/7</span>
-                  <span className="aiu-bot-badge">LIVE SYNC</span>
-                </h2>
+                <h2 className="aiu-bot-title">Trợ lý AI Hỗ trợ 24/7</h2>
                 <div className="aiu-bot-sub">
-                  Ngữ cảnh: {activeContext.label} • Kết nối trực tiếp Backend API
+                  Ngữ cảnh: {activeContext.label}
                 </div>
               </div>
             </div>
@@ -470,7 +398,7 @@ export default function KnowledgeManager() {
                 className="aiu-ghost-btn"
                 onClick={handleResetChat}
               >
-                🗑️ Làm mới
+                Làm mới
               </button>
             </div>
           </header>
@@ -499,7 +427,7 @@ export default function KnowledgeManager() {
                   key={m.id}
                   className={`aiu-msg-row ${isUser ? "aiu-msg-row--user" : ""}`}
                 >
-                  {!isUser && <div className="aiu-msg-avatar">🤖</div>}
+                  {!isUser && <div className="aiu-msg-avatar">AI</div>}
                   <div
                     className={`aiu-bubble ${
                       isUser
@@ -522,7 +450,7 @@ export default function KnowledgeManager() {
                           className="aiu-speak-btn"
                           onClick={() => speakText(m.text)}
                         >
-                          🔊 Đọc
+                          Đọc
                         </button>
                       )}
                     </div>
@@ -533,14 +461,9 @@ export default function KnowledgeManager() {
 
             {sending && (
               <div className="aiu-msg-row">
-                <div className="aiu-msg-avatar">🤖</div>
+                <div className="aiu-msg-avatar">AI</div>
                 <div className="aiu-typing">
-                  <span>Trợ lý AI đang phân tích</span>
-                  <span className="aiu-typing-dots">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
+                  <span>Trợ lý AI đang xử lý...</span>
                 </div>
               </div>
             )}
@@ -558,7 +481,7 @@ export default function KnowledgeManager() {
             <input
               type="text"
               className="aiu-input"
-              placeholder="Nhập câu hỏi kiểm thử Trợ lý AI giống như Người dân..."
+              placeholder="Nhập câu hỏi kiểm thử Trợ lý AI..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={sending}
@@ -569,15 +492,14 @@ export default function KnowledgeManager() {
               onClick={handleToggleVoice}
               title="Nhập bằng giọng nói tiếng Việt"
             >
-              {isListening ? "⏹️" : "🎙️"}
+              {isListening ? "Dừng" : "Mic"}
             </button>
             <button
               type="submit"
               className="aiu-send-btn"
               disabled={sending || !input.trim()}
             >
-              <span>Gửi</span>
-              <span>→</span>
+              Gửi →
             </button>
           </form>
         </section>
@@ -587,9 +509,9 @@ export default function KnowledgeManager() {
           <div className="aiu-panel">
             <div className="aiu-panel-head">
               <div>
-                <h3>🔌 Kết nối AI API</h3>
+                <h3>Kết nối AI API</h3>
                 <p className="aiu-panel-sub">
-                  Đồng bộ chung Endpoint với Trợ lý AI bên User
+                  Đồng bộ chung Endpoint với Trợ lý AI bên Người dân
                 </p>
               </div>
             </div>
@@ -605,7 +527,7 @@ export default function KnowledgeManager() {
             </div>
 
             <div className="adm-field">
-              <label>Ngữ cảnh kiểm thử (giống trang User)</label>
+              <label>Ngữ cảnh kiểm thử</label>
               <select
                 className="adm-control"
                 value={contextId}
@@ -638,14 +560,14 @@ export default function KnowledgeManager() {
                 style={{ flex: 1 }}
                 onClick={() => handleTestConnection(false)}
               >
-                ⚡ Kiểm tra kết nối
+                Kiểm tra
               </button>
               <button
                 type="button"
                 className="adm-btn adm-btn-outline"
                 onClick={handleSaveEndpoint}
               >
-                💾 Lưu
+                Lưu
               </button>
               <button
                 type="button"
@@ -653,34 +575,8 @@ export default function KnowledgeManager() {
                 onClick={handleResetEndpoint}
                 title="Đưa về đúng Endpoint Backend mặc định của User"
               >
-                ↺ Mặc định
+                Mặc định
               </button>
-            </div>
-          </div>
-
-          <div className="aiu-panel">
-            <div className="aiu-panel-head">
-              <div>
-                <h3>🛡️ Thông số vận hành AI</h3>
-                <p className="aiu-panel-sub">Cấu hình bảo mật phía máy chủ Backend</p>
-              </div>
-            </div>
-
-            <div className="aiu-spec-row">
-              <span>Khóa bí mật API</span>
-              <strong style={{ color: "#059669" }}>GEMINI_API_KEY (Server)</strong>
-            </div>
-            <div className="aiu-spec-row">
-              <span>Chế độ đồng bộ</span>
-              <strong>Chung 1 Backend với User</strong>
-            </div>
-            <div className="aiu-spec-row">
-              <span>Hỗ trợ tương tác</span>
-              <strong>Streaming + Giọng nói + TTS</strong>
-            </div>
-            <div className="aiu-spec-row">
-              <span>Bảo vệ chống spam</span>
-              <strong>Rate Limiter & Timeout</strong>
             </div>
           </div>
         </aside>

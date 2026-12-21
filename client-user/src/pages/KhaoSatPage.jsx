@@ -6,7 +6,6 @@ import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import NeonLoader from '../components/NeonLoader';
 import QrShareModal from '../components/QrShareModal';
 import CertificateBadgeModal from '../components/CertificateBadgeModal';
-import VillageLeaderboard from '../components/VillageLeaderboard';
 import VoiceReaderButton from '../components/VoiceReaderButton';
 import './KhaoSatPage.css';
 
@@ -279,9 +278,6 @@ export default function KhaoSatPage() {
             ))}
           </div>
         )}
-
-        {/* Bảng xếp hạng Top 10 Thôn tích cực nhất */}
-        <VillageLeaderboard />
       </div>
     );
   }
@@ -296,13 +292,8 @@ export default function KhaoSatPage() {
         {survey && (
           <button
             type="button"
-            className="ksu-back-btn"
-            style={{
-              marginBottom: 0,
-              background: 'linear-gradient(135deg, #06b6d4, #2563eb)',
-              color: '#ffffff',
-              border: 'none',
-            }}
+            className="ksu-back-btn ksu-qr-share-btn"
+            style={{ marginBottom: 0 }}
             onClick={() => setQrOpen(true)}
           >
             📱 Mã QR & Chia sẻ
@@ -330,26 +321,22 @@ export default function KhaoSatPage() {
             Cảm ơn bà con đã dành thời gian tham gia khảo sát <strong>{survey?.title}</strong>.
             Mọi phản hồi đã được ghi nhận an toàn vào hệ thống.
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="ksu-cta-btn"
-              style={{
-                maxWidth: 290,
-                background: 'linear-gradient(135deg, #f59e0b, #eab308, #f97316)',
-                color: '#0f172a',
-              }}
+              style={{ maxWidth: 260 }}
               onClick={() => setCertOpen(true)}
             >
-              🏆 Nhận & Tải Huy hiệu Chứng nhận
+              🏆 Nhận Huy hiệu Chứng nhận
             </button>
             <button
               type="button"
-              className="ksu-cta-btn"
-              style={{ maxWidth: 240 }}
+              className="ksu-back-btn"
+              style={{ marginBottom: 0 }}
               onClick={() => navigate('/khao-sat')}
             >
-              Xem Bảng xếp hạng 10 thôn
+              ← Danh sách khảo sát
             </button>
             <button
               type="button"
@@ -358,15 +345,6 @@ export default function KhaoSatPage() {
               onClick={() => setQrOpen(true)}
             >
               📱 Chia sẻ QR
-            </button>
-            <button
-              type="button"
-              className="ksu-back-btn"
-              style={{ marginBottom: 0 }}
-              onClick={() => setSoundEnabled((v) => !v)}
-              title="Bật / Tắt âm thanh chúc mừng"
-            >
-              {soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt'}
             </button>
           </div>
         </div>

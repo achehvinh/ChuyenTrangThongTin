@@ -10,6 +10,7 @@ const syncVersions = {
   feedbacks: Date.now(),
   posts: Date.now(),
   notices: Date.now(),
+  quiz: Date.now(),
   activity: Date.now(),
 };
 

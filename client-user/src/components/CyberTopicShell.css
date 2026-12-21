@@ -59,9 +59,9 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #dc2626;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  color: #0d3568;
+  background: #eff3f9;
+  border: 1px solid #dbe4f0;
   min-width: 0;
 }
 
@@ -310,21 +310,26 @@
   box-shadow: none !important;
 }
 
-/* Huy hiệu & nút nhấn chuẩn 3 màu */
+/* Huy hiệu & nút nhấn chuẩn tỷ lệ 70-22-8 (Xanh Navy cho nút chính, Đỏ chỉ cho cảnh báo & điểm nhấn nhỏ) */
 .cts-content .baucu-gov-badge {
-  background: #fef2f2 !important;
-  color: #dc2626 !important;
-  border: 1px solid #fecaca !important;
+  background: #eff3f9 !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
 }
 
 .cts-content .baucu-speak-btn,
 .cts-content .pc-ld-speak-btn,
 .cts-content .download-qr-btn {
-  background: #dc2626 !important;
+  background: #0d3568 !important;
   background-image: none !important;
   color: #ffffff !important;
-  border: 1px solid #dc2626 !important;
+  border: 1px solid #0d3568 !important;
   box-shadow: none !important;
+}
+
+.cts-content a[href^="tel:"] {
+  color: #dc2626 !important;
+  font-weight: 800 !important;
 }
 
 .cts-content .baucu-speak-btn svg,
@@ -425,6 +430,116 @@
 .cts-content .scenario-options button:hover:not(:disabled) {
   border-color: #0d3568 !important;
   background: #eff3f9 !important;
+}
+
+/* ============================================================================
+   ĐỒNG NHẤT HOÀN TOÀN 8 TRANG CHUYÊN MỤC CON (BỎ SẠCH MÀU CAM/TÍM/XANH NGỌC/VÀNG CŨ)
+   Chuẩn 1 khuôn: bo góc 12px • viền mảnh #e2e8f0 • 70% Trắng / 22% Navy / 8% Đỏ
+   ============================================================================ */
+.cts-content [class*="-badge"],
+.cts-content [class*="-tag"],
+.cts-content [class*="-pill"],
+.cts-content .step-num,
+.cts-content .step-number,
+.cts-content .vneid-step-num,
+.cts-content .cr-step-num,
+.cts-content .tt-step-num,
+.cts-content .dn-step-num {
+  background: #eff3f9 !important;
+  background-image: none !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Nút tab, nút hành động chính, nút chọn mục bên trong 8 trang con */
+.cts-content [class*="-tab"],
+.cts-content [class*="-filter-btn"],
+.cts-content .vneid-tab-btn,
+.cts-content .tt-tab-btn,
+.cts-content .cr-tab-btn,
+.cts-content .atgt-tab-btn {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #0d3568 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+.cts-content [class*="-tab"].active,
+.cts-content [class*="-tab"].is-active,
+.cts-content [class*="-filter-btn"].active,
+.cts-content .vneid-tab-btn.active,
+.cts-content .tt-tab-btn.active,
+.cts-content .cr-tab-btn.active,
+.cts-content .atgt-tab-btn.active,
+.cts-content [class*="-cta-btn"],
+.cts-content [class*="-primary-btn"],
+.cts-content .dn-quiz-btn,
+.cts-content .atgt-quiz-btn {
+  background: #0d3568 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #0d3568 !important;
+  box-shadow: none !important;
+}
+
+/* Khung icon nhỏ bên trong thẻ — đồng nhất Xanh Navy nhạt */
+.cts-content [class*="-icon-box"],
+.cts-content [class*="-icon-wrap"],
+.cts-content .principle-icon,
+.cts-content .feature-icon,
+.cts-content .benefit-icon {
+  background: #eff3f9 !important;
+  background-image: none !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
+  box-shadow: none !important;
+}
+
+/* Gỡ bỏ mọi viền trái/trên cầu vồng (cam, tím, xanh lá, vàng) từ CSS trang con cũ */
+.cts-content .canva-step-1,
+.cts-content .canva-step-2,
+.cts-content .canva-step-3,
+.cts-content .canva-step-4,
+.cts-content .purple-box-card,
+.cts-content .remember-card,
+.cts-content .tt-prep-card,
+.cts-content .cr-card,
+.cts-content .atgt-fine-card,
+.cts-content .pc-ld-warning-card {
+  border: 1px solid #e2e8f0 !important;
+  border-left: 3px solid #0d3568 !important;
+  border-radius: 12px !important;
+}
+
+/* Giữ điểm nhấn Đỏ (8%) riêng cho cảnh báo nguy hiểm & số điện thoại nóng */
+.cts-content .tt-hotline-card,
+.cts-content .pc-ld-warning-card,
+.cts-content .cr-alert-card,
+.cts-content .tt-alert-box,
+.cts-content .vneid-warning-box,
+.cts-content .vneid-emergency-banner {
+  border-left: 4px solid #dc2626 !important;
+}
+
+.cts-content .tt-hotline-card strong,
+.cts-content .cr-hotline,
+.cts-content .hotline-number {
+  color: #dc2626 !important;
+}
+
+/* Tắt animation nền & hover nâng thẻ trên cả 8 trang con để nhẹ mượt */
+.cts-content *,
+.cts-content *::before,
+.cts-content *::after {
+  animation: none !important;
+}
+
+.cts-content [class*="-card"]:hover {
+  transform: none !important;
+  border-color: #0d3568 !important;
 }
 
 /* ============================================================================

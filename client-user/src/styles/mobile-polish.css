@@ -1134,25 +1134,92 @@ svg {
   }
 
   .ksu-q-block {
-    padding: 12px !important;
-    border-radius: 14px !important;
+    padding: 13px 12px !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
   }
 
   .ksu-q-title {
-    font-size: 13px !important;
-    line-height: 1.4 !important;
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    word-break: break-word !important;
   }
 
-  .ksu-option-item {
-    padding: 9px 10px !important;
-    font-size: 12px !important;
+  .ksu-choices {
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+
+  .ksu-option-item,
+  .ksu-choice-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    box-sizing: border-box !important;
+  }
+
+  .ksu-choice-item input[type="radio"],
+  .ksu-choice-item input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    flex: 0 0 18px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+  }
+
+  .ksu-choice-item input[type="checkbox"] {
+    border-radius: 4px !important;
+  }
+
+  .ksu-choice-item span {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    color: #0f172a !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    text-align: left !important;
+  }
+
+  .ksu-input,
+  .ksu-select {
+    font-size: 13.5px !important;
+    padding: 10px 12px !important;
+  }
+
+  .ksu-star-btn {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 22px !important;
+  }
+
+  .ksu-scale-btns {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .ksu-scale-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    font-size: 13px !important;
   }
 
   .ksu-submit-btn,
   .ksu-cta-btn {
     width: 100% !important;
-    min-height: 38px !important;
-    font-size: 12.5px !important;
+    min-height: 42px !important;
+    font-size: 13.5px !important;
     justify-content: center !important;
   }
 
@@ -1894,8 +1961,8 @@ svg {
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
   }
 
-  /* Tắt các hiệu ứng animation trang trí & chuyển động thừa gây khựng khung hình */
-  *:not(.spin):not(.vco-ring):not(.vco-wave-bar):not(.vr-eq-bar):not(.typing-dot),
+  /* Tắt các hiệu ứng animation trang trí & chuyển động thừa gây khựng khung hình (giữ lại hiệu ứng cuộc thi trẻ em .qkw-anim) */
+  *:not(.spin):not(.vco-ring):not(.vco-wave-bar):not(.vr-eq-bar):not(.typing-dot):not(.qkw-anim),
   *::before,
   *::after {
     animation: none !important;
@@ -1956,5 +2023,325 @@ svg {
   .floating-ai-btn::after {
     filter: none !important;
     box-shadow: 0 2px 8px rgba(13, 53, 104, 0.18) !important;
+  }
+
+  /* Lưới 2 cột gọn đẹp cho trang Tuyên truyền & Đời sống (.cmz-*) và Thư viện (.tvs-*) trên điện thoại */
+  .cmz-stagger-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .cmz-card {
+    border-radius: 10px !important;
+    margin-top: 0 !important;
+  }
+
+  .cmz-media {
+    aspect-ratio: 16 / 10 !important;
+    height: auto !important;
+  }
+
+  .cmz-body,
+  .cmz-card-body {
+    padding: 8px !important;
+    gap: 4px !important;
+  }
+
+  .cmz-card-title {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .cmz-card-desc {
+    font-size: 9.5px !important;
+    line-height: 1.35 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .cmz-cta {
+    font-size: 10px !important;
+  }
+
+  /* ── THƯ VIỆN SỐ TRÊN ĐIỆN THOẠI (VỪA KHÍT 100%, KHÔNG TRÀN NGANG, GỌN ĐẸP) ── */
+  .tvs-page {
+    padding: 10px 10px 36px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .tvs-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .tvs-sidebar {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .tvs-brand {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+  }
+
+  .tvs-brand-title {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  .tvs-brand-sub {
+    font-size: 11px !important;
+    margin: 0 !important;
+    color: #64748b !important;
+  }
+
+  .tvs-cat-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding: 2px 0 4px !important;
+    margin: 0 !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .tvs-cat-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .tvs-cat-pill {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+
+  .tvs-cat-icon {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .tvs-cat-icon svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .tvs-cat-name {
+    font-size: 11.5px !important;
+  }
+
+  .tvs-cat-count {
+    font-size: 10.5px !important;
+    padding: 1px 6px !important;
+    min-width: 18px !important;
+  }
+
+  /* Ẩn thanh Sắp xếp trùng lặp trong sidebar trên điện thoại (đã có ở thanh tìm kiếm) */
+  .tvs-sidebar-footer {
+    display: none !important;
+  }
+
+  .tvs-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 10px !important;
+    padding: 0 !important;
+  }
+
+  .tvs-command-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .tvs-search-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .tvs-search-input {
+    font-size: 12.5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .tvs-command-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .tvs-view-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .tvs-view-btn {
+    width: 32px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+  }
+
+  .tvs-view-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .tvs-command-actions .tvs-select {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: 36px !important;
+    font-size: 12px !important;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #0d3568 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .tvs-status-bar {
+    display: none !important;
+  }
+
+  /* Lưới 2 cột cân đối vừa khít màn hình điện thoại (thẻ đầu tiên nổi bật full ngang) */
+  .tvs-bento-grid,
+  .tvs-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .tvs-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    border-radius: 11px !important;
+    overflow: hidden !important;
+  }
+
+  .tvs-bento-grid .tvs-card.is-featured {
+    grid-column: 1 / -1 !important;
+  }
+
+  .tvs-card-media {
+    aspect-ratio: 16 / 10 !important;
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  /* Ẩn nhãn che ảnh & dòng đơn vị/ngày bị cắt chữ trên thẻ điện thoại (bấm vào ảnh sẽ xem đầy đủ) */
+  .tvs-card-cat-badge,
+  .tvs-featured-badge,
+  .tvs-card-meta,
+  .tvs-card-summary {
+    display: none !important;
+  }
+
+  .tvs-card-body {
+    padding: 8px 9px 10px !important;
+    gap: 0 !important;
+  }
+
+  .tvs-card-title {
+    font-size: 12px !important;
+    line-height: 1.38 !important;
+    margin: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 3 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .tvs-bento-grid .tvs-card.is-featured .tvs-card-title {
+    font-size: 13.5px !important;
+    -webkit-line-clamp: 2 !important;
+  }
+
+  /* Chế độ Danh sách gọn đẹp trên điện thoại */
+  .tvs-list-view {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .tvs-list-view .tvs-card.is-list {
+    display: grid !important;
+    grid-template-columns: 108px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 8px !important;
+    align-items: center !important;
+  }
+
+  .tvs-list-view .tvs-card.is-list .tvs-card-media {
+    aspect-ratio: 4 / 3 !important;
+    border-radius: 8px !important;
+  }
+
+  .tvs-list-view .tvs-card.is-list .tvs-card-body {
+    padding: 0 !important;
+  }
+
+  /* Popup xem ảnh / bài viết chi tiết vừa vặn màn hình điện thoại */
+  .tvs-lightbox-card {
+    width: calc(100vw - 16px) !important;
+    max-width: 100% !important;
+    max-height: 90dvh !important;
+    border-radius: 14px !important;
+    grid-template-columns: 1fr !important;
+    overflow-y: auto !important;
   }
 }

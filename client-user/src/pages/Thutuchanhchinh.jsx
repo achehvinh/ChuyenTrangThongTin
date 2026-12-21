@@ -1201,12 +1201,12 @@ export default function Thutuchanhchinh() {
 
           <div className="tthc-hero-center">
             <h1 className="tthc-hero-title">
-              DANH MỤC THỦ TỤC <span className="tthc-title-neon">HÀNH CHÍNH TẬP TRUNG</span>
+              TRA CỨU THỦ TỤC <span className="tthc-title-neon">&amp; GIẤY TỜ</span>
             </h1>
             <p className="tthc-hero-qr-note">
               <QrCode size={16} />
               <span>
-                Chọn danh mục bên dưới hoặc tìm kiếm nhanh – <strong>Quét / Click mã QR</strong> để nộp hồ sơ trực tuyến DVC
+                Chọn mục bên dưới hoặc gõ tên giấy tờ cần làm – <strong>Bấm / Quét mã QR</strong> để nộp hồ sơ
               </span>
             </p>
           </div>

@@ -620,130 +620,31 @@ export default function AdminFloatingAI() {
             </svg>
           </button>
 
-          {/* NÚT ROBOT 3D HOLOGRAM GÓC DƯỚI PHẢI */}
+          {/* NÚT AI ADMIN GỌN NHỎ (44px, 3 MÀU TỐI GIẢN, KHÔNG ĐÈ CHỮ) */}
           <button
             type="button"
-            className="afa-fab"
+            className="afa-fab afa-fab--minimal"
             onClick={() => setIsOpen((v) => !v)}
-            title="Mở Trợ lý AI hướng dẫn quản trị 24/7"
-            aria-label="Mở Trợ lý AI hướng dẫn quản trị 24/7"
+            title="Mở Trợ lý AI Quản trị"
+            aria-label="Mở Trợ lý AI Quản trị"
           >
-        {!isOpen && (
-          <span className="afa-bubble-tag" aria-hidden="true">
-            <strong>AI Admin</strong>
-            <span>Hỗ trợ 24/7</span>
-          </span>
-        )}
-
-        <span className="afa-aurora-halo" aria-hidden="true" />
-        <span className="afa-orbit-wrap" aria-hidden="true">
-          <span className="afa-orbit-ring afa-orbit-ring--outer" />
-          <span className="afa-orbit-ring afa-orbit-ring--inner" />
-        </span>
-        <span className="afa-ring-portal" aria-hidden="true" />
-        <span className="afa-spark afa-spark--1" aria-hidden="true" />
-        <span className="afa-spark afa-spark--2" aria-hidden="true" />
-        <span className="afa-spark afa-spark--3" aria-hidden="true" />
-
-        <svg
-          className="afa-robot-svg"
-          viewBox="0 0 130 148"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            {/* Vỏ đầu 3D tông Xanh Ngọc - Cyan - Lam đậm cực sang */}
-            <radialGradient id="afaHead" cx="35%" cy="22%" r="74%">
-              <stop offset="0%" stopColor="#ECFEFF" />
-              <stop offset="40%" stopColor="#67E8F9" />
-              <stop offset="78%" stopColor="#0891B2" />
-              <stop offset="100%" stopColor="#0F766E" />
-            </radialGradient>
-            {/* Màn hình mặt Sapphire đen bóng */}
-            <linearGradient id="afaScreen" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="#0F172A" />
-              <stop offset="55%" stopColor="#082F49" />
-              <stop offset="100%" stopColor="#042F2E" />
-            </linearGradient>
-            {/* Thân 3D Emerald - Teal ánh kim */}
-            <radialGradient id="afaTorso" cx="38%" cy="22%" r="76%">
-              <stop offset="0%" stopColor="#A7F3D0" />
-              <stop offset="44%" stopColor="#10B981" />
-              <stop offset="84%" stopColor="#0F766E" />
-              <stop offset="100%" stopColor="#115E59" />
-            </radialGradient>
-            {/* Cánh tay 3D */}
-            <linearGradient id="afaArm" x1="20%" y1="0%" x2="80%" y2="100%">
-              <stop offset="0%" stopColor="#CFFAFE" />
-              <stop offset="55%" stopColor="#06B6D4" />
-              <stop offset="100%" stopColor="#0F766E" />
-            </linearGradient>
-            {/* Lõi năng lượng Vàng Kim - Trắng phát sáng */}
-            <radialGradient id="afaGoldGlow" cx="40%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="50%" stopColor="#FDE68A" />
-              <stop offset="100%" stopColor="#F59E0B" />
-            </radialGradient>
-            {/* Mắt phát sáng Cyan-Mint */}
-            <radialGradient id="afaEyeGlow" cx="45%" cy="40%" r="60%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="45%" stopColor="#67E8F9" />
-              <stop offset="100%" stopColor="#10B981" />
-            </radialGradient>
-          </defs>
-
-          {/* Tay trái vẫy chào sinh động */}
-          <g className="afa-arm-wave">
-            <path
-              d="M40 96 C27 91, 14 80, 10 70 C7 64, 13 59, 19 62 C27 66, 37 75, 44 85 Z"
-              fill="url(#afaArm)"
-            />
-            <path
-              d="M16 65 C22 68, 29 73, 35 79"
-              stroke="#FFFFFF"
-              strokeWidth="2.4"
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.1"
               strokeLinecap="round"
-              opacity="0.7"
-            />
-          </g>
-
-          {/* Tay phải */}
-          <path
-            d="M90 95 C101 97, 111 106, 113 115 C114 121, 108 124, 102 121 C96 117, 90 110, 86 103 Z"
-            fill="url(#afaArm)"
-          />
-
-          {/* Ăng-ten phát tín hiệu Vàng Kim */}
-          <path d="M65 18V32" stroke="#22D3EE" strokeWidth="5" strokeLinecap="round" />
-          <circle className="afa-antenna-orb" cx="65" cy="13" r="7.5" fill="url(#afaGoldGlow)" />
-
-          {/* Tai hai bên */}
-          <rect x="17" y="48" width="12" height="23" rx="6" fill="#0E7490" />
-          <rect x="101" y="48" width="12" height="23" rx="6" fill="#0E7490" />
-
-          {/* Đầu 3D */}
-          <rect x="25" y="29" width="80" height="60" rx="27" fill="url(#afaHead)" />
-          <path d="M44 35 C56 32, 74 32, 86 35" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.65" />
-          <rect x="34" y="39" width="62" height="39" rx="18" fill="url(#afaScreen)" />
-
-          {/* Mắt chớp tự nhiên & nụ cười phát sáng */}
-          <g className="afa-eye">
-            <ellipse cx="51" cy="57" rx="6" ry="7.5" fill="url(#afaEyeGlow)" />
-            <circle cx="53.5" cy="53.5" r="2.2" fill="#FFFFFF" />
-          </g>
-          <g className="afa-eye">
-            <ellipse cx="79" cy="57" rx="6" ry="7.5" fill="url(#afaEyeGlow)" />
-            <circle cx="81.5" cy="53.5" r="2.2" fill="#FFFFFF" />
-          </g>
-          <path d="M55 69.5C61 75 69 75 75 69.5" stroke="#34D399" strokeWidth="3.4" strokeLinecap="round" />
-
-          {/* Thân 3D & Lõi năng lượng Vàng Kim */}
-          <rect x="37" y="92" width="56" height="41" rx="20.5" fill="url(#afaTorso)" />
-          <circle className="afa-core-orb" cx="65" cy="112" r="9.5" fill="url(#afaGoldGlow)" />
-          <circle cx="65" cy="112" r="13" stroke="#67E8F9" strokeWidth="1.6" strokeOpacity="0.6" />
-        </svg>
-      </button>
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <circle cx="9" cy="10" r="1" fill="currentColor" />
+              <circle cx="15" cy="10" r="1" fill="currentColor" />
+            </svg>
+            <span className="afa-fab-label">AI</span>
+          </button>
         </div>
       )}
     </div>

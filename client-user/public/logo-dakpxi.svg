@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgNavy" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13488a" />
+      <stop offset="100%" stop-color="#09254a" />
+    </linearGradient>
+    <linearGradient id="accentGold" x1="34" y1="24" x2="94" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Vòng tròn nền xanh navy trang trọng -->
+  <circle cx="64" cy="64" r="60" fill="url(#bgNavy)" />
+  <circle cx="64" cy="64" r="56" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2" />
+  <circle cx="64" cy="64" r="51" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 3" />
+
+  <!-- Vòng sóng lan tỏa thông tin tuyên truyền -->
+  <path d="M36 48C42 35 52 28 64 28C76 28 86 35 92 48" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+  <path d="M44 50C49 41 56 36 64 36C72 36 79 41 84 50" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+
+  <!-- Biểu tượng Mái nhà Rông Tây Nguyên cách điệu (bản sắc Đăk Pxi) -->
+  <path d="M64 20L84 68H44L64 20Z" fill="#ffffff" />
+  <path d="M64 32L76 68H52L64 32Z" fill="#dc2626" />
+  <path d="M64 46L70 68H58L64 46Z" fill="#ffffff" />
+
+  <!-- Dải nâng đỡ cộng đồng (hỗ trợ bà con) -->
+  <path d="M28 74C38 86 50 92 64 92C78 92 90 86 100 74" stroke="url(#accentGold)" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M36 84C45 94 54 98 64 98C74 98 83 94 92 84" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+
+  <!-- Chấm kết nối số ở 2 bên -->
+  <circle cx="28" cy="74" r="4" fill="#fde047" />
+  <circle cx="100" cy="74" r="4" fill="#fde047" />
+  <circle cx="64" cy="20" r="3.5" fill="#fde047" />
+</svg>

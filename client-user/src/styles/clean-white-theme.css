@@ -935,9 +935,9 @@ html:not([data-theme="dark"]) .tthc-cat-card::after {
 }
 
 html:not([data-theme="dark"]) .tthc-cat-icon-box {
-  background: #fef2f2 !important;
-  color: #dc2626 !important;
-  border: 1px solid #fecaca !important;
+  background: #eff3f9 !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
   box-shadow: none !important;
 }
 
@@ -1155,6 +1155,300 @@ html:not([data-theme="dark"]) .cts-back-pill {
   color: #0d3568 !important;
   border: 1px solid #cbd5e1 !important;
   box-shadow: none !important;
+}
+
+/* ── 8E. TRANG GÓP Ý & KHẢO SÁT XÃ (.ksu-*) — ĐỒNG BỘ 3 MÀU TỐI GIẢN ── */
+html:not([data-theme="dark"]) .ksu-page {
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .ksu-hero {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 4px solid #0d3568 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .ksu-hero::before,
+html:not([data-theme="dark"]) .ksu-hero::after {
+  display: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-eyebrow {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+  font-weight: 800 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-hero h1,
+html:not([data-theme="dark"]) .ksu-form-header h1,
+html:not([data-theme="dark"]) .ksu-success-card h2 {
+  background: none !important;
+  -webkit-text-fill-color: #0d3568 !important;
+  color: #0d3568 !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-hero p,
+html:not([data-theme="dark"]) .ksu-form-desc,
+html:not([data-theme="dark"]) .ksu-q-help,
+html:not([data-theme="dark"]) .ksu-card-meta,
+html:not([data-theme="dark"]) .ksu-form-info-row {
+  color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-card,
+html:not([data-theme="dark"]) .ksu-form,
+html:not([data-theme="dark"]) .ksu-empty-box,
+html:not([data-theme="dark"]) .ksu-success-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .ksu-card::before {
+  display: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-card:hover {
+  border-color: #0d3568 !important;
+  box-shadow: 0 4px 14px rgba(13, 53, 104, 0.08) !important;
+}
+
+html:not([data-theme="dark"]) .ksu-card h3 {
+  color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-card p {
+  color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-pill--green,
+html:not([data-theme="dark"]) .ksu-pill--blue {
+  background: #eff3f9 !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-pill--green {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
+html:not([data-theme="dark"]) .ksu-cta-btn,
+html:not([data-theme="dark"]) .ksu-submit-btn,
+html:not([data-theme="dark"]) .ksu-qr-share-btn {
+  background: #0d3568 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #0d3568 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-back-btn {
+  background: #ffffff !important;
+  color: #0d3568 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-q-block {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 3px solid #0d3568 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-q-title,
+html:not([data-theme="dark"]) .ksu-field-label {
+  color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-req {
+  color: #dc2626 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-option-item,
+html:not([data-theme="dark"]) .ksu-choice-item {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  min-height: 44px !important;
+}
+
+html:not([data-theme="dark"]) .ksu-option-item:has(input:checked),
+html:not([data-theme="dark"]) .ksu-option-item.is-selected,
+html:not([data-theme="dark"]) .ksu-choice-item:has(input:checked),
+html:not([data-theme="dark"]) .ksu-choice-item.is-selected {
+  background: #eff3f9 !important;
+  border-color: #0d3568 !important;
+  color: #0d3568 !important;
+  font-weight: 700 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-input,
+html:not([data-theme="dark"]) .ksu-textarea,
+html:not([data-theme="dark"]) .ksu-select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-input:focus,
+html:not([data-theme="dark"]) .ksu-textarea:focus,
+html:not([data-theme="dark"]) .ksu-select:focus {
+  border-color: #0d3568 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .ksu-scale-btn {
+  background: #ffffff !important;
+  color: #0d3568 !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-scale-btn.is-active {
+  background: #0d3568 !important;
+  color: #ffffff !important;
+  border-color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-star-btn.is-active {
+  color: #dc2626 !important;
+}
+
+html:not([data-theme="dark"]) .ksu-alert--error {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+}
+
+/* ── 8F. TRANG TUYÊN TRUYỀN & ĐỜI SỐNG (.cmz-*) VÀ THƯ VIỆN TÀI LIỆU (.tvs-*) — 3 MÀU TỐI GIẢN ── */
+html:not([data-theme="dark"]) .cmz-page,
+html:not([data-theme="dark"]) .tvs-page {
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .cmz-title,
+html:not([data-theme="dark"]) .tvs-title {
+  background: none !important;
+  -webkit-text-fill-color: #0d3568 !important;
+  color: #0d3568 !important;
+  text-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .cmz-subtitle {
+  color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) .cmz-divider span {
+  background: #dc2626 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .cmz-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+  margin-top: 0 !important;
+}
+
+html:not([data-theme="dark"]) .cmz-card:hover {
+  border-color: #0d3568 !important;
+  box-shadow: 0 4px 12px rgba(13, 53, 104, 0.08) !important;
+  transform: none !important;
+}
+
+html:not([data-theme="dark"]) .cmz-card-title {
+  color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .cmz-card-desc {
+  color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) .cmz-cta {
+  color: #dc2626 !important;
+  background: transparent !important;
+}
+
+html:not([data-theme="dark"]) .tvs-sidebar,
+html:not([data-theme="dark"]) .tvs-command-bar,
+html:not([data-theme="dark"]) .tvs-card,
+html:not([data-theme="dark"]) .tvs-lightbox-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .tvs-search-box,
+html:not([data-theme="dark"]) .tvs-select,
+html:not([data-theme="dark"]) .tvs-view-btn,
+html:not([data-theme="dark"]) .tvs-page-btn {
+  background: #f8fafc !important;
+  color: #0d3568 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .tvs-view-btn.is-active,
+html:not([data-theme="dark"]) .tvs-cat-pill.is-active {
+  background: #0d3568 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #0d3568 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .tvs-cat-icon {
+  color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .tvs-card-title {
+  color: #0d3568 !important;
+}
+
+html:not([data-theme="dark"]) .tvs-card-meta,
+html:not([data-theme="dark"]) .tvs-card-summary {
+  color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) .tvs-card-badge {
+  background: #eff3f9 !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
+}
+
+/* Cân bằng tỷ lệ màu 70% Trắng • 22% Xanh Navy • 8% Đỏ dịu mắt cho toàn trang User */
+html:not([data-theme="dark"]) .qax-icon-box {
+  background: #eff3f9 !important;
+  color: #0d3568 !important;
+  border: 1px solid #dbe4f0 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-theme="dark"]) .qax-cta,
+html:not([data-theme="dark"]) .cmz-cta {
+  color: #dc2626 !important;
 }
 
 html:not([data-theme="dark"]) .cts-topic-chip {

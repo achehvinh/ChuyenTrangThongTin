@@ -16,9 +16,8 @@ const QUICK_ITEMS = [
     side: 'left',
     theme: 'blue',
     badge: '417 thủ tục',
-    title: 'Dịch vụ công trực tuyến',
-    desc: 'Tra cứu nhanh danh mục thủ tục hành chính, quét mã QR và xem hướng dẫn nộp hồ sơ trực tuyến.',
-    cta: 'Truy cập ngay',
+    title: 'Thủ tục & Giấy tờ',
+    cta: 'Xem ngay',
     path: '/thu-tuc-hanh-chinh',
     Icon: Monitor,
   },
@@ -27,8 +26,7 @@ const QUICK_ITEMS = [
     side: 'right',
     theme: 'orange',
     badge: 'Bảo hiểm y tế',
-    title: 'Hướng dẫn tra cứu BHYT',
-    desc: 'Hướng dẫn chi tiết cách kiểm tra giá trị sử dụng thẻ BHYT, mức hưởng và quyền lợi khám chữa bệnh.',
+    title: 'Kiểm tra thẻ BHYT',
     cta: 'Xem hướng dẫn',
     path: '/huong-dan-bhxh',
     Icon: ShieldCheck,
@@ -37,10 +35,9 @@ const QUICK_ITEMS = [
     id: 'chuyen-muc',
     side: 'right',
     theme: 'teal',
-    badge: 'Thông tin thiết yếu',
-    title: 'Tất cả chuyên mục',
-    desc: 'Tổng hợp đầy đủ các chuyên mục tuyên truyền, an toàn giao thông, phòng chống thiên tai và đời sống.',
-    cta: 'Khám phá ngay',
+    badge: 'Tin tức xã',
+    title: 'Tuyên truyền & Đời sống',
+    cta: 'Xem tin bài',
     path: '/chuyen-muc',
     Icon: LayoutGrid,
   },
@@ -48,9 +45,8 @@ const QUICK_ITEMS = [
     id: 'khao-sat',
     side: 'left',
     theme: 'blue',
-    badge: 'Ý kiến người dân',
-    title: 'Khảo sát trực tuyến',
-    desc: 'Tham gia trả lời các phiếu khảo sát công khai và đóng góp ý kiến nâng cao chất lượng phục vụ tại xã.',
+    badge: 'Ý kiến bà con',
+    title: 'Góp ý & Khảo sát xã',
     cta: 'Tham gia ngay',
     path: '/khao-sat',
     Icon: ClipboardCheck,
@@ -60,25 +56,7 @@ const QUICK_ITEMS = [
 export default function QuickAccessSection() {
   const navigate = useNavigate();
   const sectionRef = useRef(null);
-  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [visible] = useState(true);
 
   return (
     <section
@@ -88,19 +66,16 @@ export default function QuickAccessSection() {
       aria-labelledby="qax-heading"
     >
       <div className="qax-head">
-        <span className="qax-eyebrow">
-          <Sparkles size={14} /> Tiện ích số Đăk Pxi
-        </span>
         <h2 id="qax-heading" className="qax-title">
           Truy cập nhanh
         </h2>
         <p className="qax-subtitle">
-          Chọn nhanh các dịch vụ công và chuyên mục hỗ trợ thiết yếu dành cho bà con
+          Chọn nhanh mục bà con cần xem
         </p>
       </div>
 
       <div className="qax-grid">
-        {QUICK_ITEMS.map(({ id, side, theme, badge, title, desc, cta, path, Icon }, idx) => (
+        {QUICK_ITEMS.map(({ id, side, theme, badge, title, cta, path, Icon }, idx) => (
           <button
             key={id}
             type="button"
@@ -119,7 +94,6 @@ export default function QuickAccessSection() {
 
             <div className="qax-card-body">
               <h3 className="qax-card-title">{title}</h3>
-              <p className="qax-card-desc">{desc}</p>
             </div>
 
             <div className="qax-card-foot">

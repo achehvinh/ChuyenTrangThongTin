@@ -137,6 +137,33 @@ async function ensureAll417Seeded(forceRestore = false) {
       await ThuTucHanhChinh.bulkWrite(ops, { ordered: false });
     }
   }
+
+  // Tự động nâng cấp link DVC trực tiếp (/thu-tuc-hanh-chinh/<uuid>) cho các thủ tục đang dùng link cũ
+  const linkUpgradeOps = RAW_PROCEDURES_2026.filter(
+    (item) => item.guideLink && item.guideLink.includes("/thu-tuc-hanh-chinh/")
+  ).map((item) => ({
+    updateOne: {
+      filter: {
+        code: String(item.code || "").trim(),
+        $or: [
+          { guideLink: { $exists: false } },
+          { guideLink: "" },
+          { guideLink: { $regex: "dvc-chi-tiet-thu-tuc-nganh|dvc-tthc-danh-sach", $options: "i" } },
+        ],
+      },
+      update: {
+        $set: {
+          guideLink: item.guideLink,
+          link_dich_vu_cong: item.guideLink,
+        },
+      },
+    },
+  }));
+
+  if (linkUpgradeOps.length > 0) {
+    await ThuTucHanhChinh.bulkWrite(linkUpgradeOps, { ordered: false });
+  }
+
   seededCheckDone = true;
 }
 

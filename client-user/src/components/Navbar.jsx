@@ -22,17 +22,17 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
-/* Logo chính thống: Quốc huy Việt Nam + chữ 1 màu đỏ to rõ, trang trọng, không hiệu ứng */
+/* Logo cộng đồng Đăk Pxi (không dùng Quốc huy/Quốc kỳ nhà nước) + chữ đỏ trang trọng */
 function BrandMark() {
   return (
     <span className="nvx-official-brand">
       <img
-        src="/portals/quoc-huy.png"
-        alt="Quốc huy Việt Nam"
+        src="/logo-dakpxi.svg"
+        alt="Logo Trang Tuyên truyền & Hỗ trợ Xã Đăk Pxi"
         className="nvx-quoc-huy"
       />
       <span className="nvx-official-title">
-        TRANG TUYÊN TRUYỀN &amp; HỖ TRỢ - XÃ ĐĂK PXI
+        TRANG TUYÊN TRUYỀN &amp; HỖ TRỢ XÃ ĐĂK PXI
       </span>
     </span>
   );

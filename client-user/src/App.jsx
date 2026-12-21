@@ -1,48 +1,51 @@
 import axios from 'axios';
 import { MotionConfig } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, BrowserRouter as Router, Routes, useLocation } from 'react-router-dom';
 import './App.css';
 import { getApiUrl } from './utils/apiConfig';
 
 import AlertBanner from './components/AlertBanner';
-import DragDrop from './components/DragDrop';
 import Navbar from './components/Navbar';
-import TTSButton from './components/TTSButton';
 import { FontSizeProvider } from './FontSizeContext';
 
 import FloatingChatBot from './components/FloatingChatBot';
 import GlobalVoicePlayer from './components/GlobalVoicePlayer';
 import PremiumExperience from './components/PremiumExperience';
 import { voiceReaderEngine } from './utils/voiceReaderEngine';
-import AllFeaturesPage from './pages/AllFeaturesPage';
-import ChuyenMucPage from './pages/ChuyenMucPage';
-import CoCauToChucPage from './pages/CoCauToChucPage';
 import HomePage from './pages/HomePage';
-import HuongDanBHXHPage from './pages/HuongDanBHXHPage';
-import HuongDanVNeIDPage from './pages/HuongDanVNeIDPage';
-import { ThongTinPage } from './pages/InfoPages';
-import Thutuchanhchinh from './pages/Thutuchanhchinh';
-import ThuVienAnh from './pages/Thuvienanh.jsx';
-import TraCuuPage from './pages/TraCuuPage';
-// Dòng 20 — đổi thành
-import ChatWindow from './components/ai/ChatWindow';
 import { LanguageProvider } from './LanguageContext';
-import AnToanGiaoThongPage from './pages/AnToanGiaoThongPage';
-import Bando from './pages/Bando';
-import Baucu from './pages/Baucu';
-import ChayRungPage from './pages/ChayRungPage';
-import DuoiNuocPage from './pages/DuoiNuocPage';
-import HelpPage from './pages/HelpPage';
-import PhongChongLuaDaoPage from './pages/PhongChongLuaDaoPage';
-import QuizGame from './pages/QuizGame';
-import TeNanXaHoiPage from './pages/TeNanXaHoiPage';
-import ThienTaiPage from './pages/ThienTaiPage';
-import ThuTucChiTiet from "./pages/ThuTucChiTiet";
-import VideoPage from './pages/VideoPage';
-import DakPxiTodayPage from './pages/DakPxiTodayPage';
-import KhaoSatPage from './pages/KhaoSatPage';
+
+// Tải lười (Code-splitting) các trang con để Trang chủ mở tức thì trên mạng 3G/4G
+const DragDrop = lazy(() => import('./components/DragDrop'));
+const TTSButton = lazy(() => import('./components/TTSButton'));
+const ChatWindow = lazy(() => import('./components/ai/ChatWindow'));
+const AllFeaturesPage = lazy(() => import('./pages/AllFeaturesPage'));
+const ChuyenMucPage = lazy(() => import('./pages/ChuyenMucPage'));
+const CoCauToChucPage = lazy(() => import('./pages/CoCauToChucPage'));
+const HuongDanBHXHPage = lazy(() => import('./pages/HuongDanBHXHPage'));
+const HuongDanVNeIDPage = lazy(() => import('./pages/HuongDanVNeIDPage'));
+const ThongTinPage = lazy(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.ThongTinPage }))
+);
+const Thutuchanhchinh = lazy(() => import('./pages/Thutuchanhchinh'));
+const ThuVienAnh = lazy(() => import('./pages/Thuvienanh.jsx'));
+const TraCuuPage = lazy(() => import('./pages/TraCuuPage'));
+const AnToanGiaoThongPage = lazy(() => import('./pages/AnToanGiaoThongPage'));
+const Bando = lazy(() => import('./pages/Bando'));
+const Baucu = lazy(() => import('./pages/Baucu'));
+const ChayRungPage = lazy(() => import('./pages/ChayRungPage'));
+const DuoiNuocPage = lazy(() => import('./pages/DuoiNuocPage'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
+const PhongChongLuaDaoPage = lazy(() => import('./pages/PhongChongLuaDaoPage'));
+const QuizGame = lazy(() => import('./pages/QuizGame'));
+const TeNanXaHoiPage = lazy(() => import('./pages/TeNanXaHoiPage'));
+const ThienTaiPage = lazy(() => import('./pages/ThienTaiPage'));
+const ThuTucChiTiet = lazy(() => import('./pages/ThuTucChiTiet'));
+const VideoPage = lazy(() => import('./pages/VideoPage'));
+const DakPxiTodayPage = lazy(() => import('./pages/DakPxiTodayPage'));
+const KhaoSatPage = lazy(() => import('./pages/KhaoSatPage'));
 
 function AppLayout() {
   const location = useLocation();
@@ -74,45 +77,53 @@ function AppLayout() {
       <AlertBanner />
 
       <main className="app-content">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/thong-tin" element={<ThongTinPage />} />
-          <Route path="/tong-quan" element={<ThongTinPage />} />
-          <Route path="/tong-quan-xa-dak-pxi" element={<ThongTinPage />} />
-          <Route path="/tra-cuu" element={<TraCuuPage />} />
-          <Route path="/co-cau-to-chuc" element={<CoCauToChucPage />} />
-          <Route path="/huong-dan-bhxh" element={<HuongDanBHXHPage />} />
-          <Route path="/huong-dan-vneid" element={<HuongDanVNeIDPage />} />
-          <Route path="/huong-dan" element={<HelpPage />} />
-          <Route path="/tro-giup" element={<HelpPage />} />
-          <Route path="/thu-vien-anh" element={<ThuVienAnh />} />
-          <Route path="/duoi-nuoc" element={<DuoiNuocPage />} />
-          <Route path="/thien-tai" element={<ThienTaiPage />} />
-          <Route path="/chay-rung" element={<ChayRungPage />} />
-          <Route path="/quiz/:topic" element={<QuizGame />} />
-          <Route path="/bau-cu" element={<Baucu />} />
-          <Route path="/te-nan" element={<TeNanXaHoiPage />} />
-          <Route path="/khao-sat" element={<KhaoSatPage />} />
-          <Route path="/khao-sat/:id" element={<KhaoSatPage />} />
-          <Route path="/:category" element={<AllFeaturesPage />} />
-          <Route path="/alert" element={<TTSButton />} />
-          <Route path="/drag-drop" element={<DragDrop />} />
-          <Route path="/thu-tuc-hanh-chinh" element={<Thutuchanhchinh />} />
-          <Route path="/thu-tuc-hanh-chinh/:slug" element={<ThuTucChiTiet />} />
-          <Route path="/Ban-do" element={<Bando />} />
-          <Route path="/ban-do" element={<Bando />} />
-          <Route path="/chuyen-muc" element={<ChuyenMucPage />} />
-          <Route path="/video" element={<VideoPage />} />
-          <Route path="/chat" element={<ChatWindow />} />
-          <Route path="/an-toan-giao-thong" element={<AnToanGiaoThongPage />} />
-          <Route path="/phong-chong-lua-dao" element={<PhongChongLuaDaoPage />} />
-          <Route path="/dak-pxi-hom-nay" element={<DakPxiTodayPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <div style={{ padding: '32px 16px', textAlign: 'center', color: '#0d3568', fontWeight: 700, fontSize: 13 }}>
+              Đang tải nội dung...
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/thong-tin" element={<ThongTinPage />} />
+            <Route path="/tong-quan" element={<ThongTinPage />} />
+            <Route path="/tong-quan-xa-dak-pxi" element={<ThongTinPage />} />
+            <Route path="/tra-cuu" element={<TraCuuPage />} />
+            <Route path="/co-cau-to-chuc" element={<CoCauToChucPage />} />
+            <Route path="/huong-dan-bhxh" element={<HuongDanBHXHPage />} />
+            <Route path="/huong-dan-vneid" element={<HuongDanVNeIDPage />} />
+            <Route path="/huong-dan" element={<HelpPage />} />
+            <Route path="/tro-giup" element={<HelpPage />} />
+            <Route path="/thu-vien-anh" element={<ThuVienAnh />} />
+            <Route path="/duoi-nuoc" element={<DuoiNuocPage />} />
+            <Route path="/thien-tai" element={<ThienTaiPage />} />
+            <Route path="/chay-rung" element={<ChayRungPage />} />
+            <Route path="/quiz/:topic" element={<QuizGame />} />
+            <Route path="/bau-cu" element={<Baucu />} />
+            <Route path="/te-nan" element={<TeNanXaHoiPage />} />
+            <Route path="/khao-sat" element={<KhaoSatPage />} />
+            <Route path="/khao-sat/:id" element={<KhaoSatPage />} />
+            <Route path="/:category" element={<AllFeaturesPage />} />
+            <Route path="/alert" element={<TTSButton />} />
+            <Route path="/drag-drop" element={<DragDrop />} />
+            <Route path="/thu-tuc-hanh-chinh" element={<Thutuchanhchinh />} />
+            <Route path="/thu-tuc-hanh-chinh/:slug" element={<ThuTucChiTiet />} />
+            <Route path="/Ban-do" element={<Bando />} />
+            <Route path="/ban-do" element={<Bando />} />
+            <Route path="/chuyen-muc" element={<ChuyenMucPage />} />
+            <Route path="/video" element={<VideoPage />} />
+            <Route path="/chat" element={<ChatWindow />} />
+            <Route path="/an-toan-giao-thong" element={<AnToanGiaoThongPage />} />
+            <Route path="/phong-chong-lua-dao" element={<PhongChongLuaDaoPage />} />
+            <Route path="/dak-pxi-hom-nay" element={<DakPxiTodayPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <GlobalVoicePlayer />
-      <FloatingChatBot />
+      {!location.pathname.startsWith("/khao-sat") && <FloatingChatBot />}
       <ScrollToTop />
     </>
   );

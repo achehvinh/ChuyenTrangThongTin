@@ -13,14 +13,14 @@ export default function HomePage() {
       <HomeHero />
       <div className="homepage-container">
         {/* ════════════════════════════════════════════════════════════════
-           VIDEO HƯỚNG DẪN & TUYÊN TRUYỀN HIỆN ĐẠI
-           ════════════════════════════════════════════════════════════════ */}
-        <HomeVideoShowcase />
-
-        {/* ════════════════════════════════════════════════════════════════
-           TRUY CẬP NHANH – 4 CHỨC NĂNG MỞ RỘNG VỚI HIỆU ỨNG CUỘN TỪ 2 GÓC
+           TRUY CẬP NHANH – 4 CHỨC NĂNG THIẾT YẾU ĐẶT NGAY DƯỚI ẢNH BÌA
            ════════════════════════════════════════════════════════════════ */}
         <QuickAccessSection />
+
+        {/* ════════════════════════════════════════════════════════════════
+           VIDEO HƯỚNG DẪN & TUYÊN TRUYỀN
+           ════════════════════════════════════════════════════════════════ */}
+        <HomeVideoShowcase />
 
         {/* ════════════════════════════════════════════════════════════════
            5 KHUNG VUÔNG LIÊN KẾT CỔNG THÔNG TIN CHÍNH THỐNG (TRÊN FOOTER)

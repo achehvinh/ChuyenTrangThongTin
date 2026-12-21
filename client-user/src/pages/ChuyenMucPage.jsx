@@ -1,58 +1,25 @@
 import axios from 'axios';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { FEATURES } from '../data';
 import { getApiUrl, useRealtimeSync } from '../utils/apiConfig';
 import './ChuyenMucPage.css';
 
-const CARD_ACCENTS = [
-  {
-    main: '#3b82f6',
-    soft: 'rgba(59, 130, 246, 0.16)',
-    grad: 'linear-gradient(135deg, #2563eb, #06b6d4)',
-  },
-  {
-    main: '#0891b2',
-    soft: 'rgba(8, 145, 178, 0.16)',
-    grad: 'linear-gradient(135deg, #0891b2, #38bdf8)',
-  },
-  {
-    main: '#0284c7',
-    soft: 'rgba(2, 132, 199, 0.16)',
-    grad: 'linear-gradient(135deg, #0284c7, #22d3ee)',
-  },
-  {
-    main: '#ea580c',
-    soft: 'rgba(234, 88, 12, 0.16)',
-    grad: 'linear-gradient(135deg, #ea580c, #f59e0b)',
-  },
-  {
-    main: '#e11d48',
-    soft: 'rgba(225, 29, 72, 0.16)',
-    grad: 'linear-gradient(135deg, #e11d48, #f43f5e)',
-  },
-  {
-    main: '#7c3aed',
-    soft: 'rgba(124, 58, 237, 0.16)',
-    grad: 'linear-gradient(135deg, #7c3aed, #3b82f6)',
-  },
-  {
-    main: '#059669',
-    soft: 'rgba(5, 150, 105, 0.16)',
-    grad: 'linear-gradient(135deg, #059669, #10b981)',
-  },
-  {
-    main: '#4f46e5',
-    soft: 'rgba(79, 70, 229, 0.16)',
-    grad: 'linear-gradient(135deg, #4f46e5, #06b6d4)',
-  },
-];
+function normalizeVi(str = '') {
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
 
 export default function ChuyenMucPage() {
   const navigate = useNavigate();
   const [visibleFeatures, setVisibleFeatures] = useState(FEATURES);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const loadTopics = useCallback(() => {
     const apiBase = getApiUrl();
@@ -83,107 +50,100 @@ export default function ChuyenMucPage() {
   // Tự động đồng bộ Realtime khi Admin tạm ẩn hoặc kích hoạt chuyên mục
   useRealtimeSync('chuyen_muc', loadTopics);
 
+  const filteredFeatures = useMemo(() => {
+    const q = normalizeVi(searchTerm);
+    if (!q) return visibleFeatures;
+    return visibleFeatures.filter(
+      (f) => normalizeVi(f.title).includes(q) || normalizeVi(f.desc).includes(q)
+    );
+  }, [visibleFeatures, searchTerm]);
+
   return (
     <div className="cmz-page">
-      {/* Mạng lưới điện & xung năng lượng chuyển động liên tục khắp giao diện */}
-      <div className="cmz-ambient" aria-hidden="true" />
-
       <div className="cmz-container">
-        {/* ── HEADER TIÊU ĐỀ ── */}
-        <motion.header
-          className="cmz-header"
-          initial={{ opacity: 0, y: -18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <h1 className="cmz-title">CHUYÊN MỤC DÀNH CHO BÀ CON</h1>
+        {/* ── ĐẦU TRANG GỌN SẠCH + TÌM NHANH ── */}
+        <header className="cmz-header">
+          <div className="cmz-header-top">
+            <Link to="/" className="cmz-back-btn">
+              <ArrowLeft size={14} />
+              <span>Trang chủ</span>
+            </Link>
+          </div>
+          <h1 className="cmz-title">TUYÊN TRUYỀN &amp; ĐỜI SỐNG</h1>
           <p className="cmz-subtitle">
-            Cập nhật thông tin tuyên truyền, hướng dẫn pháp luật, kỹ năng và chính sách
+            Cập nhật thông tin tuyên truyền, hướng dẫn pháp luật, kỹ năng và chính sách tại xã Đăk Pxi
           </p>
           <div className="cmz-divider" aria-hidden="true">
             <span />
           </div>
-        </motion.header>
 
-        {/* ── LƯỚI 1 HÀNG 2 DANH MỤC SO LE (TRÁI-TRÊN / PHẢI-DƯỚI) ── */}
-        <section className="cmz-stagger-grid" aria-label="Danh sách chuyên mục">
-          {visibleFeatures.length === 0 ? (
-            <div
-              style={{
-                gridColumn: '1 / -1',
-                textAlign: 'center',
-                padding: '40px 20px',
-                opacity: 0.8,
-              }}
-            >
-              Hiện các chuyên mục đang được cập nhật. Bà con vui lòng quay lại sau!
+          <div className="cmz-search-wrap">
+            <Search size={15} className="cmz-search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="cmz-search-input"
+              placeholder="Tìm nhanh chuyên mục (ví dụ: giao thông, lừa đảo, bầu cử, VNeID...)"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Tìm nhanh chuyên mục"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="cmz-search-clear"
+                onClick={() => setSearchTerm('')}
+                aria-label="Xóa từ khóa"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* ── LƯỚI 3 CỘT THẲNG HÀNG ĐỒNG NHẤT (2 CỘT TRÊN ĐIỆN THOẠI) ── */}
+        <section className="cmz-grid" aria-label="Danh sách chuyên mục">
+          {filteredFeatures.length === 0 ? (
+            <div className="cmz-empty">
+              {searchTerm.trim()
+                ? `Không tìm thấy chuyên mục phù hợp với "${searchTerm.trim()}".`
+                : 'Hiện các chuyên mục đang được cập nhật. Bà con vui lòng quay lại sau!'}
             </div>
           ) : (
-            visibleFeatures.map((feature, idx) => {
-              const isRightCol = idx % 2 === 1;
-              const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
+            filteredFeatures.map((feature, idx) => (
+              <article
+                key={feature.path || idx}
+                className="cmz-card"
+                onClick={() => navigate(feature.path)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(feature.path);
+                  }
+                }}
+              >
+                <div className="cmz-media">
+                  <img
+                    src={feature.image}
+                    alt={feature.title}
+                    className="cmz-img"
+                    loading="lazy"
+                  />
+                </div>
 
-              return (
-                <motion.article
-                  key={feature.path || idx}
-                  className={`cmz-card ${isRightCol ? 'cmz-card--right' : 'cmz-card--left'}`}
-                  style={{
-                    '--cmz-accent': accent.main,
-                    '--cmz-soft': accent.soft,
-                    '--cmz-grad': accent.grad,
-                  }}
-                  initial={{ opacity: 0, x: isRightCol ? 56 : -56, y: 18 }}
-                  whileInView={{ opacity: 1, x: 0, y: 0 }}
-                  viewport={{ once: true, amount: 0.16 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: isRightCol ? 0.12 : 0,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  onClick={() => navigate(feature.path)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      navigate(feature.path);
-                    }
-                  }}
-                >
-                  {/* Vệt ánh sáng quét ngang khi hover */}
-                  <span className="cmz-sheen" aria-hidden="true" />
-
-                  {/* Khung ảnh tỷ lệ rộng hiện đại */}
-                  <div className="cmz-media">
-                    <img
-                      src={feature.image}
-                      alt={feature.title}
-                      className="cmz-img"
-                      loading="lazy"
-                    />
-                    <div className="cmz-img-vignette" aria-hidden="true" />
-
-                    {/* Thanh năng lượng trượt ngang chân ảnh khi hover */}
-                    <span className="cmz-accent-bar" aria-hidden="true" />
+                <div className="cmz-body">
+                  <h2 className="cmz-card-title">{feature.title}</h2>
+                  {feature.desc && <p className="cmz-card-desc">{feature.desc}</p>}
+                  <div className="cmz-footer">
+                    <span className="cmz-cta">
+                      <span>Xem chi tiết</span>
+                      <ArrowRight size={14} />
+                    </span>
                   </div>
-
-                  {/* Nội dung chuyên mục */}
-                  <div className="cmz-body">
-                    <div className="cmz-text-group">
-                      <h2 className="cmz-card-title">{feature.title}</h2>
-                      <p className="cmz-card-desc">{feature.desc}</p>
-                    </div>
-
-                    <div className="cmz-footer">
-                      <span className="cmz-cta">
-                        <span>Xem chi tiết chuyên mục</span>
-                        <ArrowRight size={16} className="cmz-cta-arrow" />
-                      </span>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })
+                </div>
+              </article>
+            ))
           )}
         </section>
       </div>
