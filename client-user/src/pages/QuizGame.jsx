@@ -202,7 +202,10 @@ export default function QuizGame({ onClose }) {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [timeLeft, setTimeLeft] = useState(20);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [autoNextSec, setAutoNextSec] = useState(3);
   const timerRef = useRef(null);
+  const transitionTimerRef = useRef(null);
   const hasSubmittedRef = useRef(false);
 
   const companion = COMPANIONS.find((c) => c.id === companionId) || COMPANIONS[0];
@@ -293,23 +296,44 @@ export default function QuizGame({ onClose }) {
   }, [started, currentIndex, finished, selected, current, soundEnabled]);
 
   const handleNext = useCallback(() => {
-    if (isLast) {
-      setFinished(true);
-      return;
-    }
-    setCurrentIndex((i) => i + 1);
-    setSelected(null);
-  }, [isLast]);
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
 
-  // Tự chuyển câu sau 4.5 giây nếu bé không bấm nút tiếp
+    transitionTimerRef.current = setTimeout(() => {
+      if (isLast) {
+        setFinished(true);
+      } else {
+        setCurrentIndex((i) => i + 1);
+        setSelected(null);
+      }
+      setIsTransitioning(false);
+    }, 220);
+  }, [isLast, isTransitioning]);
+
   useEffect(() => {
-    if (selected !== null) {
+    return () => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
+
+  // Tự động chuyển sang câu tiếp theo sau 3 giây khi đã chọn đáp án (kèm đếm ngược mượt mà)
+  useEffect(() => {
+    if (selected !== null && !isTransitioning && !finished) {
+      setAutoNextSec(3);
+      const countdownInterval = setInterval(() => {
+        setAutoNextSec((prev) => (prev > 1 ? prev - 1 : 1));
+      }, 1000);
       const autoNextTimer = setTimeout(() => {
         handleNext();
-      }, 4500);
-      return () => clearTimeout(autoNextTimer);
+      }, 3000);
+
+      return () => {
+        clearInterval(countdownInterval);
+        clearTimeout(autoNextTimer);
+      };
     }
-  }, [selected, handleNext]);
+  }, [selected, isTransitioning, finished, handleNext]);
 
   const handleSelect = (idx) => {
     if (selected !== null) return;
@@ -357,7 +381,10 @@ export default function QuizGame({ onClose }) {
   };
 
   const handleRestart = () => {
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     hasSubmittedRef.current = false;
+    setIsTransitioning(false);
+    setAutoNextSec(3);
     setUserAnswers([]);
     setCurrentIndex(0);
     setSelected(null);
@@ -411,10 +438,19 @@ export default function QuizGame({ onClose }) {
     </div>
   );
 
+  const isModal = Boolean(onClose);
+  const worldRef = useRef(null);
+
+  useEffect(() => {
+    if (worldRef.current) {
+      worldRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [started, finished]);
+
   // ════════════════ MÀN HÌNH 1: CHÀO MỪNG & CHỌN NHÂN VẬT ĐỒNG HÀNH ════════════════
   if (!started) {
     return (
-      <div className="quiz-kid-world">
+      <div ref={worldRef} className={`quiz-kid-world${isModal ? " is-modal" : ""}`}>
         {renderMagicBackdrop()}
 
         <div className="qkw-stage-card qkw-welcome-card">
@@ -514,7 +550,7 @@ export default function QuizGame({ onClose }) {
         : "Hiệp Sĩ Tập Sự Chăm Chỉ 🌈";
 
     return (
-      <div className="quiz-kid-world" id="print-area">
+      <div ref={worldRef} className={`quiz-kid-world${isModal ? " is-modal" : ""}`} id="print-area">
         {renderMagicBackdrop()}
         {passed && <Confetti numberOfPieces={180} recycle={false} />}
 
@@ -602,7 +638,15 @@ export default function QuizGame({ onClose }) {
           {/* Chi tiết các câu hỏi */}
           {userAnswers.length > 0 && (
             <section className="qkw-review-section">
-              <h2 className="qkw-review-heading">📖 Bí kíp ghi nhớ từ {companion.name}</h2>
+              <div className="qkw-review-header">
+                <h2 className="qkw-review-heading">📖 Bí kíp ghi nhớ từ {companion.name}</h2>
+                <div className="qkw-review-summary">
+                  <span className="qkw-sum-pill ok">✓ Đúng {score}/{totalQuestions}</span>
+                  {totalQuestions - score > 0 && (
+                    <span className="qkw-sum-pill no">✕ Cần ôn {totalQuestions - score}</span>
+                  )}
+                </div>
+              </div>
               <div className="qkw-review-list">
                 {userAnswers.map((ans, idx) => (
                   <div
@@ -616,13 +660,22 @@ export default function QuizGame({ onClose }) {
                       </span>
                     </div>
                     <p className="qkw-rev-q">{ans.questionText}</p>
+                    {!ans.isCorrect && (
+                      <p className="qkw-rev-user-ans">
+                        <strong>Bé đã chọn:</strong>{" "}
+                        {ans.selectedOption >= 0
+                          ? ans.options?.[ans.selectedOption]
+                          : "Hết thời gian (chưa chọn đáp án)"}
+                      </p>
+                    )}
                     <p className="qkw-rev-ans">
                       <strong>Đáp án đúng:</strong> {ans.options?.[ans.correctOption]}
                     </p>
                     {ans.explain && (
-                      <p className="qkw-rev-explain">
-                        <span>{companion.emoji}</span> {ans.explain}
-                      </p>
+                      <div className="qkw-rev-explain">
+                        <span className="qkw-rev-explain-ico" aria-hidden="true">💡</span>
+                        <p>{ans.explain}</p>
+                      </div>
                     )}
                   </div>
                 ))}
@@ -644,7 +697,7 @@ export default function QuizGame({ onClose }) {
       : "cheer";
 
   return (
-    <div className="quiz-kid-world">
+    <div ref={worldRef} className={`quiz-kid-world${isModal ? " is-modal" : ""}`}>
       {renderMagicBackdrop()}
       {showConfetti && <Confetti numberOfPieces={75} recycle={false} />}
 
@@ -701,76 +754,108 @@ export default function QuizGame({ onClose }) {
           </div>
         </div>
 
-        {/* Linh vật & Bong bóng câu hỏi */}
-        <div className="qkw-question-stage">
-          <div className={`qkw-mascot-bubble mood-${mascotMood} qkw-anim`}>
-            <span className="qkw-mascot-face">{companion.emoji}</span>
-            <span className="qkw-mascot-tag">
-              {mascotMood === "happy"
-                ? "Tuyệt vời!"
-                : mascotMood === "cheer"
-                ? "Cố lên nhé!"
-                : "Đố bé nè!"}
-            </span>
-          </div>
-          <div className="qkw-question-box">
-            <h2 className="qkw-question-text">{current.question}</h2>
-          </div>
-        </div>
-
-        {/* 4 Nút đáp án lung linh sắc màu */}
-        <div className="qkw-options-grid">
-          {(current.options || []).map((opt, idx) => {
-            let stateCls = "";
-            if (selected !== null) {
-              if (idx === current.correct) stateCls = "is-correct qkw-anim";
-              else if (idx === selected) stateCls = "is-wrong qkw-anim";
-              else stateCls = "is-dimmed";
-            }
-            return (
-              <button
-                key={idx}
-                type="button"
-                className={`qkw-option-btn qkw-opt-${idx} ${stateCls}`}
-                onClick={() => handleSelect(idx)}
-                disabled={selected !== null}
-              >
-                <span className="qkw-opt-letter">{String.fromCharCode(65 + idx)}</span>
-                <span className="qkw-opt-text">{opt}</span>
-                {selected !== null && idx === current.correct && (
-                  <span className="qkw-opt-mark">🌟</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Hộp giải thích & nút đi tiếp */}
-        {selected !== null && (
-          <div
-            className={`qkw-feedback-box ${
-              selected === current.correct ? "fb-right" : "fb-wrong"
-            } qkw-anim`}
-          >
-            <div className="qkw-fb-head">
-              {selected === current.correct ? (
-                <strong>🎉 Hoan hô! Bé trả lời chính xác rồi! (+1 ⭐)</strong>
-              ) : selected === -1 ? (
-                <strong>⏰ Hết giờ mất rồi bé ơi! Cùng xem bí kíp nhé:</strong>
-              ) : (
-                <strong>💛 Chưa đúng mất rồi, không sao đâu nhé!</strong>
-              )}
+        {/* Khối câu hỏi + đáp án + phản hồi với chuyển cảnh mượt mà */}
+        <div
+          key={currentIndex}
+          className={`qkw-question-body qkw-anim ${
+            isTransitioning ? "is-leaving" : "is-entering"
+          }`}
+        >
+          {/* Linh vật & Bong bóng câu hỏi */}
+          <div className="qkw-question-stage">
+            <div className={`qkw-mascot-bubble mood-${mascotMood} qkw-anim`}>
+              <span className="qkw-mascot-face">{companion.emoji}</span>
+              <span className="qkw-mascot-tag">
+                {mascotMood === "happy"
+                  ? "Tuyệt vời!"
+                  : mascotMood === "cheer"
+                  ? "Cố lên nhé!"
+                  : "Đố bé nè!"}
+              </span>
             </div>
-            {current.explain && (
-              <p className="qkw-fb-body">
-                <strong>{companion.emoji} {companion.name} nhắn bé:</strong> {current.explain}
-              </p>
-            )}
-            <button type="button" className="qkw-next-btn" onClick={handleNext}>
-              <span>{isLast ? "Mở Kho Báu & Xem Kết Quả 🏆" : "Đi tiếp chặng sau ➜"}</span>
-            </button>
+            <div className="qkw-question-box">
+              <h2 className="qkw-question-text">{current.question}</h2>
+            </div>
           </div>
-        )}
+
+          {/* 4 Nút đáp án lung linh sắc màu */}
+          <div className="qkw-options-grid">
+            {(current.options || []).map((opt, idx) => {
+              let stateCls = "";
+              if (selected !== null) {
+                if (idx === current.correct) stateCls = "is-correct qkw-anim";
+                else if (idx === selected) stateCls = "is-wrong qkw-anim";
+                else stateCls = "is-dimmed";
+              }
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`qkw-option-btn qkw-opt-${idx} ${stateCls}`}
+                  onClick={() => handleSelect(idx)}
+                  disabled={selected !== null || isTransitioning}
+                >
+                  <span className="qkw-opt-letter">{String.fromCharCode(65 + idx)}</span>
+                  <span className="qkw-opt-text">{opt}</span>
+                  {selected !== null && idx === current.correct && (
+                    <span className="qkw-opt-mark qkw-anim">🌟</span>
+                  )}
+                  {selected !== null && idx === selected && idx !== current.correct && (
+                    <span className="qkw-opt-mark qkw-anim">✕</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Hộp giải thích & thanh đếm ngược 3 giây tự chuyển câu */}
+          {selected !== null && (
+            <div
+              className={`qkw-feedback-box ${
+                selected === current.correct ? "fb-right" : "fb-wrong"
+              } qkw-anim`}
+            >
+              <div className="qkw-fb-top">
+                <div className="qkw-fb-head">
+                  {selected === current.correct ? (
+                    <strong>🎉 Hoan hô! Bé trả lời chính xác rồi! (+1 ⭐)</strong>
+                  ) : selected === -1 ? (
+                    <strong>⏰ Hết giờ mất rồi bé ơi! Cùng xem bí kíp nhé:</strong>
+                  ) : (
+                    <strong>💛 Chưa đúng mất rồi, không sao đâu nhé!</strong>
+                  )}
+                </div>
+                <span className="qkw-auto-pill">
+                  ⏳ {isLast ? `Xem kết quả sau ${autoNextSec}s` : `Chuyển câu sau ${autoNextSec}s`}
+                </span>
+              </div>
+
+              {current.explain && (
+                <p className="qkw-fb-body">
+                  <strong>{companion.emoji} {companion.name} nhắn bé:</strong> {current.explain}
+                </p>
+              )}
+
+              <div className="qkw-auto-progress" aria-hidden="true">
+                <div
+                  key={`bar-${currentIndex}-${selected}`}
+                  className={`qkw-auto-progress-fill qkw-anim ${
+                    selected === current.correct ? "is-right" : "is-wrong"
+                  }`}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="qkw-next-btn"
+                onClick={handleNext}
+                disabled={isTransitioning}
+              >
+                <span>{isLast ? "Mở Kho Báu & Xem Kết Quả 🏆" : "Đi tiếp ngay ➜"}</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

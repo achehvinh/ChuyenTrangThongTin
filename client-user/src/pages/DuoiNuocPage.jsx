@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CheckCircle2,
   Gamepad2,
@@ -18,22 +19,14 @@ import "./DuoiNuocKids.css";
 import CyberTopicShell from "../components/CyberTopicShell";
 import QuizGame from "./QuizGame";
 
-// 34 bông tuyết rơi đa tầng (Snowfall Effect)
-const KIDS_SNOWFLAKES = Array.from({ length: 34 }, (_, i) => ({
+// 18 bong bóng nước đại dương bay nhẹ (Ocean Bubbles — thân thiện trẻ em)
+const KIDS_BUBBLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  left: `${((i * 31 + 3) % 96) + 2}%`,
-  size: 6 + (i % 5) * 3,
-  dur: `${7.5 + (i % 6) * 2.1}s`,
-  delay: `${-((i * 1.15) % 11)}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 12)}px`,
-  isCrystal: i % 3 === 0,
-}));
-
-// 16 bóng đèn nhấp nháy nhiều màu sắc lễ hội
-const KIDS_FAIRY_LIGHTS = Array.from({ length: 16 }, (_, i) => ({
-  id: i,
-  color: ['#ff4d6d', '#ffd166', '#06d6a0', '#38bdf8', '#c084fc'][i % 5],
-  delay: `${-((i * 0.35) % 4)}s`,
+  left: `${((i * 19 + 4) % 92) + 4}%`,
+  size: 12 + (i % 5) * 7,
+  dur: `${9 + (i % 6) * 2.2}s`,
+  delay: `${-((i * 1.4) % 12)}s`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 7)}px`,
 }));
 
 const FOUR_REMEMBER_RULES = [
@@ -517,73 +510,40 @@ export default function DuoiNuocPage() {
     <CyberTopicShell topicLabel="Phòng chống Đuối nước · Thiếu nhi" accent="#38bdf8">
     <div className="dn-page-v2 dn-kids-theme">
 
-      {/* ── HIỆU ỨNG TUYẾT RƠI (SNOWFALL EFFECT) ── */}
+      {/* ── HIỆU ỨNG BONG BÓNG NƯỚC ĐẠI DƯƠNG NHẸ NHÀNG (KHÔNG CHE NỘI DUNG) ── */}
       {snowEnabled && (
-        <div className="dnk-snowfall" aria-hidden="true">
-          {KIDS_SNOWFLAKES.map((f) => (
+        <div className="dnk-bubbles-layer" aria-hidden="true">
+          {KIDS_BUBBLES.map((b) => (
             <span
-              key={f.id}
-              className={`dnk-flake ${f.isCrystal ? 'is-crystal' : ''}`}
+              key={b.id}
+              className="dnk-water-bubble qkw-anim"
               style={{
-                left: f.left,
-                '--f-size': `${f.size}px`,
-                '--f-dur': f.dur,
-                '--f-delay': f.delay,
-                '--f-drift': f.drift,
+                left: b.left,
+                '--b-size': `${b.size}px`,
+                '--b-dur': b.dur,
+                '--b-delay': b.delay,
+                '--b-drift': b.drift,
               }}
-            >
-              {f.isCrystal ? '❄' : ''}
-            </span>
+            />
           ))}
         </div>
       )}
 
-      {/* ── FLOATING CHRISTMAS ORNAMENTS (QUẢ CHÂU, NGÔI SAO, HỘP QUÀ LƠ LỬNG) ── */}
-      <div className="dnk-ornaments" aria-hidden="true">
-        <div className="dnk-orn dnk-orn--1">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-ball dnk-orn-ball--red" />
-        </div>
-        <div className="dnk-orn dnk-orn--2">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-star"><Star size={22} fill="#fde047" color="#f59e0b" /></span>
-        </div>
-        <div className="dnk-orn dnk-orn--3">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-ball dnk-orn-ball--cyan" />
-        </div>
-        <div className="dnk-orn dnk-orn--4">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-gift"><Gift size={20} color="#fde047" /></span>
-        </div>
-        <div className="dnk-orn dnk-orn--5">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-ball dnk-orn-ball--gold" />
-        </div>
-        <div className="dnk-orn dnk-orn--6">
-          <span className="dnk-orn-thread" />
-          <span className="dnk-orn-ball dnk-orn-ball--pink" />
-        </div>
-      </div>
-
-      {/* ── DẢI ĐÈN NHẤP NHÁY NHIỀU MÀU + NÚT BẬT/TẮT TUYẾT ── */}
-      <div className="dnk-festive-bar">
-        <div className="dnk-fairy-row" aria-hidden="true">
-          {KIDS_FAIRY_LIGHTS.map((b) => (
-            <span
-              key={b.id}
-              className="dnk-fairy-bulb"
-              style={{ '--bulb-col': b.color, '--bulb-delay': b.delay }}
-            />
-          ))}
+      {/* ── THANH CHÀO MỪNG THIẾU NHI GỌN ĐẸP ── */}
+      <div className="dnk-kids-ribbon">
+        <div className="dnk-ribbon-left">
+          <span className="dnk-ribbon-mascot qkw-anim" aria-hidden="true">🐬</span>
+          <span className="dnk-ribbon-text">
+            <strong>Góc Thiếu Nhi Vui Học:</strong> Học kỹ năng an toàn nước — Sưu tầm đủ <strong>4 ngôi sao</strong> nhé!
+          </span>
         </div>
         <button
           type="button"
-          className={`dnk-snow-btn xmas-glow-btn ${snowEnabled ? 'is-on' : ''}`}
+          className={`dnk-bubble-toggle ${snowEnabled ? 'is-on' : ''}`}
           onClick={() => setSnowEnabled((v) => !v)}
         >
-          <Snowflake size={14} />
-          <span>{snowEnabled ? 'Tuyết rơi: Bật' : 'Tuyết rơi: Tắt'}</span>
+          <Sparkles size={14} />
+          <span>{snowEnabled ? 'Bong bóng: Bật' : 'Bong bóng: Tắt'}</span>
         </button>
       </div>
 
@@ -618,7 +578,7 @@ export default function DuoiNuocPage() {
             <div className="hero-action-buttons dnk-hero-actions">
               <button
                 type="button"
-                className={`dnk-glow-btn dnk-glow-btn--ruby ${speaking ? 'is-speaking' : ''}`}
+                className={`dnk-glow-btn dnk-glow-btn--ruby qkw-anim ${speaking ? 'is-speaking' : ''}`}
                 onClick={toggleSpeak}
               >
                 {speaking ? <VolumeX size={17} /> : <Volume2 size={17} />}
@@ -627,7 +587,7 @@ export default function DuoiNuocPage() {
 
               <button
                 type="button"
-                className="dnk-glow-btn dnk-glow-btn--gold"
+                className="dnk-glow-btn dnk-glow-btn--gold qkw-anim"
                 onClick={() => setActiveVideo(VIDEOS_DATA[0])}
               >
                 <Play size={16} fill="currentColor" />
@@ -636,7 +596,7 @@ export default function DuoiNuocPage() {
 
               <button
                 type="button"
-                className="dnk-glow-btn dnk-glow-btn--cyan"
+                className="dnk-glow-btn dnk-glow-btn--cyan qkw-anim"
                 onClick={() => setShowQuizModal(true)}
               >
                 <Gamepad2 size={17} />
@@ -718,8 +678,12 @@ export default function DuoiNuocPage() {
             <Star size={22} fill="#fde047" color="#f59e0b" />
             <span>4 ĐIỀU BÉ LUÔN GHI NHỚ</span>
           </h2>
-          <span className="dnk-star-counter">
-            ⭐ Bé đã thuộc: <strong>{rememberedCount}/4</strong> điều
+          <span className={`dnk-star-counter ${rememberedCount === 4 ? 'is-all-done qkw-anim' : ''}`}>
+            {rememberedCount === 4 ? (
+              <>🎉 Xuất sắc! Bé đã thuộc hết <strong>4/4</strong> điều!</>
+            ) : (
+              <>⭐ Bé đã thuộc: <strong>{rememberedCount}/4</strong> điều</>
+            )}
           </span>
         </div>
 
@@ -847,76 +811,82 @@ export default function DuoiNuocPage() {
       </section>
 
 
-      {/* ════════════ 6. MODALS (VIDEO / QUIZ GAME) ════════════ */}
-      {activeVideo && (
-        <div className="dn-modal-overlay" onClick={() => setActiveVideo(null)}>
-          <div className="dn-modal-card" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="dn-modal-close-btn" onClick={() => setActiveVideo(null)}>✕</button>
-            <h3 className="modal-video-title">{activeVideo.title}</h3>
-            <video controls autoPlay className="modal-video-player" poster={activeVideo.poster}>
-              <source src={activeVideo.src} type="video/mp4" />
-              Trình duyệt không hỗ trợ xem video.
-            </video>
-          </div>
-        </div>
-      )}
+      {/* ════════════ 6. MODALS (VIDEO / QUIZ GAME / KNOWLEDGE) — PORTAL RA BODY TRÁNH BỊ HEADER & SHELL ĐÈ ════════════ */}
+      {activeVideo &&
+        createPortal(
+          <div className="dn-modal-overlay" onClick={() => setActiveVideo(null)}>
+            <div className="dn-modal-card" onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="dn-modal-close-btn" onClick={() => setActiveVideo(null)}>✕</button>
+              <h3 className="modal-video-title">{activeVideo.title}</h3>
+              <video controls autoPlay className="modal-video-player" poster={activeVideo.poster}>
+                <source src={activeVideo.src} type="video/mp4" />
+                Trình duyệt không hỗ trợ xem video.
+              </video>
+            </div>
+          </div>,
+          document.body
+        )}
 
-      {showQuizModal && (
-        <div className="dn-modal-overlay" onClick={() => setShowQuizModal(false)}>
-          <div className="dn-modal-quiz-card" onClick={(e) => e.stopPropagation()}>
-            <QuizGame onClose={() => setShowQuizModal(false)} />
-          </div>
-        </div>
-      )}
+      {showQuizModal &&
+        createPortal(
+          <div className="dn-modal-overlay dn-modal-overlay--quiz" onClick={() => setShowQuizModal(false)}>
+            <div className="dn-modal-quiz-card" onClick={(e) => e.stopPropagation()}>
+              <QuizGame onClose={() => setShowQuizModal(false)} />
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* TRANG CHI TIẾT KIẾN THỨC PHÒNG CHỐNG ĐUỐI NƯỚC — FULL SCREEN */}
-      {activeKnowledge && (
-        <div className="dn-modal-overlay" style={{ padding: 0 }} onClick={() => setActiveKnowledge(null)}>
-          <div className="dn-modal-knowledge-card" onClick={(e) => e.stopPropagation()}>
+      {activeKnowledge &&
+        createPortal(
+          <div className="dn-modal-overlay" style={{ padding: 0 }} onClick={() => setActiveKnowledge(null)}>
+            <div className="dn-modal-knowledge-card" onClick={(e) => e.stopPropagation()}>
 
-            <div className="k-modal-header">
-              <span className="k-modal-badge">{activeKnowledge.badge}</span>
-              <div style={{ flex: 1 }}>
-                <h3 className="k-modal-title">{activeKnowledge.title}</h3>
-                <p className="k-modal-summary">{activeKnowledge.summary}</p>
+              <div className="k-modal-header">
+                <span className="k-modal-badge">{activeKnowledge.badge}</span>
+                <div style={{ flex: 1 }}>
+                  <h3 className="k-modal-title">{activeKnowledge.title}</h3>
+                  <p className="k-modal-summary">{activeKnowledge.summary}</p>
+                </div>
+                <button type="button" className="k-modal-close-circle" onClick={() => setActiveKnowledge(null)}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               </div>
-              <button type="button" className="k-modal-close-circle" onClick={() => setActiveKnowledge(null)}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
 
-            <div className="k-modal-body">
-              <h4 className="k-modal-section-h4">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><path d="M4 4h16v16H4z" opacity="0.15"/><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm1 4v2h10V6H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z" fill="#0284c7"/></svg>
-                <span>Nội dung hướng dẫn chi tiết:</span>
-              </h4>
-              <ul className="k-modal-content-list">
-                {activeKnowledge.content.map((item, idx) => {
-                  const ItemIcon = item.Icon;
-                  return (
-                    <li key={idx} className={idx % 2 === 1 ? 'k-row-alt' : ''}>
-                      <span className="k-check-circle">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#16a34a"/><path d="M7 12.5l3 3 7-7" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      </span>
-                      <span className="k-item-text">{item.text}</span>
-                      <span className="k-item-icon">{ItemIcon && <ItemIcon />}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+              <div className="k-modal-body">
+                <h4 className="k-modal-section-h4">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><path d="M4 4h16v16H4z" opacity="0.15"/><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm1 4v2h10V6H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z" fill="#0284c7"/></svg>
+                  <span>Nội dung hướng dẫn chi tiết:</span>
+                </h4>
+                <ul className="k-modal-content-list">
+                  {activeKnowledge.content.map((item, idx) => {
+                    const ItemIcon = item.Icon;
+                    return (
+                      <li key={idx} className={idx % 2 === 1 ? 'k-row-alt' : ''}>
+                        <span className="k-check-circle">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#16a34a"/><path d="M7 12.5l3 3 7-7" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        </span>
+                        <span className="k-item-text">{item.text}</span>
+                        <span className="k-item-icon">{ItemIcon && <ItemIcon />}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
 
-            <div className="k-modal-footer">
-              <button type="button" className="k-modal-quiz-btn" onClick={() => { setActiveKnowledge(null); setShowQuizModal(true); }}>
-                🎮 Thi trắc nghiệm tình huống →
-              </button>
-              <button type="button" className="k-modal-close-foot-btn" onClick={() => setActiveKnowledge(null)}>
-                ← Quay lại
-              </button>
+              <div className="k-modal-footer">
+                <button type="button" className="k-modal-quiz-btn" onClick={() => { setActiveKnowledge(null); setShowQuizModal(true); }}>
+                  🎮 Thi trắc nghiệm tình huống →
+                </button>
+                <button type="button" className="k-modal-close-foot-btn" onClick={() => setActiveKnowledge(null)}>
+                  ← Quay lại
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
     </div>
     </CyberTopicShell>

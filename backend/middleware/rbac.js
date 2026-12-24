@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const ActivityLog = require("../models/ActivityLog");
+const { getJwtSecret } = require("../config/security");
 
 const ROLE_GROUPS = {
   ADMIN_ONLY: new Set(["admin"]),
@@ -24,7 +25,7 @@ function requireRoles(allowedSet = ROLE_GROUPS.EDITOR_OR_ADMIN) {
     }
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || "bhyt_dakpxi_secret");
+      const decoded = jwt.verify(token, getJwtSecret());
       if (!decoded || !allowedSet.has(decoded.role)) {
         return res.status(403).json({
           success: false,
@@ -38,6 +39,7 @@ function requireRoles(allowedSet = ROLE_GROUPS.EDITOR_OR_ADMIN) {
         fullName: decoded.fullName || decoded.username || "Quản trị viên",
         role: decoded.role,
       };
+      req.user = req.authUser;
       return next();
     } catch {
       return res.status(401).json({

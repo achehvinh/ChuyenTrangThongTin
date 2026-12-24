@@ -6,66 +6,8 @@ const Admin = require("../models/Admin");
 const notificationService = require("../services/notificationService");
 const { emitToDepartment, emitToManagers, emitToUser } = require("../services/socketService");
 
-// ── Khởi tạo danh sách cán bộ mẫu vào Admin DB nếu chưa có ──
-const ensureStaffExists = async () => {
-  try {
-    const count = await Admin.countDocuments({ role: { $ne: "admin" } });
-    if (count === 0) {
-      const bcrypt = require("bcryptjs");
-      const defaultPassword = bcrypt.hashSync("Vhxh@2026", 10);
-      await Admin.create([
-        {
-          username: "lengocson.vhxh",
-          password: defaultPassword,
-          role: "canbo",
-          fullName: "Lê Ngọc Sơn",
-          chucVu: "Công chức chuyên môn Văn hóa - Xã hội",
-          phongBan: "Phòng Văn hóa - Xã hội",
-          status: "active",
-        },
-        {
-          username: "nguyenvana.vhxh",
-          password: defaultPassword,
-          role: "canbo",
-          fullName: "Nguyễn Văn A",
-          chucVu: "Công chức chuyên môn BHYT",
-          phongBan: "Phòng Văn hóa - Xã hội",
-          status: "active",
-        },
-        {
-          username: "tranvanb.vhxh",
-          password: defaultPassword,
-          role: "canbo",
-          fullName: "Trần Văn B",
-          chucVu: "Công chức chuyên môn TTHC",
-          phongBan: "Phòng Văn hóa - Xã hội",
-          status: "active",
-        },
-        {
-          username: "nguyenthic.vhxh",
-          password: defaultPassword,
-          role: "canbo",
-          fullName: "Nguyễn Thị C",
-          chucVu: "Công chức phụ trách Bảo trợ Xã hội",
-          phongBan: "Phòng Văn hóa - Xã hội",
-          status: "active",
-        },
-        {
-          username: "ybyen.vhxh",
-          password: defaultPassword,
-          role: "phophong",
-          fullName: "Y Byen",
-          chucVu: "Phó Trưởng phòng",
-          phongBan: "Phòng Văn hóa - Xã hội",
-          status: "active",
-        },
-      ]);
-      console.log("🌱 Created initial staff in Admin DB successfully!");
-    }
-  } catch (e) {
-    console.error("Error ensuring staff exists:", e);
-  }
-};
+// Không tự động khởi tạo tài khoản mẫu với mật khẩu viết cứng trong mã nguồn
+const ensureStaffExists = async () => {};
 
 // ── GET /api/users/staff: Lấy danh sách cán bộ ──
 exports.getStaffList = async (req, res) => {

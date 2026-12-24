@@ -1,5 +1,6 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
+const { getJwtSecret } = require("../config/security");
 
 let io = null;
 
@@ -30,10 +31,7 @@ const initSocket = (server) => {
         return next();
       }
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || "bhyt_dakpxi_secret"
-      );
+      const decoded = jwt.verify(token, getJwtSecret());
 
       socket.user = {
         id: decoded.id || decoded.username,

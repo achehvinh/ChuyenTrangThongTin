@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { authAdmin } = require("../middleware/auth");
 const {
   getQuizQuestions,
   createQuizQuestion,
@@ -12,18 +13,20 @@ const {
   clearAllQuizResults,
 } = require("../controllers/quizController");
 
-// Ngân hàng câu hỏi (Thêm / Sửa / Xóa)
+// Công khai cho trẻ em & người dân tham gia cuộc thi
 router.get("/questions", getQuizQuestions);
-router.post("/questions", createQuizQuestion);
-router.put("/questions/:id", updateQuizQuestion);
-router.delete("/questions/:id", deleteQuizQuestion);
-
-// Kết quả & Thành tích (Thêm / Sửa / Xóa)
 router.post("/submit", submitQuizResult);
-router.post("/results", submitQuizResult);
-router.get("/results", getAllQuizResults);
-router.put("/results/:id", updateQuizResult);
-router.delete("/results/:id", deleteQuizResult);
-router.delete("/results", clearAllQuizResults);
+
+// Quản trị Ngân hàng câu hỏi (bắt buộc đăng nhập Admin)
+router.post("/questions", authAdmin, createQuizQuestion);
+router.put("/questions/:id", authAdmin, updateQuizQuestion);
+router.delete("/questions/:id", authAdmin, deleteQuizQuestion);
+
+// Quản trị Kết quả & Thành tích (bắt buộc đăng nhập Admin)
+router.get("/results", authAdmin, getAllQuizResults);
+router.post("/results", authAdmin, submitQuizResult);
+router.put("/results/:id", authAdmin, updateQuizResult);
+router.delete("/results/:id", authAdmin, deleteQuizResult);
+router.delete("/results", authAdmin, clearAllQuizResults);
 
 module.exports = router;

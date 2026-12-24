@@ -1,23 +1,26 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const taskController = require("../controllers/taskController");
-const { authAdmin } = require("../middleware/auth");
+const taskController = require('../controllers/taskController');
+const { requireEditorOrAdmin } = require('../middleware/rbac');
+
+// ── Bảo vệ toàn bộ phân hệ công việc bằng JWT & phân quyền RBAC ──
+router.use(requireEditorOrAdmin);
 
 // ── GET Routes ──
-router.get("/staff", taskController.getStaffList);
-router.get("/department", taskController.getDepartmentTasks);
-router.get("/my", authAdmin, taskController.getMyTasks);
-router.get("/statistics", taskController.getStatistics);
-router.get("/activities", taskController.getActivities);
-router.get("/notifications", taskController.getNotifications);
-router.get("/:id/history", taskController.getTaskHistory);
+router.get('/staff', requireEditorOrAdmin, taskController.getStaffList);
+router.get('/department', requireEditorOrAdmin, taskController.getDepartmentTasks);
+router.get('/my', requireEditorOrAdmin, taskController.getMyTasks);
+router.get('/statistics', requireEditorOrAdmin, taskController.getStatistics);
+router.get('/activities', requireEditorOrAdmin, taskController.getActivities);
+router.get('/notifications', requireEditorOrAdmin, taskController.getNotifications);
+router.get('/:id/history', requireEditorOrAdmin, taskController.getTaskHistory);
 
 // ── POST / PUT Routes ──
-router.post("/", authAdmin, taskController.createTask);
-router.put("/:id/progress", authAdmin, taskController.updateProgress);
-router.post("/:id/submit", authAdmin, taskController.submitTask);
-router.post("/:id/approve", authAdmin, taskController.approveTask);
-router.post("/:id/request-revision", authAdmin, taskController.requestRevision);
-router.put("/notifications/:id/read", taskController.markNotificationRead);
+router.post('/', requireEditorOrAdmin, taskController.createTask);
+router.put('/:id/progress', requireEditorOrAdmin, taskController.updateProgress);
+router.post('/:id/submit', requireEditorOrAdmin, taskController.submitTask);
+router.post('/:id/approve', requireEditorOrAdmin, taskController.approveTask);
+router.post('/:id/request-revision', requireEditorOrAdmin, taskController.requestRevision);
+router.put('/notifications/:id/read', requireEditorOrAdmin, taskController.markNotificationRead);
 
 module.exports = router;

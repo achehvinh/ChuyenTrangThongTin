@@ -5,6 +5,7 @@ const surveyController = require("../controllers/surveyController");
 const Survey = require("../models/Survey");
 const { broadcastSync } = require("../services/syncBus");
 const { recordActivity } = require("../middleware/rbac");
+const { getJwtSecret } = require("../config/security");
 const {
   extractTextFromDocxBuffer,
   generateSurveyDraftFromText,
@@ -35,7 +36,7 @@ function requireSurveyAdmin(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "bhyt_dakpxi_secret");
+    const decoded = jwt.verify(token, getJwtSecret());
     if (!decoded || !ALLOWED_ADMIN_ROLES.has(decoded.role)) {
       return res.status(403).json({
         success: false,

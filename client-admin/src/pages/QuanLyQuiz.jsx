@@ -21,6 +21,14 @@ const EMPTY_RESULT_FORM = {
   totalQuestions: 10,
 };
 
+function getAuthHeaders(includeJson = false) {
+  const token = localStorage.getItem("admin_token") || "";
+  const headers = {};
+  if (includeJson) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 export default function QuanLyQuiz() {
   const [activeTab, setActiveTab] = useState("results"); // 'results' | 'questions'
 
@@ -64,7 +72,7 @@ export default function QuanLyQuiz() {
       const url = searchQuery
         ? `${api}/quiz/results?search=${encodeURIComponent(searchQuery)}`
         : `${api}/quiz/results`;
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: getAuthHeaders() });
       const data = await res.json();
       if (data.success) {
         setResults(data.data || []);
@@ -89,7 +97,7 @@ export default function QuanLyQuiz() {
       const url = searchQuery
         ? `${api}/quiz/questions?search=${encodeURIComponent(searchQuery)}`
         : `${api}/quiz/questions`;
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: getAuthHeaders() });
       const data = await res.json();
       if (data.success) {
         setQuestions(data.data || []);
@@ -156,7 +164,7 @@ export default function QuanLyQuiz() {
 
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -177,7 +185,10 @@ export default function QuanLyQuiz() {
   const handleDeleteResult = async (id, name) => {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa lượt chơi của "${name}" không?`)) return;
     try {
-      const res = await fetch(`${getApiUrl()}/quiz/results/${id}`, { method: "DELETE" });
+      const res = await fetch(`${getApiUrl()}/quiz/results/${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
       const data = await res.json();
       if (data.success) {
         fetchResults(searchResult);
@@ -200,7 +211,10 @@ export default function QuanLyQuiz() {
       return;
     }
     try {
-      const res = await fetch(`${getApiUrl()}/quiz/results`, { method: "DELETE" });
+      const res = await fetch(`${getApiUrl()}/quiz/results`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
       const data = await res.json();
       if (data.success) {
         fetchResults("");
@@ -267,7 +281,7 @@ export default function QuanLyQuiz() {
 
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({
           ...questionForm,
           options: cleanOptions,
@@ -293,7 +307,7 @@ export default function QuanLyQuiz() {
     try {
       const res = await fetch(`${getApiUrl()}/quiz/questions/${q._id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ active: !q.active }),
       });
       const data = await res.json();
@@ -310,7 +324,10 @@ export default function QuanLyQuiz() {
   const handleDeleteQuestion = async (q) => {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa câu hỏi:\n"${q.question}"?`)) return;
     try {
-      const res = await fetch(`${getApiUrl()}/quiz/questions/${q._id}`, { method: "DELETE" });
+      const res = await fetch(`${getApiUrl()}/quiz/questions/${q._id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
       const data = await res.json();
       if (data.success) {
         fetchQuestions(searchQuestion);

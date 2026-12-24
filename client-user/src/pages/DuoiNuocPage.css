@@ -645,14 +645,19 @@
 .dn-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(4px);
-  z-index: 99999;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   overflow: hidden;
+}
+
+.dn-modal-overlay--quiz {
+  padding: 16px;
 }
 
 .dn-modal-card {
@@ -666,27 +671,27 @@
 }
 
 .dn-modal-quiz-card {
-  background: #ffffff;
-  border-radius: 20px;
+  background: transparent;
+  border-radius: 26px;
   width: 100%;
-  max-width: 740px;
-  max-height: 94vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 20px 20px 28px;
+  max-width: 860px;
+  max-height: 92vh;
+  overflow: hidden;
+  padding: 0;
   position: relative;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.35);
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
-.dn-modal-quiz-card::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+@media (max-width: 680px) {
+  .dn-modal-overlay--quiz {
+    padding: 8px;
+  }
+  .dn-modal-quiz-card {
+    max-height: 95vh;
+    border-radius: 20px;
+  }
 }
 
 .dn-modal-close-btn {
