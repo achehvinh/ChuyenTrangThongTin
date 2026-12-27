@@ -32,7 +32,7 @@ function buildProcedureDoc(item) {
     level:
       item.level ||
       (onlineType === "toan-trinh"
-        ? "Dịch vụ công Trực tuyến toàn trình (Mức 4)"
+        ? "Dịch vụ công Trực tuyến toàn trình"
         : "Dịch vụ công Trực tuyến một phần"),
     agency: item.agency || "Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)",
     duration: item.duration || item.processing_time || "Theo quy định hiện hành (01 - 05 ngày làm việc)",
@@ -85,7 +85,7 @@ function formatProcedure(p) {
       p.level ||
       ((p.online_type || p.type) === "mot-phan"
         ? "Dịch vụ công Trực tuyến một phần"
-        : "Dịch vụ công Trực tuyến toàn trình (Mức 4)"),
+        : "Dịch vụ công Trực tuyến toàn trình"),
     agency: p.agency || "Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)",
     duration: p.duration || p.processing_time || "Theo quy định hiện hành (01 - 05 ngày làm việc)",
     processing_time: p.processing_time || p.duration || "Theo quy định hiện hành (01 - 05 ngày làm việc)",
@@ -266,7 +266,7 @@ exports.updateProcedure = async (req, res) => {
             level:
               updates.level ||
               (onlineType === "toan-trinh"
-                ? "Dịch vụ công Trực tuyến toàn trình (Mức 4)"
+                ? "Dịch vụ công Trực tuyến toàn trình"
                 : "Dịch vụ công Trực tuyến một phần"),
           }
         : {}),

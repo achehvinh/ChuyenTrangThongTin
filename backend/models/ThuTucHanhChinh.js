@@ -16,7 +16,7 @@ const ThuTucHanhChinhSchema = new mongoose.Schema({
   group_id: { type: String, default: "linh-vuc-khac" },
   group_name: { type: String, default: "" },
   online_type: { type: String, default: "toan-trinh" },
-  level: { type: String, default: "Dịch vụ công Trực tuyến toàn trình (Mức 4)" },
+  level: { type: String, default: "Dịch vụ công Trực tuyến toàn trình" },
   agency: { type: String, default: "Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)" },
   duration: { type: String, default: "Theo quy định hiện hành (01 - 05 ngày làm việc)" },
   processing_time: { type: String, default: "Theo quy định hiện hành (01 - 05 ngày làm việc)" },

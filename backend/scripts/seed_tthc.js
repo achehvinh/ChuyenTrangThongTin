@@ -47,7 +47,7 @@ async function seed() {
             group_id: item.group_id || "linh-vuc-khac",
             group_name: item.group_name || item.fieldGroup || "Lĩnh vực khác",
             online_type: item.online_type || "toan-trinh",
-            level: item.level || "Dịch vụ công Trực tuyến toàn trình (Mức 4)",
+            level: item.level || "Dịch vụ công Trực tuyến toàn trình",
             agency: item.agency || "Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)",
             duration: item.duration || item.processing_time || "Theo quy định",
             processing_time: item.processing_time || item.duration || "Theo quy định",

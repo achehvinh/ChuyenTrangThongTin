@@ -928,7 +928,7 @@ export default function QuanLyTTHC() {
                   value={form.online_type}
                   onChange={(e) => setForm({ ...form, online_type: e.target.value })}
                 >
-                  <option value="toan-trinh">Trực tuyến toàn trình (Mức 4)</option>
+                  <option value="toan-trinh">Trực tuyến toàn trình</option>
                   <option value="mot-phan">Trực tuyến một phần</option>
                 </select>
               </div>

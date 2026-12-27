@@ -420,10 +420,10 @@ function ProcedureCard({ item, expanded, onToggleExpand, onEdit, onDelete, onAct
               MÃ: {item.code || `TTHC-${item.id}`}
             </span>
             {item.online_type === "toan-trinh" && (
-              <span className="tthc-badge toan-trinh">Dịch vụ công Trực tuyến toàn trình (Mức 4)</span>
+              <span className="tthc-badge toan-trinh">Dịch vụ công Trực tuyến toàn trình</span>
             )}
             {item.online_type === "mot-phan" && (
-              <span className="tthc-badge mot-phan">Dịch vụ công Trực tuyến một phần (Mức 3)</span>
+              <span className="tthc-badge mot-phan">Dịch vụ công Trực tuyến một phần</span>
             )}
           </div>
 

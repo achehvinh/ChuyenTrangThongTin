@@ -49,7 +49,7 @@ async function run() {
       group_id: item.group_id || "linh-vuc-khac",
       group_name: item.group_name || groupMap[item.group_id] || "Lĩnh vực khác",
       online_type: item.online_type || "toan-trinh",
-      level: item.online_type === "toan-trinh" ? "Dịch vụ công Trực tuyến toàn trình (Mức 4)" : "Dịch vụ công Trực tuyến một phần",
+      level: item.online_type === "toan-trinh" ? "Dịch vụ công Trực tuyến toàn trình" : "Dịch vụ công Trực tuyến một phần",
       agency: item.agency || "Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn)",
       duration: item.processing_time || "Theo quy định hiện hành (01 - 05 ngày làm việc)",
       processing_time: item.processing_time || "Theo quy định hiện hành (01 - 05 ngày làm việc)",
